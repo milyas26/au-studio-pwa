@@ -101,6 +101,10 @@ dialog.sheet[open] {
   flex-direction: column;
   animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* A sheet on the page colour instead of white (Pratinjau: the phone on one calm background). */
+dialog.sheet.sheet-plain {
+  background: var(--background);
+}
 /* A sheet that is the screen's first view (Pratinjau of a tapped block): there at once, no slide. */
 dialog.sheet.sheet-instant[open],
 dialog.sheet.sheet-instant::backdrop {

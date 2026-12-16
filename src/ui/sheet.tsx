@@ -16,6 +16,7 @@ export function Sheet({
   footer,
   className,
   closeLabel = "Tutup",
+  centered,
 }: {
   open: boolean;
   onClose: () => void;
@@ -26,6 +27,8 @@ export function Sheet({
   className?: string;
   /** The header button that closes it: "Tutup", or what closing leads to ("Edit" over an editor). */
   closeLabel?: string;
+  /** A navigation-bar header (iOS): the title centred, the close button bold on the right. */
+  centered?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -65,25 +68,38 @@ export function Sheet({
           <div className="flex shrink-0 justify-center pt-2" aria-hidden>
             <span className="h-1.5 w-10 rounded-full bg-border" />
           </div>
-          <div className="flex shrink-0 items-start gap-2 px-4 pb-2 pt-2">
-            <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-[15px] font-semibold leading-snug">
+          {centered ? (
+            <div className="grid min-h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-2">
+              <span />
+              <h2 id={titleId} className="truncate text-[15px] font-semibold">
                 {title}
               </h2>
+              <button type="button" onClick={onClose} className="min-h-11 justify-self-end rounded-lg px-2 text-[15px] font-semibold text-brand active:opacity-60">
+                {closeLabel}
+              </button>
               {description && (
-                <p id={descId} className="mt-0.5 text-[12px] text-muted-foreground">
+                <p id={descId} className="col-span-3 -mt-1 pb-1 text-center text-[12px] text-muted-foreground">
                   {description}
                 </p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="-mr-1 -mt-0.5 min-h-11 shrink-0 rounded-lg px-2 text-[14px] text-brand active:opacity-60"
-            >
-              {closeLabel}
-            </button>
-          </div>
+          ) : (
+            <div className={cn("flex shrink-0 gap-2 px-4 pt-1 pb-2", description ? "items-start" : "items-center")}>
+              <div className="min-w-0 flex-1">
+                <h2 id={titleId} className="text-[15px] font-semibold leading-snug">
+                  {title}
+                </h2>
+                {description && (
+                  <p id={descId} className="mt-0.5 text-[12px] text-muted-foreground">
+                    {description}
+                  </p>
+                )}
+              </div>
+              <button type="button" onClick={onClose} className="-mr-2 min-h-11 shrink-0 rounded-lg px-2 text-[14px] text-brand active:opacity-60">
+                {closeLabel}
+              </button>
+            </div>
+          )}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
           {footer && <div className="shrink-0 border-t px-4 pt-3 pb-[calc(12px+var(--safe-bottom))]">{footer}</div>}
           {!footer && <div className="shrink-0 pb-[var(--safe-bottom)]" />}

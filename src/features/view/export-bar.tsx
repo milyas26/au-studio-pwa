@@ -11,9 +11,9 @@ import { LITE_SIZES, type LiteSizeId } from "./sizes";
 type Action = "share" | "download";
 
 /**
- * The bottom of Lihat and Pratinjau: the download size (an iOS segmented control) and two
- * buttons, Bagikan (the phone's share sheet) and Unduh (straight to the device). A browser that
- * can't share files gets Unduh alone.
+ * The bottom of Lihat and Pratinjau: the download size (an iOS segmented control) over a toolbar
+ * with Bagikan (the phone's share sheet) on the left and Unduh (straight to the device) on the
+ * right. A browser that can't share files gets Unduh alone.
  */
 export function ExportBar({
   sizeId,
@@ -48,27 +48,27 @@ export function ExportBar({
     }
   };
 
-  const button = (action: Action, filled: boolean) => (
+  const button = (action: Action) => (
     <button
       type="button"
       onClick={() => run(action)}
       disabled={!!busy}
-      className={cn(
-        "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-[15px] font-semibold active:opacity-70 disabled:opacity-50",
-        filled ? "bg-brand text-brand-foreground" : "bg-brand-soft text-brand",
-      )}
+      className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold text-brand active:opacity-50 disabled:opacity-40"
     >
-      {busy === action ? <Loader2 aria-hidden className="size-[18px] animate-spin" /> : action === "share" ? <Share aria-hidden className="size-[18px]" /> : <Download aria-hidden className="size-[18px]" />}
+      {busy === action ? <Loader2 aria-hidden className="size-5 animate-spin" /> : action === "share" ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
       {action === "share" ? "Bagikan" : "Unduh"}
     </button>
   );
 
   return (
-    <div className="flex shrink-0 flex-col gap-2.5 px-4 pt-2 pb-3">
-      <Segmented label="Ukuran gambar" options={LITE_SIZES.map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
-      <div className="flex gap-2.5">
-        {share && button("share", true)}
-        {button("download", !share)}
+    <div className="shrink-0">
+      <div className="px-4 pt-1 pb-2">
+        <Segmented label="Ukuran gambar" options={LITE_SIZES.map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
+      </div>
+      {/* An iOS toolbar: a hairline on top, its actions as tinted text at the two ends. */}
+      <div className={cn("flex h-12 items-center border-t px-2", share ? "justify-between" : "justify-end")}>
+        {share && button("share")}
+        {button("download")}
       </div>
       {busy && (
         <p role="status" className="sr-only">

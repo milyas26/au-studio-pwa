@@ -25,7 +25,7 @@ export default function PreviewSheet({
   instant?: boolean;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Pratinjau" description={block.hidden ? "Blok ini disembunyikan, jadi tidak ikut diunduh." : undefined} className={cn("h-[94%]", instant && "sheet-instant")} closeLabel="Edit">
+    <Sheet open={open} onClose={onClose} title="Pratinjau" description={block.hidden ? "Blok ini disembunyikan, jadi tidak ikut diunduh." : undefined} className={cn("sheet-plain h-[94%]", instant && "sheet-instant")} closeLabel="Edit" centered>
       <div className="-mx-4 -mb-4 h-full">
         <PreviewPhone project={project} sceneId={scene.id} block={block} />
       </div>
