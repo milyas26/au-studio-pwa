@@ -6,7 +6,7 @@ import type { Project, StoryBlock } from "@/types/story";
 import { haptic } from "~/platform";
 import { cn } from "~/lib/cn";
 
-const ROW = 64;
+const ROW = 52;
 
 /**
  * Atur urutan (Lite 29): each row has a handle, and only the handle drags, so scrolling the list
@@ -51,7 +51,7 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
   };
 
   return (
-    <ol aria-label="Urutan blok" className="mx-4 overflow-hidden rounded-2xl bg-surface shadow-soft">
+    <ol aria-label="Urutan blok" className="border-y bg-surface">
       {blocks.map((b, i) => {
         const label = b.label || blockRegistry[b.type].label;
         const dragging = drag?.index === i;

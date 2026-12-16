@@ -1,0 +1,23 @@
+import { useState } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { CharacterDetail, type DetailTab } from "@/features/characters/characters-view";
+import { DEMO_READONLY } from "@/features/story-editor/demo-readonly";
+import type { Character, Project } from "@/types/story";
+import { cn } from "~/lib/cn";
+import "~/features/editor/studio-editor.css";
+
+/**
+ * The studio's character editor on the phone (CharacterDetail): picture, name and colour, then
+ * Profil, Media sosial, Ponsel, Kontak and Hubungan, the same fields as on the laptop. Laid out
+ * for the phone by studio-editor.css; locked in the demo. Loaded only when a character opens.
+ */
+export default function StudioCharacterEditor({ project, character, readOnly }: { project: Project; character: Character; readOnly: boolean }) {
+  const [tab, setTab] = useState<DetailTab>("profile");
+  return (
+    <TooltipProvider delayDuration={300}>
+      <fieldset disabled={readOnly} className={cn("lite-studio-editor lite-character min-w-0", readOnly && DEMO_READONLY)}>
+        <CharacterDetail character={character} project={project} tab={tab} onTab={setTab} />
+      </fieldset>
+    </TooltipProvider>
+  );
+}

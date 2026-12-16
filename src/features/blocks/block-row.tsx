@@ -123,7 +123,7 @@ export function BlockRow({
             if (dx !== 0) return setDx(0);
             onOpen();
           }}
-          className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left active:bg-accent"
+          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-accent"
         >
           <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", !supported && "opacity-50")} />
           <span className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ export function BlockRow({
             type="button"
             onClick={onMore}
             aria-label={`Aksi untuk ${block.label || def.label}`}
-            className="mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent"
+            className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent"
           >
             <MoreHorizontal aria-hidden className="size-5" />
           </button>

@@ -137,3 +137,29 @@
   position: absolute;
   inset: -6px 0;
 }
+
+/*
+ * The studio's character editor (studio-character-editor.tsx): its laptop margins become the
+ * phone's, the tab row scrolls sideways instead of running off the screen, and the colour dots
+ * are big enough for a finger.
+ */
+.lite-character > div {
+  padding: 0.5rem 0.75rem 1.5rem;
+  gap: 1rem;
+}
+.lite-character [role="tablist"] {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+.lite-character [role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+.lite-character [role="tab"] {
+  flex-shrink: 0;
+}
+.lite-character button[aria-label^="Warna"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}

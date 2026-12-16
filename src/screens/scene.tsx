@@ -127,7 +127,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
           <SceneView project={project} scene={scene} startBlockId={viewFrom} />
         </Suspense>
       ) : (
-        <main className={cn("pt-2", TOOLBAR_SPACE)}>
+        <main className={cn("pt-1", TOOLBAR_SPACE)}>
           {scene.blocks.length === 0 ? (
             <EmptyState
               icon={<Plus className="size-7" />}
@@ -144,7 +144,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
           ) : (
             <>
             {!readOnly && scene.blocks.length > 1 && (
-              <div className="mx-4 mb-1.5 flex items-center justify-between">
+              <div className="flex items-center justify-between pr-2 pl-4">
                 <p className="text-[12px] text-muted-foreground">{ordering ? "Tarik pegangan di kanan untuk memindah" : `${scene.blocks.length} blok`}</p>
                 <button
                   type="button"
@@ -159,7 +159,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             {ordering && !readOnly ? (
               <ReorderList project={project} blocks={scene.blocks} onMove={(from, to) => store().moveBlock(sceneId, from, to)} />
             ) : (
-            <ul aria-label={`Blok di ${scene.title}`} className="mx-4 divide-y overflow-hidden rounded-2xl shadow-soft">
+            <ul aria-label={`Blok di ${scene.title}`} className="divide-y border-y">
               {scene.blocks.map((block) => (
                 <BlockRow
                   key={block.id}
