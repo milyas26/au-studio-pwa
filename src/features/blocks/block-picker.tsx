@@ -13,11 +13,11 @@ function TypeButton({ type, onPick }: { type: StoryBlockType; onPick: (t: StoryB
   const def = blockRegistry[type];
   return (
     <li>
-      <button type="button" onClick={() => onPick(type)} className="flex min-h-15 w-full items-center gap-3 rounded-2xl px-2 py-2 text-left active:bg-accent">
-        <AppIcon app={blockTypeAppIcon[type]} size={40} className="shrink-0" />
+      <button type="button" onClick={() => onPick(type)} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-2 py-2 text-left active:bg-accent">
+        <AppIcon app={blockTypeAppIcon[type]} size={34} className="shrink-0" />
         <span className="min-w-0">
-          <span className="block text-[16px] font-medium">{def.label}</span>
-          <span className="block truncate text-[14px] text-muted-foreground">{def.description}</span>
+          <span className="block text-[14px] font-medium">{def.label}</span>
+          <span className="block truncate text-[12px] text-muted-foreground">{def.description}</span>
         </span>
       </button>
     </li>
@@ -61,12 +61,12 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari: chat, narasi, WhatsApp…"
           enterKeyHint="search"
-          className="min-h-11 w-full rounded-xl bg-secondary pr-3 pl-9.5 text-[16px] outline-none focus:ring-2 focus:ring-brand"
+          className="min-h-11 w-full rounded-xl bg-secondary pr-3 pl-9.5 text-[14px] outline-none focus:ring-2 focus:ring-brand"
         />
       </label>
       {!q && recent.length > 0 && (
         <section aria-labelledby="picker-recent">
-          <h3 id="picker-recent" className="px-2 pb-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+          <h3 id="picker-recent" className="px-2 pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
             Terakhir dipakai
           </h3>
           <ul>
@@ -78,7 +78,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
       )}
       {found.map(([family, types]) => (
         <section key={family} aria-labelledby={`picker-${family}`}>
-          <h3 id={`picker-${family}`} className="px-2 pb-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+          <h3 id={`picker-${family}`} className="px-2 pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
             {blockFamilyLabels[family]}
           </h3>
           <ul>
@@ -88,7 +88,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
           </ul>
         </section>
       ))}
-      {found.length === 0 && <p className="px-2 py-6 text-center text-[15px] text-muted-foreground">Tidak ada jenis blok "{query}".</p>}
+      {found.length === 0 && <p className="px-2 py-6 text-center text-[13px] text-muted-foreground">Tidak ada jenis blok "{query}".</p>}
     </div>
   );
 }

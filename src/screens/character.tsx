@@ -44,10 +44,10 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
       <main className="pb-[calc(24px+var(--safe-bottom))]">
         {readOnly && <ReadOnlyNote />}
         <div className="flex flex-col items-center px-4 pt-4 pb-6 text-center">
-          <Avatar name={name} src={avatarSrc(project, character)} color={character.color} size={96} />
-          <h2 className="mt-3 text-[24px] font-bold leading-tight">{name}</h2>
-          {character.username && <p className="text-[15px] text-muted-foreground">@{character.username}</p>}
-          {pov && <p className="mt-1 rounded-full bg-brand-soft px-3 py-1 text-[13px] font-semibold text-brand">Pemilik HP</p>}
+          <Avatar name={name} src={avatarSrc(project, character)} color={character.color} size={80} />
+          <h2 className="mt-3 text-[20px] font-bold leading-tight">{name}</h2>
+          {character.username && <p className="text-[13px] text-muted-foreground">@{character.username}</p>}
+          {pov && <p className="mt-1 rounded-full bg-brand-soft px-3 py-1 text-[12px] font-semibold text-brand">Pemilik HP</p>}
           {!readOnly && (
             <Button variant="secondary" className="mt-4" onClick={() => setEditing(true)}>
               <Pencil aria-hidden className="size-4" /> Ubah nama, foto, warna
@@ -56,7 +56,7 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
         </div>
 
         <ul className="mx-4 divide-y overflow-hidden rounded-2xl bg-surface shadow-soft">
-          <li className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-[16px]">
+          <li className="flex min-h-12 items-center gap-3 px-4 py-2.5 text-[14px]">
             <span className="min-w-0 flex-1">Di cerita ini</span>
             <span className="text-muted-foreground">
               {chats} chat · {messages} pesan
@@ -64,7 +64,7 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
           </li>
         </ul>
 
-        <p className="mx-4 mt-4 flex items-start gap-2 rounded-2xl bg-secondary px-3.5 py-3 text-[14px]">
+        <p className="mx-4 mt-4 flex items-start gap-2 rounded-2xl bg-secondary px-3.5 py-3 text-[12px]">
           <Monitor aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <span>
             {studioOnly ? `${name} juga punya ${studioOnly} dari studio desktop. ` : ""}

@@ -25,7 +25,7 @@ export function ActionSheet({ open, onClose, title, description, actions }: { op
                 // After the sheet's history entry is gone, so an action that opens a page or another sheet starts clean.
                 setTimeout(() => whenSettled(a.onSelect), 0);
               }}
-              className={cn("flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left text-[16px] active:bg-accent", a.destructive && "text-destructive")}
+              className={cn("flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] active:bg-accent", a.destructive && "text-destructive")}
             >
               {a.icon && (
                 <span aria-hidden className="[&>svg]:size-5">
@@ -34,7 +34,7 @@ export function ActionSheet({ open, onClose, title, description, actions }: { op
               )}
               <span className="min-w-0 flex-1">
                 {a.label}
-                {a.hint && <span className="block text-[13px] text-muted-foreground">{a.hint}</span>}
+                {a.hint && <span className="block text-[12px] text-muted-foreground">{a.hint}</span>}
               </span>
             </button>
           </li>

@@ -15,6 +15,17 @@ export function isStandalone(): boolean {
 
 export const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+/**
+ * Safari on iPhone zooms the page in when a field under 16px gets focus, and Lite uses the
+ * studio's 14px fields. `maximum-scale=1` stops that on iOS, where pinching to zoom still works.
+ * Android would lose pinch zoom with it and doesn't zoom on focus, so it is left alone there.
+ */
+export function lockFieldZoom() {
+  if (!isIOS()) return;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (meta && !meta.content.includes("maximum-scale")) meta.content += ", maximum-scale=1";
+}
+
 /* -------------------------------------------------------------------- files */
 
 export type SaveResult = "shared" | "saved" | "cancelled";

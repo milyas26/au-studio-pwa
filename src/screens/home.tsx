@@ -30,15 +30,15 @@ function WorkspaceCard({ project }: { project: Project }) {
         onClick={() => navigate({ name: "workspace", projectId: project.id, tab: "cerita" })}
         className="flex w-full items-center gap-3 rounded-2xl bg-surface px-3.5 py-3 text-left shadow-soft active:bg-accent"
       >
-        <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-xl text-[20px] font-bold text-white" style={{ background: coverOf(project.id) }}>
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[17px] font-bold text-white" style={{ background: coverOf(project.id) }}>
           {project.title.trim()[0]?.toUpperCase() ?? "A"}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-semibold">{project.title}</span>
-          <span className="block truncate text-[14px] text-muted-foreground">
+          <span className="block truncate text-[14px] font-semibold">{project.title}</span>
+          <span className="block truncate text-[12px] text-muted-foreground">
             {project.chapters.length} bab · {scenes} scene · {timeAgo(project.updatedAt)}
           </span>
-          <span className="block text-[13px] text-muted-foreground empty:hidden">
+          <span className="block text-[12px] text-muted-foreground empty:hidden">
             <SyncStatusText projectId={project.id} />
           </span>
         </span>
@@ -59,7 +59,7 @@ export function HomeScreen() {
 
   const accountButton = session ? (
     <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={`Akun ${session.account.name}`}>
-      <Avatar name={session.account.name} src={session.account.avatarUrl} size={34} />
+      <Avatar name={session.account.name} src={session.account.avatarUrl} size={30} />
     </button>
   ) : null; // Guests get one sign-in button: the card below.
 
@@ -69,10 +69,10 @@ export function HomeScreen() {
       <main className="px-4 pb-[calc(96px+var(--safe-bottom))]">
         {!session && !accountLoading && (
           <section aria-labelledby="guest-title" className="mb-5 rounded-2xl bg-brand-soft p-4">
-            <h2 id="guest-title" className="text-[17px] font-semibold">
+            <h2 id="guest-title" className="text-[15px] font-semibold">
               Tulis AU dari HP
             </h2>
-            <p className="mt-1 mb-3 text-[15px] text-foreground/80">Masuk untuk membuat workspace. Ceritamu tersimpan di akun dan bisa dilanjutkan di laptop.</p>
+            <p className="mt-1 mb-3 text-[13px] text-foreground/80">Masuk untuk membuat workspace. Ceritamu tersimpan di akun dan bisa dilanjutkan di laptop.</p>
             <SignInButton />
           </section>
         )}
@@ -89,7 +89,7 @@ export function HomeScreen() {
           />
         ) : (
           <section aria-labelledby="ws-title">
-            <h2 id="ws-title" className="px-1 pb-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+            <h2 id="ws-title" className="px-1 pb-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
               Workspace
             </h2>
             <ul className="space-y-2.5">

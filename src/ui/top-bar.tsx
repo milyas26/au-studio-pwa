@@ -48,7 +48,7 @@ export function TopBar({
   );
   return (
     <header className="sticky top-0 z-20 bg-background/92 pt-[var(--safe-top)] backdrop-blur-md">
-      <div className="flex h-13 items-center gap-1 px-1.5">
+      <div className="flex h-12 items-center gap-1 px-1.5">
         <div className={cn("flex min-w-0 items-center", compactBack ? "shrink-0" : "flex-1 basis-0")}>
           {back && (
             <button
@@ -58,14 +58,14 @@ export function TopBar({
               className={cn("flex min-h-11 min-w-0 items-center gap-0.5 rounded-lg text-brand active:opacity-60", compactBack ? "min-w-11 justify-center" : "pr-2")}
             >
               <ChevronLeft aria-hidden className="size-6 shrink-0" strokeWidth={2.2} />
-              {!compactBack && <span className="truncate text-[16px]">{back}</span>}
+              {!compactBack && <span className="truncate text-[14px]">{back}</span>}
             </button>
           )}
         </div>
-        <div className={cn("flex min-w-0 text-[17px]", compactBack ? "flex-1" : "max-w-[60%] justify-center")}>{!large && titleEl}</div>
+        <div className={cn("flex min-w-0 text-[15px]", compactBack ? "flex-1" : "max-w-[60%] justify-center")}>{!large && titleEl}</div>
         <div className={cn("flex min-w-0 items-center justify-end", compactBack ? "shrink-0" : "flex-1 basis-0")}>{action}</div>
       </div>
-      {large && <h1 className="truncate px-4 pb-2 text-[30px] font-bold leading-tight tracking-tight">{title}</h1>}
+      {large && <h1 className="truncate px-4 pb-2 text-[22px] font-bold leading-tight tracking-tight">{title}</h1>}
     </header>
   );
 }

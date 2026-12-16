@@ -4,7 +4,7 @@ import { toast, Toaster } from "sonner";
 import { startSync } from "@/features/sync/engine";
 import { App } from "~/app";
 import { saveAll, startAutosave } from "~/lib/autosave";
-import { completeSignIn, isStandalone, watchKeyboard } from "~/platform";
+import { completeSignIn, isStandalone, lockFieldZoom, watchKeyboard } from "~/platform";
 import { watchSession } from "~/features/account/session-watch";
 import { ConflictGate } from "~/features/sync/conflict-gate";
 import "./styles.css";
@@ -14,6 +14,7 @@ startAutosave();
 void completeSignIn();
 watchSession();
 watchKeyboard();
+lockFieldZoom();
 // Installed on the home screen: browsers keep its data without asking.
 if (isStandalone()) void import("~/platform/storage").then((m) => m.keepStorage());
 // A new version waits until the person reloads (Lite 21): nothing typed is lost, and an
@@ -42,7 +43,7 @@ createRoot(document.getElementById("root")!).render(
       position="top-center"
       offset={{ top: "calc(var(--safe-top) + 8px)" }}
       mobileOffset={{ top: "calc(var(--safe-top) + 8px)" }}
-      toastOptions={{ style: { fontSize: 15, borderRadius: 14 } }}
+      toastOptions={{ style: { fontSize: 13, borderRadius: 12 } }}
     />
   </StrictMode>,
 );

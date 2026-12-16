@@ -50,7 +50,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
           role="radio"
           aria-checked={mode === m}
           onClick={() => onChange(m)}
-          className={cn("min-h-9 rounded-full px-3 text-[14px] font-semibold", mode === m ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
+          className={cn("min-h-9 rounded-full px-3 text-[12px] font-semibold", mode === m ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
         >
           {m === "tulis" ? "Tulis" : "Lihat"}
         </button>
@@ -139,12 +139,12 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <>
             {!readOnly && scene.blocks.length > 1 && (
               <div className="mx-4 mb-1.5 flex items-center justify-between">
-                <p className="text-[14px] text-muted-foreground">{ordering ? "Tarik pegangan di kanan untuk memindah" : `${scene.blocks.length} blok`}</p>
+                <p className="text-[12px] text-muted-foreground">{ordering ? "Tarik pegangan di kanan untuk memindah" : `${scene.blocks.length} blok`}</p>
                 <button
                   type="button"
                   aria-pressed={ordering}
                   onClick={() => setOrdering(!ordering)}
-                  className="min-h-11 rounded-lg px-2 text-[15px] font-semibold text-brand active:opacity-60"
+                  className="min-h-11 rounded-lg px-2 text-[13px] font-semibold text-brand active:opacity-60"
                 >
                   {ordering ? "Selesai" : "Atur urutan"}
                 </button>
@@ -174,7 +174,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <button
               type="button"
               onClick={() => setSheet("picker")}
-              className="fixed right-4 bottom-[calc(20px+var(--safe-bottom))] z-10 flex h-14 items-center gap-2 rounded-full bg-brand pr-5 pl-4 text-[16px] font-semibold text-brand-foreground shadow-float active:brightness-95"
+              className="fixed right-4 bottom-[calc(20px+var(--safe-bottom))] z-10 flex h-12 items-center gap-2 rounded-full bg-brand pr-5 pl-4 text-[14px] font-semibold text-brand-foreground shadow-float active:brightness-95"
             >
               <Plus aria-hidden className="size-6" strokeWidth={2.4} />
               Tambah blok

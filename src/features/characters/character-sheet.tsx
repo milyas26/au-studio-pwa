@@ -92,13 +92,13 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
             aria-label={src ? "Ganti foto karakter" : "Pilih foto karakter"}
             disabled={busy}
           >
-            <Avatar name={trimmed || "?"} src={src} color={color} size={72} />
+            <Avatar name={trimmed || "?"} src={src} color={color} size={60} />
             <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-white">
               <Camera className="size-3.5" />
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <label htmlFor={nameId} className="mb-1 block text-[14px] font-medium text-muted-foreground">
+            <label htmlFor={nameId} className="mb-1 block text-[12px] font-medium text-muted-foreground">
               Nama
             </label>
             <input
@@ -109,7 +109,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
               maxLength={60}
               autoComplete="off"
               enterKeyHint="done"
-              className="min-h-12 w-full rounded-xl border bg-background px-3.5 text-[16px] outline-none focus:border-brand"
+              className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-[14px] outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
           </Button>
         )}
         <fieldset>
-          <legend className="mb-2 text-[14px] font-medium text-muted-foreground">Warna (dipakai bila tanpa foto)</legend>
+          <legend className="mb-2 text-[12px] font-medium text-muted-foreground">Warna (dipakai bila tanpa foto)</legend>
           <div className="flex flex-wrap gap-2.5" role="radiogroup">
             {CHARACTER_COLORS.map((c) => (
               <button

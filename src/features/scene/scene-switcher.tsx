@@ -33,7 +33,7 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
     <Sheet open={open} onClose={onClose} title="Pindah scene" className="max-h-[85%]">
       {!readOnly && project.characters.length > 0 && (
         <section aria-labelledby="pov-title" className="mb-5">
-          <h3 id="pov-title" className="pb-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+          <h3 id="pov-title" className="pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
             Pemilik ponsel di {scene?.title ?? "scene ini"}
           </h3>
           <div role="radiogroup" aria-labelledby="pov-title" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-3 pb-1">
@@ -49,9 +49,9 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
                   className="flex w-18 shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 active:bg-accent"
                 >
                   <span className={cn("rounded-full p-0.5", active ? "ring-2 ring-brand" : "ring-2 ring-transparent")}>
-                    <Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={44} />
+                    <Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={36} />
                   </span>
-                  <span className={cn("w-full truncate text-center text-[13px]", active ? "font-semibold text-brand" : "text-muted-foreground")}>{c.displayName || c.name}</span>
+                  <span className={cn("w-full truncate text-center text-[12px]", active ? "font-semibold text-brand" : "text-muted-foreground")}>{c.displayName || c.name}</span>
                 </button>
               );
             })}
@@ -60,7 +60,7 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
       )}
       {project.chapters.map((ch, ci) => (
         <section key={ch.id} aria-labelledby={`sw-${ch.id}`} className="mb-4">
-          <h3 id={`sw-${ch.id}`} className="pb-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+          <h3 id={`sw-${ch.id}`} className="pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
             Bab {ci + 1}
             {ch.title && !/^bab\s*\d+$/i.test(ch.title.trim()) ? ` · ${ch.title}` : ""}
           </h3>
@@ -73,11 +73,11 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
                     type="button"
                     onClick={() => go(s.id)}
                     aria-current={current ? "page" : undefined}
-                    className="flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-accent"
+                    className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-accent"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-[16px]", current && "font-semibold text-brand")}>{s.title || "Scene tanpa judul"}</span>
-                      <span className="block text-[13px] text-muted-foreground">{s.blocks.length} blok</span>
+                      <span className={cn("block truncate text-[14px]", current && "font-semibold text-brand")}>{s.title || "Scene tanpa judul"}</span>
+                      <span className="block text-[12px] text-muted-foreground">{s.blocks.length} blok</span>
                     </span>
                     {current && <Check aria-hidden className="size-5 text-brand" />}
                   </button>
@@ -88,7 +88,7 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
         </section>
       ))}
       {!readOnly && chapter && (
-        <button type="button" onClick={addScene} className="flex min-h-12 w-full items-center gap-2 rounded-xl px-1 text-[16px] font-medium text-brand active:opacity-60">
+        <button type="button" onClick={addScene} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-1 text-[14px] font-medium text-brand active:opacity-60">
           <Plus aria-hidden className="size-5" />
           Scene baru di {chapter.title || "bab ini"}
         </button>

@@ -64,11 +64,11 @@ export function Sheet({
           </div>
           <div className="flex shrink-0 items-start gap-2 px-4 pb-2 pt-2">
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-[18px] font-semibold leading-snug">
+              <h2 id={titleId} className="text-[15px] font-semibold leading-snug">
                 {title}
               </h2>
               {description && (
-                <p id={descId} className="mt-0.5 text-[14px] text-muted-foreground">
+                <p id={descId} className="mt-0.5 text-[12px] text-muted-foreground">
                   {description}
                 </p>
               )}
@@ -76,7 +76,7 @@ export function Sheet({
             <button
               type="button"
               onClick={onClose}
-              className="-mr-1 -mt-0.5 min-h-11 shrink-0 rounded-lg px-2 text-[16px] text-brand active:opacity-60"
+              className="-mr-1 -mt-0.5 min-h-11 shrink-0 rounded-lg px-2 text-[14px] text-brand active:opacity-60"
             >
               Tutup
             </button>

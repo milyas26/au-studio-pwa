@@ -22,7 +22,7 @@ export function EditorActions({ project, scene, block }: { project: Project; sce
       >
         <Eye aria-hidden className="size-6" />
       </button>
-      <button type="button" onClick={goBack} className="min-h-11 rounded-lg px-2.5 text-[16px] font-semibold text-brand active:opacity-60">
+      <button type="button" onClick={goBack} className="min-h-11 rounded-lg px-2.5 text-[14px] font-semibold text-brand active:opacity-60">
         Selesai
       </button>
       <PreviewSheet open={preview} onClose={() => setPreview(false)} project={project} scene={scene} block={block} />

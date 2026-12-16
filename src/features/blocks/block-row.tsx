@@ -80,7 +80,8 @@ export function BlockRow({
   return (
     <li className="relative overflow-hidden bg-surface">
       {canSwipe && (
-        <div className="absolute inset-y-0 right-0 flex" style={{ width: ACTIONS_W }} aria-hidden={dx === 0}>
+        // Hidden while the row is closed: its red would show through the row's sub-pixel edge.
+        <div className={cn("absolute inset-y-0 right-0 flex", dx === 0 && !dragging && "invisible")} style={{ width: ACTIONS_W }} aria-hidden={dx === 0}>
           <button
             type="button"
             tabIndex={dx === 0 ? -1 : 0}
@@ -88,7 +89,7 @@ export function BlockRow({
               setDx(0);
               onDuplicate();
             }}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-[13px] font-medium"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-[12px] font-medium"
           >
             <Copy aria-hidden className="size-5" />
             Duplikat
@@ -100,7 +101,7 @@ export function BlockRow({
               setDx(0);
               onDelete();
             }}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-[13px] font-medium text-white"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-[12px] font-medium text-white"
           >
             <Trash2 aria-hidden className="size-5" />
             Hapus
@@ -122,12 +123,12 @@ export function BlockRow({
             if (dx !== 0) return setDx(0);
             onOpen();
           }}
-          className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left active:bg-accent"
+          className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left active:bg-accent"
         >
-          <AppIcon app={getBlockAppId(block, project)} size={38} className={cn("shrink-0", !supported && "opacity-50")} />
+          <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", !supported && "opacity-50")} />
           <span className="min-w-0 flex-1">
-            <span className={cn("block truncate text-[16px] font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
-            <span className="block truncate text-[14px] text-muted-foreground">{supported ? summary : `Edit di desktop · ${summary}`}</span>
+            <span className={cn("block truncate text-[14px] font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
+            <span className="block truncate text-[12px] text-muted-foreground">{supported ? summary : `Edit di desktop · ${summary}`}</span>
           </span>
         </button>
         {!readOnly && supported && (

@@ -13,13 +13,12 @@
 @source "../../../../app/src/features/characters";
 @source "./studio-editor.tsx";
 
-/* Phone-sized taps for the Simple/Advanced switch. */
+/* Phone-sized taps for the Simple/Advanced switch (its text stays the studio's size). */
 .lite-studio-editor [aria-label="Mode editor"] {
-  height: 2.25rem;
+  height: 1.75rem;
 }
 .lite-studio-editor [aria-label="Mode editor"] button {
-  min-width: 4.5rem;
-  font-size: 14px;
+  min-width: 3.75rem;
 }
 
 /*
@@ -50,73 +49,52 @@
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);
 }
-/* Move and delete, sized for a finger (44px is the tap target the rest of Lite uses). */
+/* Move and delete: compact, with an invisible margin that makes them easy to hit (below). */
 .lite-studio-editor [class*="group-hover/item:opacity-100"] {
   margin-left: auto;
 }
 .lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
+  height: 2rem;
 }
 
 /*
- * Type and field sizes of Lite's own editors (form-editor.tsx, chat sheets): fields 16px text
- * and 48px tall with 14px corners (16px also stops iPhone zooming in on a tapped field), labels
- * 14px, hints 13px, section titles 16px, buttons 44px. The studio sets small sizes for a laptop
- * panel (12px labels, 32px fields, 11px hints); these replace them on the phone only.
+ * Text keeps the studio's own sizes (14px fields, 12px labels, 11px hints), the same as on the
+ * laptop, and controls are compact: fields, select boxes and buttons 36px tall (the studio's are
+ * 24 to 32px, too small for a finger). main.tsx keeps iPhone from zooming in on the 14px fields.
  */
-.lite-studio-editor .text-\[10px\],
-.lite-studio-editor .text-\[11px\] {
-  font-size: 13px;
-  line-height: 1.35;
-}
-.lite-studio-editor .text-xs,
-.lite-studio-editor .text-\[12px\],
-.lite-studio-editor .text-\[13px\] {
-  font-size: 14px;
-  line-height: 1.35;
-}
-.lite-studio-editor .text-sm {
-  font-size: 15px;
-  line-height: 1.4;
-}
-.lite-studio-editor h3 {
-  font-size: 16px;
-}
-
-/* Text fields, select boxes and the date field: all carry the studio's `border-input`. */
 .lite-studio-editor .border-input {
-  min-height: 3rem;
+  min-height: 2.25rem;
   height: auto;
-  border-radius: 14px;
-  padding-inline: 14px;
-  font-size: 16px;
 }
 .lite-studio-editor textarea.border-input {
-  min-height: 6rem;
-  padding-block: 12px;
-  line-height: 1.4;
+  min-height: 3.25rem;
+  padding-block: 8px;
 }
-.lite-studio-editor .border-input svg {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
 .lite-studio-editor [data-slot="button"] {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  border-radius: 12px;
-  font-size: 15px;
-}
-.lite-studio-editor [data-slot="label"] {
-  font-size: 14px;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
 }
 
 /* The lists a select opens (drawn outside the editor, at the end of the page). */
 [data-radix-popper-content-wrapper] [role="option"] {
-  min-height: 2.75rem;
-  font-size: 16px;
+  min-height: 2.25rem;
 }
-[data-radix-popper-content-wrapper] input {
-  font-size: 16px;
+
+/* Switches and the small buttons keep their compact look; an invisible margin makes them easy to hit. */
+.lite-studio-editor [role="switch"],
+.lite-studio-editor button[aria-label^="Hapus"]:not([data-slot="button"]),
+.lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
+  position: relative;
+}
+.lite-studio-editor [role="switch"]::after,
+.lite-studio-editor button[aria-label^="Hapus"]:not([data-slot="button"])::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+.lite-studio-editor [class*="group-hover/item:opacity-100"] > button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }

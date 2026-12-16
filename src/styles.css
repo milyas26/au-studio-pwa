@@ -32,15 +32,11 @@
   body {
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
-    font-size: 16px;
+    /* The studio's type scale (body text 14px): compact, the same sizes as on the laptop. */
+    font-size: 14px;
     line-height: 1.4;
   }
-  /* Phones zoom into inputs under 16px: keep every field at 16px or more. */
-  input,
-  textarea,
-  select {
-    font-size: max(16px, 1em);
-  }
+  /* iPhone would zoom in on fields under 16px; main.tsx stops that (lockFieldZoom), so fields keep the studio's sizes. */
   button,
   [role="button"] {
     touch-action: manipulation;

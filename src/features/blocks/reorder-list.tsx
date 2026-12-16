@@ -64,9 +64,9 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
               dragging ? "z-10 shadow-float" : drag && "transition-transform duration-150",
             )}
           >
-            <span className="w-5 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums">{i + 1}</span>
-            <AppIcon app={getBlockAppId(b, project)} size={34} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-[16px]">{label}</span>
+            <span className="w-5 shrink-0 text-right text-[12px] text-muted-foreground tabular-nums">{i + 1}</span>
+            <AppIcon app={getBlockAppId(b, project)} size={30} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-[14px]">{label}</span>
             <button
               type="button"
               data-reorder-handle={b.id}

@@ -37,7 +37,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = "Simpan",
       }}
       className="pt-1"
     >
-      <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium text-muted-foreground">
+      <label htmlFor={id} className="mb-1.5 block text-[12px] font-medium text-muted-foreground">
         {label}
       </label>
       <input
@@ -48,7 +48,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = "Simpan",
         onChange={(e) => setValue(e.target.value)}
         enterKeyHint="done"
         autoComplete="off"
-        className="min-h-12 w-full rounded-xl border bg-background px-3.5 text-[16px] outline-none focus:border-brand"
+        className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-[14px] outline-none focus:border-brand"
       />
       <SheetFooter>
         <Button size="lg" type="submit" disabled={!trimmed}>

@@ -186,7 +186,7 @@ export default function SceneView({
   const many = blocks.length > 1;
 
   return (
-    <main className={cn("flex h-[calc(100dvh-52px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]", className)}>
+    <main className={cn("flex h-[calc(100dvh-48px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]", className)}>
       <div
         ref={ref}
         className="relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden"
@@ -228,7 +228,7 @@ export default function SceneView({
           <ChevronLeft aria-hidden className="size-6" />
         </button>
         <div className="min-w-0 flex-1 text-center">
-          <p className="truncate text-[15px] font-medium">{label}</p>
+          <p className="truncate text-[13px] font-medium">{label}</p>
           {many && blocks.length <= 20 ? (
             <div aria-hidden className="mt-1 flex items-center justify-center gap-1.5">
               {blocks.map((b, i) => (
@@ -236,7 +236,7 @@ export default function SceneView({
               ))}
             </div>
           ) : (
-            <p className="text-[13px] text-muted-foreground tabular-nums">
+            <p className="text-[12px] text-muted-foreground tabular-nums">
               {at + 1} / {blocks.length}
             </p>
           )}
@@ -263,7 +263,7 @@ export default function SceneView({
               aria-checked={sizeId === o.id}
               aria-label={`${o.label}, ${o.uses}`}
               onClick={() => setSizeId(o.id)}
-              className={cn("min-h-11 flex-1 rounded-[10px] text-[15px] font-semibold tabular-nums", sizeId === o.id ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
+              className={cn("min-h-11 flex-1 rounded-[10px] text-[13px] font-semibold tabular-nums", sizeId === o.id ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
             >
               {o.label}
             </button>
@@ -273,7 +273,7 @@ export default function SceneView({
           type="button"
           onClick={download}
           disabled={saving}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 text-[16px] font-semibold text-brand-foreground active:brightness-95 disabled:opacity-60"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 text-[14px] font-semibold text-brand-foreground active:brightness-95 disabled:opacity-60"
         >
           {saving ? <Loader2 aria-hidden className="size-5 animate-spin" /> : share ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
           {saving ? "Membuat gambar…" : share ? "Bagikan PNG" : "Unduh PNG"}

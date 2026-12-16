@@ -17,13 +17,13 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} title="Akun">
       <div className="flex items-center gap-3 py-2">
-        <Avatar name={account.name} src={account.avatarUrl} size={52} />
+        <Avatar name={account.name} src={account.avatarUrl} size={44} />
         <div className="min-w-0">
-          <p className="truncate text-[17px] font-semibold">{account.name}</p>
-          <p className="truncate text-[14px] text-muted-foreground">{account.email}</p>
+          <p className="truncate text-[15px] font-semibold">{account.name}</p>
+          <p className="truncate text-[12px] text-muted-foreground">{account.email}</p>
         </div>
       </div>
-      {offline && <p className="mb-2 rounded-xl bg-warning/15 px-3 py-2 text-[14px]">Offline. Perubahan disimpan di HP dan dikirim ke akun saat tersambung.</p>}
+      {offline && <p className="mb-2 rounded-xl bg-warning/15 px-3 py-2 text-[12px]">Offline. Perubahan disimpan di HP dan dikirim ke akun saat tersambung.</p>}
       <ListGroup className="-mx-4 mt-2">
         <ListRow title="Buka studio di laptop" subtitle="app.hubbit.city" onClick={() => openExternal("https://app.hubbit.city")} />
       </ListGroup>

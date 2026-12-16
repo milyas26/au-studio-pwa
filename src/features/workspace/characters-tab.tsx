@@ -35,7 +35,7 @@ export function CharactersTab({ project, readOnly }: { project: Project; readOnl
             {project.characters.map((c) => (
               <ListRow
                 key={c.id}
-                leading={<Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={40} />}
+                leading={<Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={34} />}
                 title={c.displayName || c.name}
                 subtitle={c.id === pov ? "Pemilik HP" : c.username ? `@${c.username}` : undefined}
                 onClick={() => navigate({ name: "character", projectId: project.id, characterId: c.id })}

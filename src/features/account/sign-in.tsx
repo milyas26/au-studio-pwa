@@ -55,7 +55,7 @@ export function SignInSheet({ open, onClose, title = "Masuk untuk membuat worksp
             onSignedIn?.();
           }}
         />
-        <p className="text-center text-[13px] text-muted-foreground">Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo.</p>
+        <p className="text-center text-[12px] text-muted-foreground">Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo.</p>
       </div>
     </Sheet>
   );

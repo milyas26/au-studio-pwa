@@ -81,7 +81,7 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                 className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left active:opacity-60"
               >
                 <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isFolded && "-rotate-90")} />
-                <span id={`${listId}-title`} className="truncate text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span id={`${listId}-title`} className="truncate text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {chapterLabel(chapter.title, ci + 1)}
                 </span>
               </button>
@@ -94,10 +94,10 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                     <button
                       type="button"
                       onClick={() => navigate({ name: "scene", projectId: project.id, sceneId: scene.id })}
-                      className="flex min-h-14 min-w-0 flex-1 flex-col justify-center px-4 py-2.5 text-left active:bg-accent"
+                      className="flex min-h-12 min-w-0 flex-1 flex-col justify-center px-4 py-2.5 text-left active:bg-accent"
                     >
-                      <span className="truncate text-[16px]">{scene.title || "Scene tanpa judul"}</span>
-                      <span className="truncate text-[14px] text-muted-foreground">{sceneLine(scene)}</span>
+                      <span className="truncate text-[14px]">{scene.title || "Scene tanpa judul"}</span>
+                      <span className="truncate text-[12px] text-muted-foreground">{sceneLine(scene)}</span>
                     </button>
                     {!readOnly && (
                       <span className="pr-1.5">
