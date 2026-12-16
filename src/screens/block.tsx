@@ -8,6 +8,7 @@ import { Splash } from "~/ui/splash";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
 import { isLiteBlock } from "~/features/blocks/supported";
 import { EditorActions } from "~/features/editor/editor-actions";
+import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 
 // The studio's editors load only when a block is opened.
 const StudioEditor = lazy(() => import("~/features/editor/studio-editor"));
@@ -36,7 +37,12 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
         title={block.label || blockRegistry[block.type].label}
         back={found.scene.title || "Scene"}
         compactBack
-        action={<EditorActions project={project} scene={found.scene} block={block} />}
+        action={
+          <>
+            {readOnly && <ReadOnlyBadge />}
+            <EditorActions project={project} scene={found.scene} block={block} />
+          </>
+        }
       />
       <Suspense fallback={<Splash />}>
         <StudioEditor project={project} block={block} sceneId={sceneId} readOnly={readOnly} />

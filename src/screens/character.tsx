@@ -7,7 +7,7 @@ import { NotFound } from "~/ui/not-found";
 import { Avatar } from "~/features/account/avatar";
 import { avatarSrc } from "~/features/characters/avatar-src";
 import { CharacterSheet } from "~/features/characters/character-sheet";
-import { ReadOnlyNote } from "~/features/workspace/read-only-note";
+import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { phoneOwnerId, useWorkspace } from "~/features/workspace/use-workspace";
 
 /** How often a character speaks: chats they are in and messages they sent. */
@@ -40,9 +40,8 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
 
   return (
     <>
-      <TopBar title={name} back="Karakter" />
+      <TopBar title={name} back="Karakter" action={readOnly && <ReadOnlyBadge />} />
       <main className="pb-[calc(24px+var(--safe-bottom))]">
-        {readOnly && <ReadOnlyNote />}
         <div className="flex flex-col items-center px-4 pt-4 pb-6 text-center">
           <Avatar name={name} src={avatarSrc(project, character)} color={character.color} size={80} />
           <h2 className="mt-3 text-[20px] font-bold leading-tight">{name}</h2>

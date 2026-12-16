@@ -13,7 +13,7 @@ import { EmptyState } from "~/ui/empty-state";
 import { NotFound } from "~/ui/not-found";
 import { ActionSheet } from "~/ui/action-sheet";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
-import { ReadOnlyNote } from "~/features/workspace/read-only-note";
+import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { BlockRow } from "~/features/blocks/block-row";
 import { BlockPicker } from "~/features/blocks/block-picker";
 import { noteBlockType } from "~/features/blocks/recent";
@@ -28,9 +28,9 @@ const SceneView = lazy(() => import("~/features/view/scene-view"));
 type Mode = "tulis" | "lihat";
 const modeKey = (sceneId: string) => `au-lite:mode:${sceneId}`;
 
-/** Tulis / Lihat, remembered per scene (PD-15: this toggle is Lite only). */
-function useMode(sceneId: string, readOnly: boolean): [Mode, (m: Mode) => void] {
-  const [mode, setMode] = useState<Mode>(() => (readOnly ? "lihat" : localStorage.getItem(modeKey(sceneId)) === "lihat" ? "lihat" : "tulis"));
+/** Tulis / Lihat, remembered per scene (PD-15: this toggle is Lite only). The demo has both too: Tulis opens its editors locked. */
+function useMode(sceneId: string): [Mode, (m: Mode) => void] {
+  const [mode, setMode] = useState<Mode>(() => (localStorage.getItem(modeKey(sceneId)) === "lihat" ? "lihat" : "tulis"));
   return [
     mode,
     (m) => {
@@ -62,7 +62,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId: string }) {
   const { project, readOnly } = useWorkspace(projectId);
   const found = findScene(project, sceneId);
-  const [mode, setMode] = useMode(sceneId, readOnly);
+  const [mode, setMode] = useMode(sceneId);
   const [sheet, setSheet] = useState<"switch" | "picker" | null>(null);
   const [actionsFor, setActionsFor] = useState<StoryBlock | null>(null);
   const [viewFrom, setViewFrom] = useState<string | undefined>();
@@ -115,11 +115,15 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
         back={project.title}
         compactBack
         titleButton={{ onClick: () => setSheet("switch"), label: `Scene ${scene.title}. Ketuk untuk pindah scene` }}
-        action={!readOnly && <ModeToggle mode={mode} onChange={setMode} />}
+        action={
+          <>
+            {readOnly && <ReadOnlyBadge />}
+            <ModeToggle mode={mode} onChange={setMode} />
+          </>
+        }
       />
       {mode === "lihat" ? (
         <Suspense fallback={<Splash />}>
-          {readOnly && <ReadOnlyNote />}
           <SceneView project={project} scene={scene} startBlockId={viewFrom} />
         </Suspense>
       ) : (
@@ -130,9 +134,11 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
               title="Scene ini masih kosong"
               text="Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh."
               action={
-                <Button size="lg" onClick={() => setSheet("picker")}>
-                  Tambah blok pertama
-                </Button>
+                !readOnly && (
+                  <Button size="lg" onClick={() => setSheet("picker")}>
+                    Tambah blok pertama
+                  </Button>
+                )
               }
             />
           ) : (
@@ -170,7 +176,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             )}
             </>
           )}
-          {scene.blocks.length > 0 && !ordering && (
+          {!readOnly && scene.blocks.length > 0 && !ordering && (
             <button
               type="button"
               onClick={() => setSheet("picker")}

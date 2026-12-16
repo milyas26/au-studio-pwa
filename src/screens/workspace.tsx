@@ -4,7 +4,7 @@ import { TopBar } from "~/ui/top-bar";
 import { TabBar } from "~/ui/tab-bar";
 import { NotFound } from "~/ui/not-found";
 import { useWorkspace } from "~/features/workspace/use-workspace";
-import { ReadOnlyNote } from "~/features/workspace/read-only-note";
+import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { StoryTab } from "~/features/workspace/story-tab";
 import { CharactersTab } from "~/features/workspace/characters-tab";
 import { MoreTab } from "~/features/workspace/more-tab";
@@ -21,9 +21,8 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
   if (!project) return <NotFound />;
   return (
     <>
-      <TopBar title={project.title} back="Beranda" onBack={() => navigate({ name: "home" })} />
+      <TopBar title={project.title} back="Beranda" onBack={() => navigate({ name: "home" })} action={readOnly && <ReadOnlyBadge />} />
       <main className="pt-2 pb-[calc(88px+var(--safe-bottom))]">
-        {readOnly && tab !== "lainnya" && <ReadOnlyNote />}
         {tab === "cerita" && <StoryTab project={project} readOnly={readOnly} />}
         {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} />}
         {tab === "lainnya" && <MoreTab project={project} readOnly={readOnly} />}

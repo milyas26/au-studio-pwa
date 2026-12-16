@@ -1,11 +1,38 @@
-import { Eye } from "lucide-react";
+import { useState } from "react";
+import { Lock } from "lucide-react";
+import { navigate, whenSettled } from "~/lib/router";
+import { Sheet } from "~/ui/sheet";
+import { Button } from "~/ui/button";
 
-/** The demo can be read and downloaded, not changed (same rule as the studio). */
-export function ReadOnlyNote() {
+/**
+ * The demo can be read and downloaded, not changed (same rule as the studio). Shown as a lock
+ * in the header (not an eye: that is Pratinjau) instead of a note over the content; a tap explains it.
+ */
+export function ReadOnlyBadge() {
+  const [open, setOpen] = useState(false);
   return (
-    <p className="mx-4 mb-3 flex items-start gap-2 rounded-2xl bg-secondary px-3.5 py-3 text-[12px]">
-      <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <span>Workspace demo hanya untuk dilihat dan diunduh. Buat workspace sendiri dari Beranda untuk menulis.</span>
-    </p>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Workspace demo, hanya dilihat. Ketuk untuk info"
+        aria-haspopup="dialog"
+        className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground active:opacity-60"
+      >
+        <Lock aria-hidden className="size-5" />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Workspace demo">
+        <p className="text-[14px] leading-relaxed">
+          Workspace demo hanya untuk dilihat dan diunduh. Editornya bisa dibuka untuk melihat cara menulisnya, tapi isinya tidak bisa diubah. Buat workspace sendiri dari Beranda untuk menulis.
+        </p>
+        <Button size="lg" className="mt-4" onClick={() => {
+            setOpen(false);
+            // After the sheet's history entry is gone (as ActionSheet does).
+            setTimeout(() => whenSettled(() => navigate({ name: "home" })), 0);
+          }}>
+          Ke Beranda
+        </Button>
+      </Sheet>
+    </>
   );
 }
