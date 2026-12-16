@@ -6,7 +6,7 @@
 import { closeTopLayer, goBack } from "~/lib/router";
 
 export type { SignInResult } from "./auth";
-export { signIn, signOut, completeSignIn, deleteAccount } from "./auth";
+export { signIn, signOut, completeSignIn, deleteAccount, useFinishingSignIn } from "./auth";
 
 /** Running from the home screen (installed), not in a browser tab. */
 export function isStandalone(): boolean {

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { signIn } from "~/platform";
+import { signIn, useFinishingSignIn } from "~/platform";
 import { Button } from "~/ui/button";
 import { Sheet } from "~/ui/sheet";
 
@@ -16,8 +17,11 @@ export function GoogleMark() {
 }
 
 /** "Masuk dengan Google": popup in a browser tab, redirect on go.hubbit.city and from the home screen. */
-export function SignInButton({ onSignedIn, label = "Masuk dengan Google" }: { onSignedIn?: () => void; label?: string }) {
+export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primary }: { onSignedIn?: () => void; label?: string; /** Filled brand blue, the screen's main action. */ primary?: boolean }) {
   const [busy, setBusy] = useState(false);
+  // Back from Google's redirect: the sign-in is still being finished.
+  const finishing = useFinishingSignIn();
+  const working = busy || finishing;
   const run = async () => {
     setBusy(true);
     try {
@@ -34,9 +38,24 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google" }: { on
     }
   };
   return (
-    <Button size="lg" variant="secondary" onClick={run} disabled={busy} aria-busy={busy} className="border bg-surface text-foreground">
-      <GoogleMark />
-      {busy ? "Membuka Google…" : label}
+    <Button
+      size="lg"
+      variant={primary ? "primary" : "secondary"}
+      onClick={run}
+      disabled={working}
+      aria-busy={working}
+      className={primary ? "min-h-12 rounded-2xl text-[16px] shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]" : "border bg-surface text-foreground"}
+    >
+      {working ? (
+        <Loader2 aria-hidden className="size-5 animate-spin" />
+      ) : primary ? (
+        <span className="flex size-7 items-center justify-center rounded-full bg-white">
+          <GoogleMark />
+        </span>
+      ) : (
+        <GoogleMark />
+      )}
+      <span aria-live="polite">{finishing ? "Sedang masuk…" : busy ? "Membuka Google…" : label}</span>
     </Button>
   );
 }

@@ -13,6 +13,7 @@ import {
   signInWithRedirect,
   signOut as firebaseSignOut,
 } from "firebase/auth";
+import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { apiRequest, isApiError } from "@/lib/api";
 import { useAccountStore } from "@/features/account/account-store";
@@ -94,11 +95,28 @@ export async function signIn(): Promise<SignInResult> {
   return "signed-in";
 }
 
+/**
+ * True while a sign-in that came back from Google's redirect is being finished (Google's result,
+ * then POST /auth/login): a few seconds in which the page would otherwise look idle.
+ */
+let finishing = false;
+const finishingListeners = new Set<() => void>();
+function setFinishing(value: boolean) {
+  finishing = value;
+  finishingListeners.forEach((l) => l());
+}
+const subscribeFinishing = (l: () => void) => {
+  finishingListeners.add(l);
+  return () => void finishingListeners.delete(l);
+};
+export const useFinishingSignIn = () => useSyncExternalStore(subscribeFinishing, () => finishing);
+
 /** Called once at start: finishes a sign-in (or a re-sign-in for deleting the account) that went through a redirect. */
 export async function completeSignIn(): Promise<void> {
   const pending = sessionStorage.getItem(PENDING_KEY) as Pending | null;
   if (!pending) return;
   sessionStorage.removeItem(PENDING_KEY);
+  setFinishing(true);
   try {
     const result = await getRedirectResult(firebaseAuth, browserPopupRedirectResolver);
     if (!result?.user) return;
@@ -110,6 +128,8 @@ export async function completeSignIn(): Promise<void> {
     toast.success("Berhasil masuk");
   } catch (e) {
     if (!cancelled(e)) toast.error(friendly(e).message);
+  } finally {
+    setFinishing(false);
   }
 }
 

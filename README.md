@@ -27,6 +27,7 @@ npx wrangler dev --port 3202    # worker lokal dari dist/ (uji fallback SPA dan 
 
 - `custom_domain` membuat DNS go.hubbit.city otomatis saat deploy pertama (zona hubbit.city ada di akun yang sama).
 - Sebelum login di produksi berjalan: tambahkan `go.hubbit.city` ke Firebase Authentication → Settings → Authorized domains, dan `https://go.hubbit.city` ke `CORS_ORIGINS` API.
+- Di Google Cloud Console (project `au-studio-adeb9`) → APIs & Services → Credentials → OAuth client "Web client (auto created by Google Service)": tambahkan `https://go.hubbit.city` ke Authorized JavaScript origins dan `https://go.hubbit.city/__/auth/handler` ke Authorized redirect URIs. Tanpa ini Google menolak dengan `Error 400: redirect_uri_mismatch`, karena authDomain Lite adalah go.hubbit.city.
 - `worker/index.js` hanya menangani `/__/auth/*` (diteruskan ke Firebase, supaya redirect Google kembali ke origin yang sama) dan `/.well-known/*`. Semua yang lain file statis dari `dist/`, dengan fallback SPA.
 - Cache diatur di `public/_headers`: `/assets/*` immutable setahun; `/`, `index.html`, `sw.js`, `manifest.webmanifest` `no-cache`.
 
