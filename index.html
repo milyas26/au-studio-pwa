@@ -15,6 +15,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>AU Studio Lite</title>
+    <!-- Not on a phone (laptop, tablet): the full studio at app.hubbit.city, keeping a /w/… path (the studio opens that scene). An installed Lite (home screen) is left alone. -->
+    <script>
+      (function () {
+        if (location.hostname !== "go.hubbit.city") return;
+        if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+        var d = navigator.userAgentData;
+        var phone = d ? d.mobile : /iPhone|iPod|Android.+Mobile|Mobi/i.test(navigator.userAgent);
+        if (phone) return;
+        var path = location.pathname.indexOf("/w/") === 0 ? location.pathname : "/";
+        location.replace("https://app.hubbit.city" + path);
+      })();
+    </script>
   </head>
   <body>
     <!-- Painted before the scripts arrive (same markup as the large TopBar): the title shows at once on a slow connection. React replaces it. -->
