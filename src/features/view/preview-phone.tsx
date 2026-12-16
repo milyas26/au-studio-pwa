@@ -9,11 +9,11 @@ import { useCropY, useSimulatorStore } from "@/features/simulator/core/simulator
 import { DEVICE } from "@/features/simulator/core/tokens";
 import { getOutputSize, PHONE_SIZE } from "@/features/simulator/preview/output-sizes";
 import { CropBox } from "@/features/simulator/preview/CropBox";
-import { captureCurrentScreen } from "@/features/simulator/preview/capture-story";
 import { blockFileName } from "@/features/simulator/preview/file-names";
 import { safeFileName } from "@/features/simulator/preview/file-names-core";
 import { useLiteSize } from "./sizes";
 import { ExportBar } from "./export-bar";
+import { capturePhone } from "./capture-phone";
 
 const OUTER_W = DEVICE.width + DEVICE.bezel * 2;
 const OUTER_H = DEVICE.height + DEVICE.bezel * 2;
@@ -78,7 +78,7 @@ export function PreviewPhone({
   const capture = async () => {
     const root = phoneRef.current?.querySelector<HTMLElement>(".sim-root");
     if (!root) return null;
-    const blob = await captureCurrentScreen(root, size, cropY);
+    const blob = await capturePhone(root, size, cropY);
     return { blob, name: `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`, size };
   };
 
