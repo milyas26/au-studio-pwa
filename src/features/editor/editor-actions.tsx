@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
 import type { Project, Scene, StoryBlock } from "@/types/story";
 import { goBack } from "~/lib/router";
+import { saveThen } from "~/features/drafts/drafts";
 import { lazyWhenOpen } from "~/ui/lazy-when-open";
 
 const PreviewSheet = lazyWhenOpen(() => import("~/features/view/preview-sheet").then((m) => m.default));
@@ -16,7 +17,7 @@ export function openWithPreview(blockId: string) {
 
 const icon = "flex size-11 shrink-0 items-center justify-center rounded-lg text-brand active:opacity-60";
 
-/** The right side of a block editor's header: Pratinjau (the phone, as it downloads) and Selesai. */
+/** The right side of a block editor's header: Pratinjau (the phone, as it downloads) and Selesai (saves, then back to the scene). */
 export function EditorActions({ project, scene, block }: { project: Project; scene: Scene; block: StoryBlock }) {
   const [first, setFirst] = useState(() => previewOnOpen === block.id);
   const [preview, setPreview] = useState(first);
@@ -35,7 +36,7 @@ export function EditorActions({ project, scene, block }: { project: Project; sce
       >
         <Eye aria-hidden className="size-6" />
       </button>
-      <button type="button" onClick={goBack} className="min-h-11 rounded-lg px-2.5 text-[14px] font-semibold text-brand active:opacity-60">
+      <button type="button" onClick={() => saveThen(goBack, project.id)} className="min-h-11 rounded-lg px-2.5 text-[14px] font-semibold text-brand active:opacity-60">
         Selesai
       </button>
       <PreviewSheet

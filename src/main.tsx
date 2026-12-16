@@ -3,14 +3,13 @@ import { createRoot } from "react-dom/client";
 import { toast, Toaster } from "sonner";
 import { startSync } from "@/features/sync/engine";
 import { App } from "~/app";
-import { saveAll, startAutosave } from "~/lib/autosave";
 import { completeSignIn, isStandalone, lockFieldZoom, watchKeyboard } from "~/platform";
 import { watchSession } from "~/features/account/session-watch";
 import { ConflictGate } from "~/features/sync/conflict-gate";
+import { LeaveHost } from "~/features/drafts/drafts";
 import "./styles.css";
 
 startSync();
-startAutosave();
 void completeSignIn();
 watchSession();
 watchKeyboard();
@@ -26,10 +25,8 @@ void import("~/platform/pwa").then(({ startPwa }) =>
       duration: Infinity,
       action: {
         label: "Muat ulang",
-        onClick: () => {
-          saveAll();
-          apply();
-        },
+        // Unsaved edits are a draft kept on this phone: they are still there after the reload.
+        onClick: apply,
       },
     }),
   ),
@@ -39,6 +36,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
     <ConflictGate />
+    <LeaveHost />
     <Toaster
       position="top-center"
       offset={{ top: "calc(var(--safe-top) + 8px)" }}

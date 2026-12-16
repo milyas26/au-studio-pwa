@@ -2,10 +2,11 @@ import { Check, Plus } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { getPovCharacterId } from "@/stores/selectors";
 import type { Project } from "@/types/story";
-import { navigate } from "~/lib/router";
+import { navigate, whenSettled } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { Sheet } from "~/ui/sheet";
 import { Avatar } from "~/features/account/avatar";
+import { leaveThen } from "~/features/drafts/drafts";
 import { avatarSrc } from "~/features/characters/avatar-src";
 
 /**
@@ -20,7 +21,8 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
 
   const go = (id: string) => {
     onClose();
-    if (id !== sceneId) navigate({ name: "scene", projectId: project.id, sceneId: id }, { replace: true });
+    // Another scene: unsaved edits ask first (as the studio does), once the switcher has closed.
+    if (id !== sceneId) setTimeout(() => whenSettled(() => leaveThen(() => navigate({ name: "scene", projectId: project.id, sceneId: id }, { replace: true }), project.id)), 0);
   };
   const addScene = () => {
     if (!chapter) return;

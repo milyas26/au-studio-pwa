@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
 import { blockRegistry } from "@/features/content-blocks/registry";
 import type { StoryBlock } from "@/types/story";
-import { navigate } from "~/lib/router";
+import { goBack, navigate } from "~/lib/router";
+import { leaveThen } from "~/features/drafts/drafts";
 import { TopBar } from "~/ui/top-bar";
 import { NotFound } from "~/ui/not-found";
 import { Splash } from "~/ui/splash";
@@ -36,6 +37,7 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
       <TopBar
         title={block.label || blockRegistry[block.type].label}
         back={found.scene.title || "Scene"}
+        onBack={() => leaveThen(goBack, projectId, block.id)}
         compactBack
         action={
           <>

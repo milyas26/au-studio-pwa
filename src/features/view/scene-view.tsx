@@ -61,7 +61,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
 
   return (
     <main
-      className="h-[calc(100dvh-48px-var(--safe-top))] pb-[var(--safe-bottom)]"
+      className="min-h-0 flex-1 pb-[var(--safe-bottom)]"
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(at + 1);
         if (e.key === "ArrowLeft") go(at - 1);
