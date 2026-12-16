@@ -26,11 +26,11 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
   return (
     <Sheet open={open} onClose={onClose} title="Workspace baru" description="Mulai dari template yang sudah berisi karakter dan chat, atau dari kosong.">
       <h3 className="mt-2 mb-1.5 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Dari template</h3>
-      <ul className="space-y-2">
+      <ul className="divide-y overflow-hidden rounded-xl bg-surface">
         {STARTER_TEMPLATES.map((t) => (
           <li key={t.id}>
-            <button type="button" onClick={() => fromTemplate(t.id)} className="flex min-h-13 w-full items-center gap-3 rounded-2xl border bg-surface px-3.5 py-3 text-left active:bg-accent">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <button type="button" onClick={() => fromTemplate(t.id)} className="flex min-h-13 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-accent">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
                 <Sparkles aria-hidden className="size-5" />
               </span>
               <span className="min-w-0">
@@ -42,8 +42,8 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
         ))}
       </ul>
       <h3 className="mt-5 mb-1.5 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Atau</h3>
-      <button type="button" onClick={empty} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border bg-surface px-3.5 py-3 text-left active:bg-accent">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
+      <button type="button" onClick={empty} className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-left active:bg-accent">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary">
           <FilePlus2 aria-hidden className="size-5" />
         </span>
         <span>

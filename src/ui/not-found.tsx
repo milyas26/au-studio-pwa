@@ -15,7 +15,7 @@ export function NotFound({ what = "Workspace" }: { what?: string }) {
           title={`${what} tidak ditemukan`}
           text="Mungkin sudah dihapus, ada di akun lain, atau kamu belum masuk."
           action={
-            <Button size="lg" onClick={() => navigate({ name: "home" }, { replace: true })}>
+            <Button onClick={() => navigate({ name: "home" }, { replace: true })}>
               Ke Beranda
             </Button>
           }

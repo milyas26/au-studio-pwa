@@ -10,6 +10,8 @@ import { haptic } from "~/platform";
 import { TopBar } from "~/ui/top-bar";
 import { Button } from "~/ui/button";
 import { EmptyState } from "~/ui/empty-state";
+import { Segmented } from "~/ui/segmented";
+import { BottomToolbar, TOOLBAR_SPACE, AddButton } from "~/ui/toolbar";
 import { NotFound } from "~/ui/not-found";
 import { ActionSheet } from "~/ui/action-sheet";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
@@ -20,6 +22,7 @@ import { noteBlockType } from "~/features/blocks/recent";
 import { isLiteBlock } from "~/features/blocks/supported";
 import { SceneSwitcher } from "~/features/scene/scene-switcher";
 import { ReorderList } from "~/features/blocks/reorder-list";
+import { openWithPreview } from "~/features/editor/editor-actions";
 import { Splash } from "~/ui/splash";
 
 // The phone screens (simulator apps) load only when Lihat is opened.
@@ -42,20 +45,16 @@ function useMode(sceneId: string): [Mode, (m: Mode) => void] {
 
 function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   return (
-    <div role="radiogroup" aria-label="Mode" className="mr-1.5 flex rounded-full bg-secondary p-0.5">
-      {(["tulis", "lihat"] as const).map((m) => (
-        <button
-          key={m}
-          type="button"
-          role="radio"
-          aria-checked={mode === m}
-          onClick={() => onChange(m)}
-          className={cn("min-h-9 rounded-full px-3 text-[12px] font-semibold", mode === m ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
-        >
-          {m === "tulis" ? "Tulis" : "Lihat"}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Mode"
+      className="mr-1.5 w-[124px]"
+      options={[
+        { id: "tulis", label: "Tulis" },
+        { id: "lihat", label: "Lihat" },
+      ]}
+      value={mode}
+      onChange={onChange}
+    />
   );
 }
 
@@ -77,6 +76,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
       setViewFrom(block.id);
       return setMode("lihat");
     }
+    openWithPreview(block.id);
     navigate({ name: "block", projectId, sceneId, blockId: block.id });
   };
 
@@ -127,7 +127,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
           <SceneView project={project} scene={scene} startBlockId={viewFrom} />
         </Suspense>
       ) : (
-        <main className="pt-2 pb-[calc(104px+var(--safe-bottom))]">
+        <main className={cn("pt-2", TOOLBAR_SPACE)}>
           {scene.blocks.length === 0 ? (
             <EmptyState
               icon={<Plus className="size-7" />}
@@ -135,7 +135,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
               text="Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh."
               action={
                 !readOnly && (
-                  <Button size="lg" onClick={() => setSheet("picker")}>
+                  <Button onClick={() => setSheet("picker")}>
                     Tambah blok pertama
                   </Button>
                 )
@@ -177,14 +177,9 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             </>
           )}
           {!readOnly && scene.blocks.length > 0 && !ordering && (
-            <button
-              type="button"
-              onClick={() => setSheet("picker")}
-              className="fixed lite-fixed-right bottom-[calc(20px+var(--safe-bottom))] z-10 flex h-12 items-center gap-2 rounded-full bg-brand pr-5 pl-4 text-[14px] font-semibold text-brand-foreground shadow-float active:brightness-95"
-            >
-              <Plus aria-hidden className="size-6" strokeWidth={2.4} />
-              Tambah blok
-            </button>
+            <BottomToolbar>
+              <AddButton onClick={() => setSheet("picker")}>Tambah blok</AddButton>
+            </BottomToolbar>
           )}
         </main>
       )}

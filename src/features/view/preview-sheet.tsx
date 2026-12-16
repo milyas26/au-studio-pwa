@@ -1,16 +1,34 @@
 import type { Project, Scene, StoryBlock } from "@/types/story";
 import { Sheet } from "~/ui/sheet";
-import SceneView from "./scene-view";
+import { cn } from "~/lib/cn";
+import { PreviewPhone } from "./preview-phone";
 
 /**
- * Pratinjau from a block's editor: the block as the phone draws it and as it downloads (the same
- * view as Lihat, the studio's simulator and capture), so the writer checks the design without
- * leaving the editor. It follows every edit; Unduh works here too.
+ * Pratinjau of a block: the studio's live iPhone with the block on it, the crop box of the
+ * chosen size, Bagikan and Unduh. It sits over the block's editor (a block opens here first);
+ * its close button says Edit, since closing it shows the editor. It follows every edit.
  */
-export default function PreviewSheet({ open, onClose, project, scene, block }: { open: boolean; onClose: () => void; project: Project; scene: Scene; block: StoryBlock }) {
+export default function PreviewSheet({
+  open,
+  onClose,
+  project,
+  scene,
+  block,
+  instant,
+}: {
+  open: boolean;
+  onClose: () => void;
+  project: Project;
+  scene: Scene;
+  block: StoryBlock;
+  /** Shown at once without sliding up (the first view of a block opened from the scene). */
+  instant?: boolean;
+}) {
   return (
-    <Sheet open={open} onClose={onClose} title="Pratinjau" description={block.hidden ? "Blok ini disembunyikan, jadi tidak ikut diunduh." : undefined} className="h-[94%]">
-      <SceneView project={project} scene={{ ...scene, blocks: [{ ...block, hidden: false }] }} single className="-mx-4 -mb-4 h-full" />
+    <Sheet open={open} onClose={onClose} title="Pratinjau" description={block.hidden ? "Blok ini disembunyikan, jadi tidak ikut diunduh." : undefined} className={cn("h-[94%]", instant && "sheet-instant")} closeLabel="Edit">
+      <div className="-mx-4 -mb-4 h-full">
+        <PreviewPhone project={project} sceneId={scene.id} block={block} />
+      </div>
     </Sheet>
   );
 }

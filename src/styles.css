@@ -101,6 +101,11 @@ dialog.sheet[open] {
   flex-direction: column;
   animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* A sheet that is the screen's first view (Pratinjau of a tapped block): there at once, no slide. */
+dialog.sheet.sheet-instant[open],
+dialog.sheet.sheet-instant::backdrop {
+  animation: none;
+}
 dialog.sheet::backdrop {
   background: oklch(0 0 0 / 0.38);
   animation: fade-in 220ms ease-out;

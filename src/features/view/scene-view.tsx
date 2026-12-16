@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, Download, Eye, Loader2, Share } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import type { Project, Scene, StoryBlock } from "@/types/story";
 import { blockRegistry } from "@/features/content-blocks/registry";
 import { SimulatorRoot } from "@/features/simulator/SimulatorRoot";
@@ -13,14 +12,14 @@ import { chatEndTop } from "@/features/simulator/core/app-scroll";
 import { isChatBlock } from "@/types/story";
 import { DEVICE } from "@/features/simulator/core/tokens";
 import { cropFor, getOutputSize, PREVIEW_CROP_TOP } from "@/features/simulator/preview/output-sizes";
-import { canShareFiles, haptic, saveFile } from "~/platform";
+import { haptic } from "~/platform";
 import { cn } from "~/lib/cn";
 import { EmptyState } from "~/ui/empty-state";
 import { captureCurrentScreen } from "@/features/simulator/preview/capture-story";
 import { blockFileName } from "@/features/simulator/preview/file-names";
 import { safeFileName } from "@/features/simulator/preview/file-names-core";
-import { LITE_SIZES, useLiteSize } from "./sizes";
-import { offerInstallOnce } from "~/features/install/offer";
+import { useLiteSize } from "./sizes";
+import { ExportBar } from "./export-bar";
 
 /** How far a finger moves sideways before the next block comes (px). */
 const SWIPE = 56;
@@ -52,15 +51,10 @@ export default function SceneView({
   project,
   scene,
   startBlockId,
-  single,
-  className,
 }: {
   project: Project;
   scene: Scene;
   startBlockId?: string;
-  /** One block only (Pratinjau from its editor): no moving to other blocks. */
-  single?: boolean;
-  className?: string;
 }) {
   const blocks = useMemo(() => scene.blocks.filter((b) => !b.hidden), [scene.blocks]);
   const [index, setIndex] = useState(() => Math.max(0, blocks.findIndex((b) => b.id === startBlockId)));
@@ -89,8 +83,6 @@ export default function SceneView({
   useEffect(() => setInteractionProject(project.id), [project.id]);
 
   const [sizeId, setSizeId] = useLiteSize();
-  const [saving, setSaving] = useState(false);
-  const [share] = useState(canShareFiles);
   const cropY = useCropY(block?.id);
   const crop = cropFor(getOutputSize(sizeId), cropY);
   const { ref, scale } = useFit(crop.height);
@@ -147,30 +139,13 @@ export default function SceneView({
     setDx(0);
   };
 
-  /**
-   * Unduh (Lite 19, PD-16): the block on screen, one PNG at the chosen size, through the phone's
-   * share sheet where it has one (Simpan ke Foto, Instagram, TikTok), else a normal download.
-   */
-  const download = async () => {
+  /** The block on screen as one PNG at the chosen size (Lite 19, PD-16); ExportBar shares or downloads it. */
+  const capture = async () => {
     const root = phoneRef.current?.querySelector<HTMLElement>(".sim-root");
-    if (!root || !block || saving) return;
-    setSaving(true);
-    try {
-      const size = getOutputSize(sizeId);
-      const blob = await captureCurrentScreen(root, size, crop.y);
-      const name = `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`;
-      const result = await saveFile(new File([blob], name, { type: "image/png" }));
-      if (result !== "cancelled") {
-        haptic("success");
-        if (result === "saved") toast.success("Gambar diunduh", { description: `${size.width}×${size.height} px` });
-        offerInstallOnce();
-      }
-    } catch (err) {
-      console.error("Gagal membuat gambar", err);
-      toast.error("Gambar gagal dibuat", { description: "Coba lagi. Bila tetap gagal, tutup tab lain lalu ulangi." });
-    } finally {
-      setSaving(false);
-    }
+    if (!root || !block) return null;
+    const size = getOutputSize(sizeId);
+    const blob = await captureCurrentScreen(root, size, crop.y);
+    return { blob, name: `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`, size };
   };
 
   if (!block) {
@@ -186,7 +161,7 @@ export default function SceneView({
   const many = blocks.length > 1;
 
   return (
-    <main className={cn("flex h-[calc(100dvh-48px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]", className)}>
+    <main className="flex h-[calc(100dvh-48px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]">
       <div
         ref={ref}
         className="relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden"
@@ -216,7 +191,6 @@ export default function SceneView({
         </div>
       </div>
 
-      {!single && (
       <div className="flex shrink-0 items-center gap-1 px-2 pt-1 pb-2">
         <button
           type="button"
@@ -251,34 +225,8 @@ export default function SceneView({
           <ChevronRight aria-hidden className="size-6" />
         </button>
       </div>
-      )}
 
-      <div className={cn("flex shrink-0 flex-col gap-2 px-4 pb-3", single && "pt-2")}>
-        <div role="radiogroup" aria-label="Ukuran gambar" className="flex rounded-xl bg-secondary p-0.5">
-          {LITE_SIZES.map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              role="radio"
-              aria-checked={sizeId === o.id}
-              aria-label={`${o.label}, ${o.uses}`}
-              onClick={() => setSizeId(o.id)}
-              className={cn("min-h-11 flex-1 rounded-[10px] text-[13px] font-semibold tabular-nums", sizeId === o.id ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={download}
-          disabled={saving}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 text-[14px] font-semibold text-brand-foreground active:brightness-95 disabled:opacity-60"
-        >
-          {saving ? <Loader2 aria-hidden className="size-5 animate-spin" /> : share ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
-          {saving ? "Membuat gambar…" : share ? "Bagikan PNG" : "Unduh PNG"}
-        </button>
-      </div>
+      <ExportBar sizeId={sizeId} onSize={setSizeId} capture={capture} />
     </main>
   );
 }

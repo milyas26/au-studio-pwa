@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Plus } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Project } from "@/types/story";
@@ -11,6 +11,7 @@ import { EmptyState } from "~/ui/empty-state";
 import { Avatar } from "~/features/account/avatar";
 import { SignInButton } from "~/features/account/sign-in";
 import { lazyWhenOpen } from "~/ui/lazy-when-open";
+import { BottomToolbar, TOOLBAR_SPACE, AddButton } from "~/ui/toolbar";
 import { SyncStatusText } from "~/features/sync/sync-status";
 
 // Opened by a tap, so they load then (Lite 02 budget).
@@ -66,7 +67,7 @@ export function HomeScreen() {
   return (
     <>
       <TopBar title="AU Studio" large action={accountButton} />
-      <main className="px-4 pb-[calc(96px+var(--safe-bottom))]">
+      <main className={`px-4 ${TOOLBAR_SPACE}`}>
         {!session && !accountLoading && (
           <section aria-labelledby="guest-title" className="mb-5 rounded-2xl bg-brand-soft p-4">
             <h2 id="guest-title" className="text-[15px] font-semibold">
@@ -82,7 +83,7 @@ export function HomeScreen() {
             title="Belum ada workspace"
             text="Mulai dari template yang sudah berisi chat, atau dari kosong."
             action={
-              <Button size="lg" onClick={() => setSheet(session ? "new" : "sign-in")}>
+              <Button onClick={() => setSheet(session ? "new" : "sign-in")}>
                 Workspace baru
               </Button>
             }
@@ -101,12 +102,9 @@ export function HomeScreen() {
         )}
       </main>
       {list.length > 0 && (
-        <div className="fixed lite-fixed-x bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-transparent px-4 pt-6 pb-[calc(16px+var(--safe-bottom))]">
-          <Button size="lg" onClick={() => setSheet(session ? "new" : "sign-in")}>
-            <Plus aria-hidden className="size-5" strokeWidth={2.4} />
-            Workspace baru
-          </Button>
-        </div>
+        <BottomToolbar>
+          <AddButton onClick={() => setSheet(session ? "new" : "sign-in")}>Workspace baru</AddButton>
+        </BottomToolbar>
       )}
       <NewWorkspaceSheet open={sheet === "new"} onClose={close} />
       <SignInSheet open={sheet === "sign-in"} onClose={close} onSignedIn={() => setSheet("new")} />

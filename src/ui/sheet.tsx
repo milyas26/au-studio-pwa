@@ -15,6 +15,7 @@ export function Sheet({
   children,
   footer,
   className,
+  closeLabel = "Tutup",
 }: {
   open: boolean;
   onClose: () => void;
@@ -23,6 +24,8 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** The header button that closes it: "Tutup", or what closing leads to ("Edit" over an editor). */
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -78,7 +81,7 @@ export function Sheet({
               onClick={onClose}
               className="-mr-1 -mt-0.5 min-h-11 shrink-0 rounded-lg px-2 text-[14px] text-brand active:opacity-60"
             >
-              Tutup
+              {closeLabel}
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>

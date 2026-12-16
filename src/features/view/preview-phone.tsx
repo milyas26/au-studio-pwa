@@ -1,0 +1,91 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Project, StoryBlock } from "@/types/story";
+import { SimulatorRoot } from "@/features/simulator/SimulatorRoot";
+import { SimulatorStoryProvider } from "@/features/simulator/adapters/story-context";
+import { buildSimulatorData } from "@/features/simulator/adapters/workspace-adapter";
+import { useFollowSelection } from "@/features/simulator/adapters/use-follow-selection";
+import { setInteractionProject } from "@/features/simulator/core/interaction-memory";
+import { useCropY, useSimulatorStore } from "@/features/simulator/core/simulator-store";
+import { DEVICE } from "@/features/simulator/core/tokens";
+import { getOutputSize, PHONE_SIZE } from "@/features/simulator/preview/output-sizes";
+import { CropBox } from "@/features/simulator/preview/CropBox";
+import { captureCurrentScreen } from "@/features/simulator/preview/capture-story";
+import { blockFileName } from "@/features/simulator/preview/file-names";
+import { safeFileName } from "@/features/simulator/preview/file-names-core";
+import { useLiteSize } from "./sizes";
+import { ExportBar } from "./export-bar";
+
+const OUTER_W = DEVICE.width + DEVICE.bezel * 2;
+const OUTER_H = DEVICE.height + DEVICE.bezel * 2;
+
+/** The phone's scale that fits the element (the studio panel's useFitScale). */
+function useFitScale() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.6);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setScale(Math.max(0.3, Math.min(1, (width - 8) / OUTER_W, (height - 8) / OUTER_H)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, scale };
+}
+
+/**
+ * Pratinjau of one block, as the studio shows it: the whole iPhone, live (scroll it, tap it),
+ * and for a size other than the phone's own the studio's crop box over it: the part that
+ * downloads, moved up or down by its grip. Unduh takes the screen as it is now, cut to the box
+ * (the studio's downloadCurrentScreen).
+ */
+export function PreviewPhone({ project, sceneId, block }: { project: Project; sceneId: string; block: StoryBlock }) {
+  const chapterId = project.chapters.find((c) => c.scenes.some((s) => s.id === sceneId))?.id;
+  const overrides = useSimulatorStore((s) => s.deviceOverrides);
+  const built = useMemo(() => buildSimulatorData(project, { chapterId, sceneId, blockId: block.id }, overrides), [project, chapterId, sceneId, block.id, overrides]);
+  useFollowSelection(project, block, sceneId);
+  useEffect(() => setInteractionProject(project.id), [project.id]);
+  // A notification's banner hides itself after a few seconds; keep it while its block is shown (as Lihat does).
+  const notificationId = block.type === "notification" ? block.id : undefined;
+  useEffect(() => {
+    if (!notificationId) return;
+    const keep = () => {
+      const s = useSimulatorStore.getState();
+      if (s.mode !== "lock" && s.peekNotificationId !== notificationId) s.peekNotification(notificationId);
+    };
+    keep();
+    return useSimulatorStore.subscribe((s) => void (s.peekNotificationId === null && keep()));
+  }, [notificationId]);
+
+  const [sizeId, setSizeId] = useLiteSize();
+  const size = getOutputSize(sizeId);
+  const cropY = useCropY(block.id);
+  const { ref, scale } = useFitScale();
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const capture = async () => {
+    const root = phoneRef.current?.querySelector<HTMLElement>(".sim-root");
+    if (!root) return null;
+    const blob = await captureCurrentScreen(root, size, cropY);
+    return { blob, name: `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`, size };
+  };
+
+  const story = { project, revealed: built.revealed, owner: project.characters.find((c) => c.id === built.ownerId), storyTime: built.storyTime };
+
+  return (
+    <div className="flex h-full flex-col">
+      <div ref={ref} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+        <div ref={phoneRef} className="relative" style={{ width: OUTER_W * scale, height: OUTER_H * scale }}>
+          <SimulatorStoryProvider value={story}>
+            <SimulatorRoot data={built.data} scale={scale} />
+          </SimulatorStoryProvider>
+          {/* Outside the screen element, so it is never in the picture. */}
+          {size.id !== PHONE_SIZE.id && <CropBox size={size} cropY={cropY} scale={scale} onChange={(y) => useSimulatorStore.getState().setCrop(block.id, y)} />}
+        </div>
+      </div>
+
+      <ExportBar sizeId={sizeId} onSize={setSizeId} capture={capture} />
+    </div>
+  );
+}

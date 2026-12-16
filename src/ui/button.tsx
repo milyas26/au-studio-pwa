@@ -6,15 +6,17 @@ type Size = "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-brand-foreground active:brightness-95 disabled:opacity-50",
-  secondary: "bg-secondary text-secondary-foreground active:bg-accent disabled:opacity-50",
+  // iOS "gray": a grey fill with the tint colour for the label.
+  secondary: "bg-secondary text-brand active:bg-accent disabled:opacity-50",
   ghost: "text-foreground active:bg-accent disabled:opacity-40",
   danger: "bg-destructive/10 text-destructive active:bg-destructive/15 disabled:opacity-50",
   plain: "text-brand active:opacity-60 disabled:opacity-40",
 };
 
 const sizes: Record<Size, string> = {
-  md: "min-h-11 px-4 text-[13px] rounded-xl",
-  lg: "min-h-11 px-5 text-[14px] rounded-2xl w-full",
+  // iOS button sizes: medium 36pt, large 44pt with 12pt corners.
+  md: "min-h-9 px-3.5 text-[14px] rounded-[10px]",
+  lg: "min-h-11 px-5 text-[15px] rounded-xl w-full",
   icon: "size-11 rounded-full shrink-0",
 };
 
@@ -23,7 +25,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
 }
 
-/** Every tap target is at least 44pt tall (Prinsip UX clean). */
+/** Buttons drawn like iOS's (filled, gray, tinted red, plain); large ones are 44pt tall. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", size = "md", className, type = "button", ...props },
   ref,

@@ -5,9 +5,9 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Chapter, Project, Scene } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
-import { Button } from "~/ui/button";
 import { ActionSheet } from "~/ui/action-sheet";
 import { PromptSheet } from "~/ui/prompt-sheet";
+import { AddButton } from "~/ui/toolbar";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
 
 type Target = { kind: "chapter"; chapter: Chapter } | { kind: "scene"; chapter: Chapter; scene: Scene };
@@ -112,10 +112,9 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
         );
       })}
       {!readOnly && (
-        <Button variant="secondary" size="lg" onClick={addChapter}>
-          <Plus aria-hidden className="size-5" />
-          Bab baru
-        </Button>
+        <div className="px-4">
+          <AddButton onClick={addChapter}>Bab baru</AddButton>
+        </div>
       )}
 
       <ActionSheet

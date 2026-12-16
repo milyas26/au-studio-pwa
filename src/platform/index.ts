@@ -30,22 +30,8 @@ export function lockFieldZoom() {
 
 export type SaveResult = "shared" | "saved" | "cancelled";
 
-/**
- * Hands a picture to the phone: the share sheet where the browser can share files (Simpan ke
- * Foto, Instagram, TikTok…), otherwise a normal download.
- */
-export async function saveFile(file: File): Promise<SaveResult> {
-  const data = { files: [file] };
-  if (typeof navigator.canShare === "function" && navigator.canShare(data)) {
-    try {
-      await navigator.share(data);
-      return "shared";
-    } catch (e) {
-      // Closing the share sheet is not an error.
-      if ((e as DOMException).name === "AbortError") return "cancelled";
-      // Some browsers refuse share() without a fresh tap (NotAllowedError): fall back to a download.
-    }
-  }
+/** Saves a file to the device (Unduh): a normal download, never the share sheet. */
+export function downloadFile(file: File): SaveResult {
   const href = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = href;
@@ -57,7 +43,26 @@ export async function saveFile(file: File): Promise<SaveResult> {
   return "saved";
 }
 
-/** True when saveFile will open the share sheet (the button can say Bagikan instead of Unduh). */
+/**
+ * Hands a picture to the phone's share sheet (Bagikan: Simpan ke Foto, Instagram, TikTok…).
+ * Where the browser can't share files, or refuses without a fresh tap, it downloads instead.
+ */
+export async function shareFile(file: File): Promise<SaveResult> {
+  const data = { files: [file] };
+  if (typeof navigator.canShare === "function" && navigator.canShare(data)) {
+    try {
+      await navigator.share(data);
+      return "shared";
+    } catch (e) {
+      // Closing the share sheet is not an error.
+      if ((e as DOMException).name === "AbortError") return "cancelled";
+      // Some browsers refuse share() without a fresh tap (NotAllowedError): fall back to a download.
+    }
+  }
+  return downloadFile(file);
+}
+
+/** True when shareFile will open the share sheet (Bagikan is offered next to Unduh). */
 export function canShareFiles(): boolean {
   if (typeof navigator.canShare !== "function") return false;
   try {

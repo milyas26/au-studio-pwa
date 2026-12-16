@@ -34,7 +34,7 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google" }: { on
     }
   };
   return (
-    <Button size="lg" variant="secondary" onClick={run} disabled={busy} aria-busy={busy} className="border bg-surface">
+    <Button size="lg" variant="secondary" onClick={run} disabled={busy} aria-busy={busy} className="border bg-surface text-foreground">
       <GoogleMark />
       {busy ? "Membuka Google…" : label}
     </Button>
