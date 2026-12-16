@@ -109,17 +109,17 @@ function StorageRow({ signedIn }: { signedIn: boolean }) {
     };
   }, []);
   if (kept === null || kept === undefined) return null;
-  const subtitle = kept
-    ? "Disimpan permanen di HP ini"
+  const footer = kept
+    ? undefined
     : signedIn
-      ? "Browser bisa menghapusnya bila Lite lama tidak dibuka; yang sudah tersinkron tetap ada di akun"
-      : "Browser bisa menghapusnya bila Lite lama tidak dibuka. Pasang Lite di layar utama supaya aman";
+      ? "Browser bisa menghapus data di HP ini bila Lite lama tidak dibuka. Workspace yang sudah tersinkron tetap ada di akunmu."
+      : "Browser bisa menghapus data di HP ini bila Lite lama tidak dibuka. Pasang Lite di layar utama supaya lebih aman.";
   return (
-    <ListGroup title="Penyimpanan">
+    <ListGroup title="Penyimpanan" footer={footer}>
       <ListRow
         leading={icon(<HardDrive />)}
         title="Data di HP ini"
-        subtitle={subtitle}
+        subtitle={kept ? "Disimpan permanen" : "Bisa dihapus browser"}
         chevron={false}
         trailing={kept ? "Aman" : "Minta simpan"}
         onClick={kept ? undefined : () => void keepStorage(true).then((v) => setKept(!!v))}

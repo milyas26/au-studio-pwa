@@ -31,7 +31,7 @@ Status per 16 Des 2026 (malam):
 - Lite 24–28: tidak dikerjakan (PD-18: tanpa native; PD-19 ikut PD-18). Body tiket mencatat alasannya.
 
 ## Yang perlu diingat
-- **Anggaran JS awal 199,9 / 200 KB.** Fitur baru di layar pertama hampir pasti melewatinya. Pengungkit berikutnya: `createDemoProject` lazy di studio (`createDemo` jadi async di 3 pemanggil + rehydrate), perlu persetujuan user.
+- **Anggaran JS awal 199,8 / 200 KB** (install/update di `platform/pwa.ts`, persist di `platform/storage.ts`, keduanya dimuat setelah start). Fitur baru di layar pertama hampir pasti melewatinya. Pengungkit berikutnya: `createDemoProject` lazy di studio (`createDemo` jadi async di 3 pemanggil + rehydrate), perlu persetujuan user.
 - Ubahan di `app/` sesi ini: `preview/capture-story.ts` (`captureCurrentScreen` → Blob), `lib/qr.ts` (+tes), `lib/lite-link.ts`, `story-editor/continue-on-phone.tsx`, `story-editor/use-lite-deep-link.ts`, `story-editor/outline.tsx` (menu "Lanjutkan di HP"), `components/layout/workspace.tsx`, `components/layout/small-screen-notice.tsx`, `vite-env.d.ts` (`VITE_LITE_URL`).
 - Service worker: `sw/sw.js` diisi plugin `lite-sw` (vite.config.ts) saat build. Uji offline/update: konfigurasi `lite-preview-sw` (port 3203, `--bypass-lock`) di .claude/launch.json, matikan server untuk simulasi offline.
 - Editor: `features/editor/` (narasi, chat + sheet + logika murni yang dites, formulir untuk tipe fase 2). Mode Lihat + unduh: `features/view/scene-view.tsx` (kelas capture studio, potongan = PNG).

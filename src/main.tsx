@@ -20,18 +20,18 @@ if (isStandalone()) void import("~/platform/storage").then((m) => m.keepStorage(
 // installed app doesn't stay on an old version.
 void import("~/platform/pwa").then(({ startPwa }) =>
   startPwa((apply) =>
-  toast("Versi baru tersedia", {
-    id: "lite-update",
-    duration: Infinity,
-    action: {
-      label: "Muat ulang",
-      onClick: () => {
-        saveAll();
-        apply();
+    toast("Versi baru tersedia", {
+      id: "lite-update",
+      duration: Infinity,
+      action: {
+        label: "Muat ulang",
+        onClick: () => {
+          saveAll();
+          apply();
+        },
       },
-    },
-  }),
-),
+    }),
+  ),
 );
 
 createRoot(document.getElementById("root")!).render(
