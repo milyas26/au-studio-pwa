@@ -1,6 +1,6 @@
 {
-  "name": "AU Studio Lite",
-  "short_name": "AU Lite",
+  "name": "AU Studio",
+  "short_name": "AU Studio",
   "description": "Tulis chat dan narasi AU dari HP, lalu unduh jadi gambar siap posting.",
   "id": "/",
   "start_url": "/",

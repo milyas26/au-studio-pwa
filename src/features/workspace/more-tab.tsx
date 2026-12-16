@@ -112,8 +112,8 @@ function StorageRow({ signedIn }: { signedIn: boolean }) {
   const footer = kept
     ? undefined
     : signedIn
-      ? "Browser bisa menghapus data di HP ini bila Lite lama tidak dibuka. Workspace yang sudah tersinkron tetap ada di akunmu."
-      : "Browser bisa menghapus data di HP ini bila Lite lama tidak dibuka. Pasang Lite di layar utama supaya lebih aman.";
+      ? "Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Workspace yang sudah tersinkron tetap ada di akunmu."
+      : "Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Pasang AU Studio di layar utama supaya lebih aman.";
   return (
     <ListGroup title="Penyimpanan" footer={footer}>
       <ListRow

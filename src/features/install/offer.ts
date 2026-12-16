@@ -14,13 +14,13 @@ export function offerInstallOnce() {
   localStorage.setItem(KEY, new Date().toISOString());
   setTimeout(() => {
     if (kind === "prompt") {
-      toast("Pasang AU Lite di layar utama?", {
+      toast("Pasang AU Studio di layar utama?", {
         description: "Buka langsung dari ikon, tanpa cari tab browser.",
         duration: 12000,
         action: { label: "Pasang", onClick: () => void promptInstall() },
       });
     } else {
-      toast("Simpan AU Lite di layar utama", {
+      toast("Simpan AU Studio di layar utama", {
         description: "Ketuk Bagikan di bawah, lalu pilih “Tambah ke Layar Utama”.",
         duration: 12000,
       });

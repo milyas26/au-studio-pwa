@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
-    <meta name="description" content="AU Studio Lite: tulis chat dan narasi AU dari HP, lalu unduh jadi gambar siap posting." />
+    <meta name="description" content="AU Studio: tulis chat dan narasi AU dari HP, lalu unduh jadi gambar siap posting." />
     <meta name="robots" content="noindex, follow" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="AU Lite" />
+    <meta name="apple-mobile-web-app-title" content="AU Studio" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>AU Studio Lite</title>
+    <title>AU Studio</title>
     <!-- Not on a phone (laptop, tablet): the full studio at app.hubbit.city, keeping a /w/… path (the studio opens that scene). An installed Lite (home screen) is left alone. -->
     <script>
       (function () {
@@ -29,9 +29,9 @@
     </script>
   </head>
   <body>
-    <!-- Painted before the scripts arrive (same markup as the large TopBar): the title shows at once on a slow connection. React replaces it. -->
-    <div id="root"><header class="sticky top-0 z-20 bg-background/92 pt-[var(--safe-top)]"><div class="h-13"></div><p class="truncate px-4 pb-2 text-[30px] font-bold leading-tight tracking-tight" aria-hidden="true">AU Studio</p></header></div>
-    <noscript>AU Studio Lite butuh JavaScript.</noscript>
+    <!-- Painted before the scripts arrive (same markup as <Splash brand />): the opening screen shows at once on a slow connection. React replaces it. -->
+    <div id="root"><div class="flex h-full flex-col items-center justify-center gap-4" role="status" aria-label="Memuat AU Studio"><img src="/icon-192.png" alt="" class="size-20 rounded-[22px]" /><p class="text-center leading-none" aria-hidden="true"><span class="block text-[26px] font-extrabold tracking-tight"><span class="text-brand">AU</span> Studio</span><span class="mt-1.5 block text-[14px] font-semibold text-muted-foreground">by Hubbit</span></p></div></div>
+    <noscript>AU Studio butuh JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

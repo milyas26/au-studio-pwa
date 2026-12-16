@@ -52,7 +52,7 @@ export function App() {
     idle(() => void loadWorkspace());
   }, []);
 
-  if (!hydrated) return <Splash />;
+  if (!hydrated) return <Splash brand />;
   return (
     <Suspense fallback={<Splash />}>
       <Screen key={key} route={route} />
