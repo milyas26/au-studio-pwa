@@ -1,18 +1,20 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { blockRegistry } from "@/features/content-blocks/registry";
-import { isChatBlock, type StoryBlock } from "@/types/story";
-import { goBack, navigate } from "~/lib/router";
+import type { StoryBlock } from "@/types/story";
+import { navigate } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
 import { NotFound } from "~/ui/not-found";
+import { Splash } from "~/ui/splash";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
 import { isLiteBlock } from "~/features/blocks/supported";
-import { NarrationEditor } from "~/features/editor/narration-editor";
-import { ChatEditor } from "~/features/editor/chat-editor";
-import { FORM_FIELDS, FormEditor } from "~/features/editor/form-editor";
+import { EditorActions } from "~/features/editor/editor-actions";
+
+// The studio's editors load only when a block is opened.
+const StudioEditor = lazy(() => import("~/features/editor/studio-editor"));
 
 /**
- * A block's editor (Lite 14 to Lite 16): narration has its own, the chat apps share one. Any
- * other type (made in the studio) has no editor here: a link to it opens the scene instead.
+ * A block's editor: for every type the studio's own (Simple/Advanced, the same fields as on the
+ * laptop), so all blocks are edited one way. Pratinjau shows the block as it downloads.
  */
 export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string; sceneId: string; blockId: string }) {
   const { project, readOnly } = useWorkspace(projectId);
@@ -28,26 +30,17 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
   if (!block) return <NotFound what="Blok" />;
   if (unsupported) return null;
 
-  if (isChatBlock(block)) {
-    return (
-      <div className="flex min-h-full flex-col">
-        <ChatEditor project={project} sceneId={sceneId} block={block} readOnly={readOnly} />
-      </div>
-    );
-  }
-  if (block.type !== "narration" && !FORM_FIELDS[block.type]) return null;
   return (
     <div className="flex min-h-full flex-col">
       <TopBar
         title={block.label || blockRegistry[block.type].label}
         back={found.scene.title || "Scene"}
-        action={
-          <button type="button" onClick={goBack} className="min-h-11 rounded-lg px-3 text-[16px] font-semibold text-brand active:opacity-60">
-            Selesai
-          </button>
-        }
+        compactBack
+        action={<EditorActions project={project} scene={found.scene} block={block} />}
       />
-      {block.type === "narration" ? <NarrationEditor block={block} readOnly={readOnly} /> : <FormEditor project={project} block={block} readOnly={readOnly} />}
+      <Suspense fallback={<Splash />}>
+        <StudioEditor project={project} block={block} sceneId={sceneId} readOnly={readOnly} />
+      </Suspense>
     </div>
   );
 }

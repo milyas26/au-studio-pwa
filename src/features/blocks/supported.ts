@@ -1,25 +1,11 @@
+import { blockRegistry } from "@/features/content-blocks/registry";
 import type { StoryBlockType } from "@/types/story";
 
 /**
- * Block types Lite can create and edit (Lite 12). One list: the picker, the "Edit di desktop"
- * label and the editor screen all read it.
+ * Block types Lite can create and edit: all of them, like the studio, each in the studio's own
+ * editor (features/editor/studio-editor.tsx), so nothing needs the laptop.
  */
-export const LITE_BLOCK_TYPES: readonly StoryBlockType[] = [
-  "narration",
-  "whatsapp",
-  "imessage",
-  "direct-message",
-  // Fase 2 (Lite 30, Lite 31): Simple fields in the form editor.
-  "instagram-post",
-  "tweet",
-  "threads-post",
-  "tiktok-video",
-  "notification",
-  "lock-screen",
-];
+export const LITE_BLOCK_TYPES = Object.keys(blockRegistry) as StoryBlockType[];
 
 const supported = new Set<StoryBlockType>(LITE_BLOCK_TYPES);
 export const isLiteBlock = (type: StoryBlockType) => supported.has(type);
-
-/** The chat apps among them: they share the chat editor (Lite 15). */
-export const LITE_CHAT_TYPES = new Set<StoryBlockType>(["whatsapp", "imessage", "direct-message"]);

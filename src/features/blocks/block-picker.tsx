@@ -24,10 +24,7 @@ function TypeButton({ type, onPick }: { type: StoryBlockType; onPick: (t: StoryB
   );
 }
 
-/**
- * Tambah blok (Lite 12): search, the six last used, then the types by editor family. Only the
- * types Lite can edit are offered; the rest are made in the studio.
- */
+/** Tambah blok (Lite 12): search, the six last used, then every type by editor family, as in the studio. */
 export function BlockPicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (type: StoryBlockType) => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Tambah blok" className="h-[85%]">
@@ -91,8 +88,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
           </ul>
         </section>
       ))}
-      {found.length === 0 && <p className="px-2 py-6 text-center text-[15px] text-muted-foreground">Tidak ada jenis blok "{query}" di versi Lite. Jenis lain bisa dibuat di studio desktop.</p>}
-      <p className="px-2 pb-2 text-[13px] text-muted-foreground">Versi Lite memuat narasi, chat, post sosial, notifikasi, dan layar kunci. Jenis lain dibuat di studio desktop.</p>
+      {found.length === 0 && <p className="px-2 py-6 text-center text-[15px] text-muted-foreground">Tidak ada jenis blok "{query}".</p>}
     </div>
   );
 }

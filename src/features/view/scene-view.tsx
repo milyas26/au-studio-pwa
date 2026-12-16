@@ -48,7 +48,20 @@ function useFit(cropHeight: number) {
  * moves it to the next block, so a long scene costs no more than a short one. The phone is
  * `inert`: taps inside it would move it away from the block, and the shot would no longer match.
  */
-export default function SceneView({ project, scene, startBlockId }: { project: Project; scene: Scene; startBlockId?: string }) {
+export default function SceneView({
+  project,
+  scene,
+  startBlockId,
+  single,
+  className,
+}: {
+  project: Project;
+  scene: Scene;
+  startBlockId?: string;
+  /** One block only (Pratinjau from its editor): no moving to other blocks. */
+  single?: boolean;
+  className?: string;
+}) {
   const blocks = useMemo(() => scene.blocks.filter((b) => !b.hidden), [scene.blocks]);
   const [index, setIndex] = useState(() => Math.max(0, blocks.findIndex((b) => b.id === startBlockId)));
   const at = Math.min(index, Math.max(0, blocks.length - 1));
@@ -173,7 +186,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
   const many = blocks.length > 1;
 
   return (
-    <main className="flex h-[calc(100dvh-52px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]">
+    <main className={cn("flex h-[calc(100dvh-52px-var(--safe-top))] flex-col pb-[var(--safe-bottom)]", className)}>
       <div
         ref={ref}
         className="relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden"
@@ -203,6 +216,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
         </div>
       </div>
 
+      {!single && (
       <div className="flex shrink-0 items-center gap-1 px-2 pt-1 pb-2">
         <button
           type="button"
@@ -237,9 +251,10 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
           <ChevronRight aria-hidden className="size-6" />
         </button>
       </div>
+      )}
 
-      <div className="flex shrink-0 items-center gap-2 px-4 pb-3">
-        <div role="radiogroup" aria-label="Ukuran gambar" className="flex shrink-0 rounded-xl bg-secondary p-0.5">
+      <div className={cn("flex shrink-0 flex-col gap-2 px-4 pb-3", single && "pt-2")}>
+        <div role="radiogroup" aria-label="Ukuran gambar" className="flex rounded-xl bg-secondary p-0.5">
           {LITE_SIZES.map((o) => (
             <button
               key={o.id}
@@ -248,7 +263,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
               aria-checked={sizeId === o.id}
               aria-label={`${o.label}, ${o.uses}`}
               onClick={() => setSizeId(o.id)}
-              className={cn("min-h-11 rounded-[10px] px-3.5 text-[15px] font-semibold tabular-nums", sizeId === o.id ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
+              className={cn("min-h-11 flex-1 rounded-[10px] text-[15px] font-semibold tabular-nums", sizeId === o.id ? "bg-surface text-foreground shadow-soft" : "text-muted-foreground")}
             >
               {o.label}
             </button>
@@ -258,7 +273,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
           type="button"
           onClick={download}
           disabled={saving}
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand px-4 text-[16px] font-semibold text-brand-foreground active:brightness-95 disabled:opacity-60"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 text-[16px] font-semibold text-brand-foreground active:brightness-95 disabled:opacity-60"
         >
           {saving ? <Loader2 aria-hidden className="size-5 animate-spin" /> : share ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
           {saving ? "Membuat gambar…" : share ? "Bagikan PNG" : "Unduh PNG"}

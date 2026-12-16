@@ -1,0 +1,52 @@
+import { useMemo, type ComponentType } from "react";
+import { Input } from "@/components/ui/input";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { blockEditors } from "@/features/content-blocks/editors";
+import { blockRegistry } from "@/features/content-blocks/registry";
+import { blockAdvancedCount } from "@/features/content-blocks/advanced-registry";
+import { modeAvailability } from "@/features/content-blocks/families";
+import { BlockModeBar } from "@/features/story-editor/block-mode-bar";
+import { BlockModeProvider, useBlockMode, useBlockModeStore } from "@/features/story-editor/block-mode";
+import { DEMO_READONLY } from "@/features/story-editor/demo-readonly";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import type { Project, StoryBlock } from "@/types/story";
+import { cn } from "~/lib/cn";
+import "./studio-editor.css";
+
+type Editor = ComponentType<{ block: StoryBlock; project: Project; update: (recipe: (data: StoryBlock["data"]) => void) => void }>;
+
+/**
+ * The studio's own editor for a block (block-card.tsx without the card): the same fields,
+ * Simple/Advanced switch and defaults as on the laptop, so every block type can be written on
+ * the phone and comes out the same in the picture. Loaded only when a block needs it.
+ */
+export default function StudioEditor({ project, block, sceneId, readOnly }: { project: Project; block: StoryBlock; sceneId: string; readOnly: boolean }) {
+  const Editor = blockEditors[block.type] as Editor;
+  const def = blockRegistry[block.type];
+  const mode = useBlockMode(block.id);
+  const editorMode = modeAvailability(block.type) === "available" ? mode : "advanced";
+  const setMode = useBlockModeStore((s) => s.setMode);
+  const modeValue = useMemo(() => ({ mode: editorMode, openAdvanced: () => setMode(block.id, "advanced", { remember: false }) }), [editorMode, setMode, block.id]);
+  const updateBlock = useWorkspaceStore.getState().updateBlock;
+
+  return (
+    // The studio's editors use tooltips (Tip), which need the provider the studio puts in main.tsx.
+    <TooltipProvider delayDuration={300}>
+    <div className="lite-studio-editor px-4 pt-3 pb-[calc(32px+var(--safe-bottom)+var(--keyboard))]">
+      <BlockModeBar blockId={block.id} type={block.type} name={def.label} activeCount={blockAdvancedCount(block, project, sceneId)} />
+      <fieldset disabled={readOnly} className={cn("min-w-0", readOnly && DEMO_READONLY)}>
+        <Input
+          aria-label="Label blok"
+          value={block.label}
+          placeholder={`Label (opsional), mis. "${def.label} pertama"`}
+          onChange={(e) => updateBlock(block.id, (b) => void (b.label = e.target.value))}
+          className="mb-4"
+        />
+        <BlockModeProvider value={modeValue}>
+          <Editor block={block} project={project} update={(recipe) => updateBlock(block.id, (b) => recipe(b.data))} />
+        </BlockModeProvider>
+      </fieldset>
+    </div>
+    </TooltipProvider>
+  );
+}

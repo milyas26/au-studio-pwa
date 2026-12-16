@@ -21,7 +21,7 @@ function safeSummary(block: StoryBlock, project: Project): string {
 /**
  * One block in the scene list: app icon, type, a line of its content. Swipe left shows Duplikat
  * and Hapus (the "…" button offers the same, for screen readers and people who don't swipe).
- * Types Lite can't edit show "Edit di desktop" and open in Lihat.
+ * A type this Lite build doesn't know (a newer studio) shows "Edit di desktop" and opens in Lihat.
  */
 export function BlockRow({
   block,

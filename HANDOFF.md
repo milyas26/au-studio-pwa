@@ -6,6 +6,7 @@ Kerjakan tiket di https://github.com/users/milyas26/projects/6 ([Lite 01..31]) s
 - Lite = PWA di folder `mobile-pwa/` (project Vite sendiri, bukan entry kedua di app/), domain go.hubbit.city, fase 1 mulai 16 Des 2026.
 - Membuat workspace di Lite wajib login (PD-14). Toggle Tulis/Lihat hanya di Lite (PD-15). Tidak ada Preview bab/scene, unduh hanya per blok satu PNG (PD-16). Versi Lite: fitur krusial saja, ringan, clean, aksesibel (PD-17). PD-18 diputuskan 16 Des 2026: Lite tetap PWA, tanpa app native (Lite 25–28 tidak dikerjakan). PD-19 ikut PD-18: tanpa Sign in with Apple (Lite 24 tidak dikerjakan).
 - Jangan deploy produksi, jangan commit, kecuali diminta. Jangan masukkan kredensial Google.
+- 16 Des 2026 (malam): semua jenis blok bisa dibuat dan diedit di Lite, semuanya dengan editor studio (Simple/Advanced) supaya editor seragam dan unduhan sama dengan app. Editor chat gelembung, form, dan narasi buatan Lite dihapus. Ukuran unduhan sama dengan studio (Asli default, 9:16, 4:5, 3:4, 1:1). Tiket Lite 14, 15, 16, 30, 31 sudah diberi bagian "Pembaruan 16 Des 2026".
 
 ## Arsitektur (baca mobile-pwa/README.md)
 - `@/` = `../app/src` (store, tipe, sync, akun, registry blok, simulator dipakai ulang). `~/` = `mobile-pwa/src`.
@@ -31,10 +32,14 @@ Status per 16 Des 2026 (malam):
 - Lite 24–28: tidak dikerjakan (PD-18: tanpa native; PD-19 ikut PD-18). Body tiket mencatat alasannya.
 
 ## Yang perlu diingat
-- **Anggaran JS awal 199,8 / 200 KB** (install/update di `platform/pwa.ts`, persist di `platform/storage.ts`, keduanya dimuat setelah start). Fitur baru di layar pertama hampir pasti melewatinya. Pengungkit berikutnya: `createDemoProject` lazy di studio (`createDemo` jadi async di 3 pemanggil + rehydrate), perlu persetujuan user.
-- Ubahan di `app/` sesi ini: `preview/capture-story.ts` (`captureCurrentScreen` → Blob), `lib/qr.ts` (+tes), `lib/lite-link.ts`, `story-editor/continue-on-phone.tsx`, `story-editor/use-lite-deep-link.ts`, `story-editor/outline.tsx` (menu "Lanjutkan di HP"), `components/layout/workspace.tsx`, `components/layout/small-screen-notice.tsx`, `vite-env.d.ts` (`VITE_LITE_URL`).
+- **Anggaran JS awal 182,2 / 200 KB, CSS awal 21,7 / 25 KB** (install/update di `platform/pwa.ts`, persist di `platform/storage.ts`, keduanya dimuat setelah start). Demo dimuat lazy sejak 16 Des 2026 (disetujui user): `createDemo` di store studio sekarang async (`Promise<string>`), rehydrate menunggu demo sebelum `hasHydrated`, pemanggil di `projects-view.tsx` dan `project-switcher.tsx` ikut menunggu.
+- Ubahan di `app/` 16 Des 2026 (malam): `stores/workspace-store.ts` (`createDemo` async, demo lazy), `features/projects/projects-view.tsx`, `features/projects/project-switcher.tsx`.
+- Ubahan di `app/` sesi sebelumnya: `preview/capture-story.ts` (`captureCurrentScreen` → Blob), `lib/qr.ts` (+tes), `lib/lite-link.ts`, `story-editor/continue-on-phone.tsx`, `story-editor/use-lite-deep-link.ts`, `story-editor/outline.tsx` (menu "Lanjutkan di HP"), `components/layout/workspace.tsx`, `components/layout/small-screen-notice.tsx`, `vite-env.d.ts` (`VITE_LITE_URL`).
 - Service worker: `sw/sw.js` diisi plugin `lite-sw` (vite.config.ts) saat build. Uji offline/update: konfigurasi `lite-preview-sw` (port 3203, `--bypass-lock`) di .claude/launch.json, matikan server untuk simulasi offline.
-- Editor: `features/editor/` (narasi, chat + sheet + logika murni yang dites, formulir untuk tipe fase 2). Mode Lihat + unduh: `features/view/scene-view.tsx` (kelas capture studio, potongan = PNG).
+- Editor: `screens/block.tsx` → `features/editor/studio-editor.tsx` (lazy) merender `blockEditors` studio dengan `BlockModeBar` dan `TooltipProvider` (tooltip studio butuh provider; studio memasangnya di `main.tsx`). Paket `radix-ui` dan `class-variance-authority` ditambahkan ke Lite untuk itu.
+- Tampilan editor studio di HP: `features/editor/studio-editor.css`, stylesheet Tailwind terpisah yang dimuat bersama editor (`@reference` styles.css + `@source` folder studio), supaya CSS awal tetap di anggaran. Isinya hanya override di `.lite-studio-editor`: ukuran Lite (field 16px/48px, label 14px, hint 13px, tombol 44px), grid 3–4 kolom jadi 2, baris `group/item` boleh turun baris, kontrol hover selalu tampil. Studio desktop tidak tersentuh.
+- Pratinjau di editor: `features/editor/editor-actions.tsx` (ikon mata + Selesai) membuka `features/view/preview-sheet.tsx`, yaitu `SceneView` dengan `single` untuk satu blok.
+- Mode Lihat + unduh: `features/view/scene-view.tsx` (kelas capture studio, potongan = PNG). Ukuran di `features/view/sizes.ts` mengikuti `OUTPUT_SIZES` studio, default `phone` (Asli).
 - Temuan studio (belum diubah): `addCharacter` mengisi `settings.povCharacterId ??= id`, jadi karakter pertama yang ditambah ke workspace template jadi pemilik HP workspace. Lite memakai pemilik scene terakhir.
 
 ## Langkah berikutnya

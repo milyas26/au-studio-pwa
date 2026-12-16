@@ -1,0 +1,122 @@
+/*
+ * Classes of the studio's block editors (studio-editor.tsx), in their own stylesheet that loads
+ * with them, so the first screen's CSS stays in budget. Same theme as styles.css; rules it
+ * already has come out the same here.
+ */
+@reference "../../styles.css";
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../../../../app/src/components";
+@source "../../../../app/src/features/content-blocks";
+@source "../../../../app/src/features/story-editor";
+@source "../../../../app/src/features/account";
+@source "../../../../app/src/features/characters";
+@source "./studio-editor.tsx";
+
+/* Phone-sized taps for the Simple/Advanced switch. */
+.lite-studio-editor [aria-label="Mode editor"] {
+  height: 2.25rem;
+}
+.lite-studio-editor [aria-label="Mode editor"] button {
+  min-width: 4.5rem;
+  font-size: 14px;
+}
+
+/*
+ * The studio's editors are laid out for a laptop panel. On a phone (only here, the studio is
+ * untouched): grids of three or four columns become two, list rows (a song, a menu item, a line)
+ * wrap instead of squeezing their text fields to nothing, fixed widths stay inside the screen,
+ * and controls shown on hover (move, delete) are always visible, since a finger can't hover.
+ */
+.lite-studio-editor .grid-cols-3,
+.lite-studio-editor .grid-cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lite-studio-editor .group\/item:not(.flex-col),
+.lite-studio-editor .group\/item .flex.items-center:not(.flex-col, button, button *, [role="combobox"] *) {
+  flex-wrap: wrap;
+}
+.lite-studio-editor .group\/item .flex-1:not(button *, [role="combobox"] *) {
+  min-width: min(100%, 9rem);
+}
+.lite-studio-editor [class*="w-"] {
+  max-width: 100%;
+}
+.lite-studio-editor [class*="group-hover"][class*="opacity-100"] {
+  opacity: 1;
+}
+/* A wrapped list row spans several lines: a rule under each keeps one item apart from the next. */
+.lite-studio-editor li.group\/item:not(.flex-col) {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+/* Move and delete, sized for a finger (44px is the tap target the rest of Lite uses). */
+.lite-studio-editor [class*="group-hover/item:opacity-100"] {
+  margin-left: auto;
+}
+.lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/*
+ * Type and field sizes of Lite's own editors (form-editor.tsx, chat sheets): fields 16px text
+ * and 48px tall with 14px corners (16px also stops iPhone zooming in on a tapped field), labels
+ * 14px, hints 13px, section titles 16px, buttons 44px. The studio sets small sizes for a laptop
+ * panel (12px labels, 32px fields, 11px hints); these replace them on the phone only.
+ */
+.lite-studio-editor .text-\[10px\],
+.lite-studio-editor .text-\[11px\] {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.lite-studio-editor .text-xs,
+.lite-studio-editor .text-\[12px\],
+.lite-studio-editor .text-\[13px\] {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.lite-studio-editor .text-sm {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lite-studio-editor h3 {
+  font-size: 16px;
+}
+
+/* Text fields, select boxes and the date field: all carry the studio's `border-input`. */
+.lite-studio-editor .border-input {
+  min-height: 3rem;
+  height: auto;
+  border-radius: 14px;
+  padding-inline: 14px;
+  font-size: 16px;
+}
+.lite-studio-editor textarea.border-input {
+  min-height: 6rem;
+  padding-block: 12px;
+  line-height: 1.4;
+}
+.lite-studio-editor .border-input svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.lite-studio-editor [data-slot="button"] {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.lite-studio-editor [data-slot="label"] {
+  font-size: 14px;
+}
+
+/* The lists a select opens (drawn outside the editor, at the end of the page). */
+[data-radix-popper-content-wrapper] [role="option"] {
+  min-height: 2.75rem;
+  font-size: 16px;
+}
+[data-radix-popper-content-wrapper] input {
+  font-size: 16px;
+}
