@@ -121,23 +121,6 @@ dialog.sheet::backdrop {
   }
 }
 
-/* The studio's phone inside Lite: the screen alone, no frame (Lite 18). */
-.lite-phone {
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px;
-  isolation: isolate;
-}
-.lite-phone .sim-root {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-/* The download is drawn with square screen corners (capture-story snapshotScreen): Lihat shows it the same. */
-.lite-phone [data-sim-screen] {
-  border-radius: 0 !important;
-}
-
 .scrollbar-none {
   scrollbar-width: none;
 }

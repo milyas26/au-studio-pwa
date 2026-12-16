@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Project, StoryBlock } from "@/types/story";
 import { SimulatorRoot } from "@/features/simulator/SimulatorRoot";
 import { SimulatorStoryProvider } from "@/features/simulator/adapters/story-context";
@@ -41,7 +41,18 @@ function useFitScale() {
  * downloads, moved up or down by its grip. Unduh takes the screen as it is now, cut to the box
  * (the studio's downloadCurrentScreen).
  */
-export function PreviewPhone({ project, sceneId, block }: { project: Project; sceneId: string; block: StoryBlock }) {
+export function PreviewPhone({
+  project,
+  sceneId,
+  block,
+  nav,
+}: {
+  project: Project;
+  sceneId: string;
+  block: StoryBlock;
+  /** Shown between the phone and the export bar (Lihat: moving between blocks). */
+  nav?: ReactNode;
+}) {
   const chapterId = project.chapters.find((c) => c.scenes.some((s) => s.id === sceneId))?.id;
   const overrides = useSimulatorStore((s) => s.deviceOverrides);
   const built = useMemo(() => buildSimulatorData(project, { chapterId, sceneId, blockId: block.id }, overrides), [project, chapterId, sceneId, block.id, overrides]);
@@ -85,6 +96,7 @@ export function PreviewPhone({ project, sceneId, block }: { project: Project; sc
         </div>
       </div>
 
+      {nav}
       <ExportBar sizeId={sizeId} onSize={setSizeId} capture={capture} />
     </div>
   );
