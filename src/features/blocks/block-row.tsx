@@ -1,0 +1,146 @@
+import { useRef, useState, type PointerEvent } from "react";
+import { Copy, MoreHorizontal, Trash2 } from "lucide-react";
+import { AppIcon } from "@/components/app-icon/AppIcon";
+import { blockRegistry, getBlockAppId } from "@/features/content-blocks/registry";
+import type { Project, StoryBlock } from "@/types/story";
+import { haptic } from "~/platform";
+import { cn } from "~/lib/cn";
+import { isLiteBlock } from "./supported";
+
+const ACTIONS_W = 152;
+
+/** A block saved by a newer studio may lack a field its summary reads: show nothing rather than crash the list. */
+function safeSummary(block: StoryBlock, project: Project): string {
+  try {
+    return (blockRegistry[block.type].summarize as (b: StoryBlock, p: Project) => string)(block, project);
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * One block in the scene list: app icon, type, a line of its content. Swipe left shows Duplikat
+ * and Hapus (the "…" button offers the same, for screen readers and people who don't swipe).
+ * Types Lite can't edit show "Edit di desktop" and open in Lihat.
+ */
+export function BlockRow({
+  block,
+  project,
+  readOnly,
+  onOpen,
+  onMore,
+  onDuplicate,
+  onDelete,
+}: {
+  block: StoryBlock;
+  project: Project;
+  readOnly: boolean;
+  onOpen: () => void;
+  onMore: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const def = blockRegistry[block.type];
+  const supported = isLiteBlock(block.type);
+  const [dx, setDx] = useState(0);
+  /** A finger is moving the row: no easing then, so it follows the finger. */
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ x: number; y: number; base: number; horizontal?: boolean } | null>(null);
+  const moved = useRef(false);
+  const canSwipe = !readOnly && supported;
+
+  const onDown = (e: PointerEvent) => {
+    if (!canSwipe || e.pointerType === "mouse") return;
+    drag.current = { x: e.clientX, y: e.clientY, base: dx };
+    moved.current = false;
+  };
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const mx = e.clientX - d.x;
+    const my = e.clientY - d.y;
+    if (d.horizontal === undefined && Math.abs(mx) + Math.abs(my) > 8) d.horizontal = Math.abs(mx) > Math.abs(my);
+    if (!d.horizontal) return;
+    moved.current = true;
+    setDragging(true);
+    setDx(Math.max(-ACTIONS_W, Math.min(0, d.base + mx)));
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    setDragging(false);
+    if (!d?.horizontal) return;
+    const open = dx < -ACTIONS_W / 3;
+    if (open && d.base === 0) haptic("light");
+    setDx(open ? -ACTIONS_W : 0);
+  };
+
+  const summary = safeSummary(block, project);
+
+  return (
+    <li className="relative overflow-hidden bg-surface">
+      {canSwipe && (
+        <div className="absolute inset-y-0 right-0 flex" style={{ width: ACTIONS_W }} aria-hidden={dx === 0}>
+          <button
+            type="button"
+            tabIndex={dx === 0 ? -1 : 0}
+            onClick={() => {
+              setDx(0);
+              onDuplicate();
+            }}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-[13px] font-medium"
+          >
+            <Copy aria-hidden className="size-5" />
+            Duplikat
+          </button>
+          <button
+            type="button"
+            tabIndex={dx === 0 ? -1 : 0}
+            onClick={() => {
+              setDx(0);
+              onDelete();
+            }}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-[13px] font-medium text-white"
+          >
+            <Trash2 aria-hidden className="size-5" />
+            Hapus
+          </button>
+        </div>
+      )}
+      <div
+        className={cn("relative flex items-center bg-surface", !dragging && "transition-transform duration-200")}
+        style={{ transform: `translateX(${dx}px)`, touchAction: "pan-y" }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            if (moved.current) return;
+            if (dx !== 0) return setDx(0);
+            onOpen();
+          }}
+          className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left active:bg-accent"
+        >
+          <AppIcon app={getBlockAppId(block, project)} size={38} className={cn("shrink-0", !supported && "opacity-50")} />
+          <span className="min-w-0 flex-1">
+            <span className={cn("block truncate text-[16px] font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
+            <span className="block truncate text-[14px] text-muted-foreground">{supported ? summary : `Edit di desktop · ${summary}`}</span>
+          </span>
+        </button>
+        {!readOnly && supported && (
+          <button
+            type="button"
+            onClick={onMore}
+            aria-label={`Aksi untuk ${block.label || def.label}`}
+            className="mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent"
+          >
+            <MoreHorizontal aria-hidden className="size-5" />
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

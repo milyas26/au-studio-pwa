@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "au-studio-lite",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-12",
+  "routes": [{ "pattern": "go.hubbit.city", "custom_domain": true }],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // A refresh on /w/<id>/s/<id> gets the app, not a 404.
+    "not_found_handling": "single-page-application",
+    // Only these go through worker/index.js; every other request is a plain static file.
+    "run_worker_first": ["/__/auth/*", "/.well-known/*"]
+  }
+}

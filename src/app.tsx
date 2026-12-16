@@ -1,0 +1,61 @@
+import { lazy, Suspense, useEffect } from "react";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useRoute, type Route } from "~/lib/router";
+import { HomeScreen } from "~/screens/home";
+import { Splash } from "~/ui/splash";
+
+// Beranda is the first screen; the workspace, the scene and the editors load after it (Lite 02 budget).
+const loadWorkspace = () => import("~/screens/workspace");
+const WorkspaceScreen = lazy(() => loadWorkspace().then((m) => ({ default: m.WorkspaceScreen })));
+const SceneScreen = lazy(() => import("~/screens/scene").then((m) => ({ default: m.SceneScreen })));
+const BlockScreen = lazy(() => import("~/screens/block").then((m) => ({ default: m.BlockScreen })));
+const CharacterScreen = lazy(() => import("~/screens/character").then((m) => ({ default: m.CharacterScreen })));
+
+function Screen({ route }: { route: Route }) {
+  switch (route.name) {
+    case "home":
+      return <HomeScreen />;
+    case "workspace":
+      return <WorkspaceScreen projectId={route.projectId} tab={route.tab} />;
+    case "scene":
+      return <SceneScreen projectId={route.projectId} sceneId={route.sceneId} />;
+    case "block":
+      return <BlockScreen projectId={route.projectId} sceneId={route.sceneId} blockId={route.blockId} />;
+    case "character":
+      return <CharacterScreen projectId={route.projectId} characterId={route.characterId} />;
+  }
+}
+
+/**
+ * Waits only for the workspaces kept on this phone (IndexedDB, a few milliseconds), not for the
+ * account: the API may be slow or offline, and the stored workspaces can show meanwhile.
+ * Screens that depend on the account read its status themselves.
+ */
+export function App() {
+  const route = useRoute();
+  const hydrated = useWorkspaceStore((s) => s.hasHydrated);
+  const key = JSON.stringify(route);
+
+  // A new screen starts at the top, and screen readers hear its title.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const heading = document.querySelector<HTMLElement>("main h1, header h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, [key]);
+
+  // Once the first screen is up, fetch the workspace screen in the background: opening one is then instant.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1500));
+    idle(() => void loadWorkspace());
+  }, []);
+
+  if (!hydrated) return <Splash />;
+  return (
+    <Suspense fallback={<Splash />}>
+      <Screen key={key} route={route} />
+    </Suspense>
+  );
+}

@@ -1,0 +1,124 @@
+/*
+ * AU Studio Lite. The studio's tokens and Tailwind setup (app/src/styles/globals.css), plus the
+ * phone screens Lite shows from the studio's simulator.
+ */
+@import "../../app/src/styles/globals.css";
+
+@source "./";
+@source "../../app/src/features/simulator";
+@source "../../app/src/components/app-icon";
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  /* Height of the on-screen keyboard (lib/keyboard.ts); 0 when it is closed. */
+  --keyboard: 0px;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  /* Phones zoom into inputs under 16px: keep every field at 16px or more. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  /* Focus shows for keyboards and switch control, not for taps. */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Bottom sheets (ui/sheet.tsx): a native <dialog>, so focus, Escape and the screen reader's modal come for free. */
+dialog.sheet {
+  margin: auto 0 0 0;
+  max-width: 100%;
+  width: 100%;
+  max-height: calc(100% - var(--safe-top) - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 -8px 40px oklch(0 0 0 / 0.18);
+}
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.sheet::backdrop {
+  background: oklch(0 0 0 / 0.38);
+  animation: fade-in 220ms ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The studio's phone inside Lite: the screen alone, no frame (Lite 18). */
+.lite-phone {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  isolation: isolate;
+}
+.lite-phone .sim-root {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* The download is drawn with square screen corners (capture-story snapshotScreen): Lihat shows it the same. */
+.lite-phone [data-sim-screen] {
+  border-radius: 0 !important;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Text areas that grow with their text (editor narasi, chat composer). Older browsers keep their rows. */
+.lite-autosize {
+  field-sizing: content;
+}

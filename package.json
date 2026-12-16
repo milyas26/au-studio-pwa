@@ -1,0 +1,49 @@
+{
+  "name": "au-studio-lite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AU Studio Lite: the phone version (PWA at go.hubbit.city). Reuses the studio's store, types, sync and simulator from ../app/src.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check-budget.mjs",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "budget": "node scripts/check-budget.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource/grand-hotel": "^5.3.1",
+    "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
+    "firebase": "^13.5.0",
+    "html-to-image": "^1.11.13",
+    "idb-keyval": "^6.3.0",
+    "immer": "^11.2.14",
+    "lucide-react": "^1.90.0",
+    "nanoid": "^6.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "wrangler": "^4.174.0"
+  }
+}
