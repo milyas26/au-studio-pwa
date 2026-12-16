@@ -101,7 +101,7 @@ export function HomeScreen() {
         )}
       </main>
       {list.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-transparent px-4 pt-6 pb-[calc(16px+var(--safe-bottom))]">
+        <div className="fixed lite-fixed-x bottom-0 z-10 bg-gradient-to-t from-background via-background/95 to-transparent px-4 pt-6 pb-[calc(16px+var(--safe-bottom))]">
           <Button size="lg" onClick={() => setSheet(session ? "new" : "sign-in")}>
             <Plus aria-hidden className="size-5" strokeWidth={2.4} />
             Workspace baru

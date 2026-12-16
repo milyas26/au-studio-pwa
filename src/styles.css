@@ -15,6 +15,14 @@
   --safe-right: env(safe-area-inset-right, 0px);
   /* Height of the on-screen keyboard (lib/keyboard.ts); 0 when it is closed. */
   --keyboard: 0px;
+  /*
+   * Lite is a phone app: on a tablet or laptop it stays a phone-wide column in the middle.
+   * --app-gutter is the empty space on each side (0 on a phone); fixed bars and buttons use it.
+   * A percentage, so it is worked out where it is used: for a fixed bar, the screen without its
+   * scrollbar, the same width the column is centred in.
+   */
+  --app-w: 480px;
+  --app-gutter: max(0px, calc((100% - var(--app-w)) / 2));
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
@@ -28,6 +36,24 @@
   body,
   #root {
     height: 100%;
+  }
+  #root {
+    max-width: var(--app-w);
+    margin-inline: auto;
+  }
+  /* On a wide screen: grey beside the column, a hairline at its edges, the whole height of the page. */
+  @media (min-width: 481px) {
+    body {
+      background: linear-gradient(
+          to right,
+          var(--secondary) calc(var(--app-gutter) - 1px),
+          var(--border) calc(var(--app-gutter) - 1px) var(--app-gutter),
+          var(--background) var(--app-gutter) calc(100% - var(--app-gutter)),
+          var(--border) calc(100% - var(--app-gutter)) calc(100% - var(--app-gutter) + 1px),
+          var(--secondary) calc(100% - var(--app-gutter) + 1px)
+        )
+        fixed;
+    }
   }
   body {
     overscroll-behavior: none;
@@ -59,8 +85,8 @@
 
 /* Bottom sheets (ui/sheet.tsx): a native <dialog>, so focus, Escape and the screen reader's modal come for free. */
 dialog.sheet {
-  margin: auto 0 0 0;
-  max-width: 100%;
+  margin: auto auto 0 auto;
+  max-width: var(--app-w);
   width: 100%;
   max-height: calc(100% - var(--safe-top) - 24px);
   padding: 0;
@@ -117,4 +143,13 @@ dialog.sheet::backdrop {
 /* Text areas that grow with their text (editor narasi, chat composer). Older browsers keep their rows. */
 .lite-autosize {
   field-sizing: content;
+}
+
+/* Bars and buttons fixed to the screen stay inside the phone-wide column (--app-gutter). */
+.lite-fixed-x {
+  left: var(--app-gutter);
+  right: var(--app-gutter);
+}
+.lite-fixed-right {
+  right: calc(var(--app-gutter) + 1rem);
 }

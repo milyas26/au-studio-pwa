@@ -174,7 +174,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <button
               type="button"
               onClick={() => setSheet("picker")}
-              className="fixed right-4 bottom-[calc(20px+var(--safe-bottom))] z-10 flex h-12 items-center gap-2 rounded-full bg-brand pr-5 pl-4 text-[14px] font-semibold text-brand-foreground shadow-float active:brightness-95"
+              className="fixed lite-fixed-right bottom-[calc(20px+var(--safe-bottom))] z-10 flex h-12 items-center gap-2 rounded-full bg-brand pr-5 pl-4 text-[14px] font-semibold text-brand-foreground shadow-float active:brightness-95"
             >
               <Plus aria-hidden className="size-6" strokeWidth={2.4} />
               Tambah blok
