@@ -10,7 +10,7 @@
     "binding": "ASSETS",
     // A refresh on /w/<id>/s/<id> gets the app, not a 404.
     "not_found_handling": "single-page-application",
-    // Only these go through worker/index.js; every other request is a plain static file.
-    "run_worker_first": ["/__/auth/*", "/.well-known/*"]
+    // Every request goes through worker/index.js first: http:// is sent to https:// there.
+    "run_worker_first": true
   }
 }
