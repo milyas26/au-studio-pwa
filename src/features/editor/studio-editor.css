@@ -15,10 +15,10 @@
 
 /* Phone-sized taps for the Simple/Advanced switch (its text stays the studio's size). */
 .lite-studio-editor [aria-label="Mode editor"] {
-  height: 1.75rem;
+  height: 1.625rem;
 }
 .lite-studio-editor [aria-label="Mode editor"] button {
-  min-width: 3.75rem;
+  min-width: 3.5rem;
 }
 
 /*
@@ -46,7 +46,7 @@
 }
 /* A wrapped list row spans several lines: a rule under each keeps one item apart from the next. */
 .lite-studio-editor li.group\/item:not(.flex-col) {
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border);
 }
 /* Move and delete: compact, with an invisible margin that makes them easy to hit (below). */
@@ -54,31 +54,70 @@
   margin-left: auto;
 }
 .lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 /*
  * Text keeps the studio's own sizes (14px fields, 12px labels, 11px hints), the same as on the
- * laptop, and controls are compact: fields, select boxes and buttons 36px tall (the studio's are
- * 24 to 32px, too small for a finger). main.tsx keeps iPhone from zooming in on the 14px fields.
+ * laptop, and controls are compact: fields, select boxes and buttons 32px tall, the studio's
+ * default (its 24px list-item fields grow to 32px for a finger). main.tsx keeps iPhone from
+ * zooming in on the 14px fields.
  */
 .lite-studio-editor .border-input {
-  min-height: 2.25rem;
+  min-height: 2rem;
   height: auto;
 }
 .lite-studio-editor textarea.border-input {
-  min-height: 3.25rem;
-  padding-block: 8px;
+  min-height: 2.75rem;
+  padding-block: 6px;
 }
 .lite-studio-editor [data-slot="button"] {
-  min-height: 2.25rem;
-  min-width: 2.25rem;
+  min-height: 2rem;
+  min-width: 2rem;
 }
 
 /* The lists a select opens (drawn outside the editor, at the end of the page). */
 [data-radix-popper-content-wrapper] [role="option"] {
-  min-height: 2.25rem;
+  min-height: 2rem;
+}
+
+/*
+ * Tighter spacing than the laptop panel: a label sits right on its field, fields and sections
+ * are closer, and list cards (a chat message, a comment) have less padding.
+ */
+.lite-studio-editor .flex-col.gap-1\.5 {
+  gap: 0.25rem;
+}
+.lite-studio-editor .gap-3,
+.lite-studio-editor .gap-y-3 {
+  row-gap: 0.5rem;
+}
+.lite-studio-editor .gap-3 {
+  column-gap: 0.5rem;
+}
+.lite-studio-editor .gap-4 {
+  gap: 0.625rem;
+}
+.lite-studio-editor .gap-5,
+.lite-studio-editor .gap-6 {
+  gap: 0.75rem;
+}
+.lite-studio-editor .gap-x-5,
+.lite-studio-editor .gap-x-6 {
+  column-gap: 0.75rem;
+}
+.lite-studio-editor .p-3 {
+  padding: 0.5rem;
+}
+.lite-studio-editor .group\/item.p-2 {
+  padding: 0.375rem;
+}
+.lite-studio-editor .mb-4 {
+  margin-bottom: 0.5rem;
+}
+.lite-studio-editor .mb-3 {
+  margin-bottom: 0.375rem;
 }
 
 /* Switches and the small buttons keep their compact look; an invisible margin makes them easy to hit. */
