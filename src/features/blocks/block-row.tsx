@@ -123,7 +123,8 @@ export function BlockRow({
             if (dx !== 0) return setDx(0);
             onOpen();
           }}
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-accent"
+          // No "…" button (read-only, or a type for the desktop): the text keeps its distance from the edge itself.
+          className={cn("flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-accent", !readOnly && supported ? "pr-1" : "pr-4")}
         >
           <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", !supported && "opacity-50")} />
           <span className="min-w-0 flex-1">
