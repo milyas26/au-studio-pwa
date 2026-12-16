@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { House, Lock } from "lucide-react";
 import { navigate, whenSettled } from "~/lib/router";
 import { Sheet } from "~/ui/sheet";
-import { Button } from "~/ui/button";
+import { ListGroup, ListRow } from "~/ui/list";
 
 /**
  * The demo can be read and downloaded, not changed (same rule as the studio). Shown as a lock
@@ -25,13 +25,17 @@ export function ReadOnlyBadge() {
         <p className="text-[14px] leading-relaxed">
           Workspace demo hanya untuk dilihat dan diunduh. Editornya bisa dibuka untuk melihat cara menulisnya, tapi isinya tidak bisa diubah. Buat workspace sendiri dari Beranda untuk menulis.
         </p>
-        <Button size="lg" className="mt-4" onClick={() => {
-            setOpen(false);
-            // After the sheet's history entry is gone (as ActionSheet does).
-            setTimeout(() => whenSettled(() => navigate({ name: "home" })), 0);
-          }}>
-          Ke Beranda
-        </Button>
+        <ListGroup className="-mx-4 mt-4">
+          <ListRow
+            leading={<House aria-hidden className="size-5 text-brand" />}
+            title="Ke Beranda"
+            onClick={() => {
+              setOpen(false);
+              // After the sheet's history entry is gone (as ActionSheet does).
+              setTimeout(() => whenSettled(() => navigate({ name: "home" })), 0);
+            }}
+          />
+        </ListGroup>
       </Sheet>
     </>
   );
