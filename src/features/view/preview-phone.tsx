@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Project, StoryBlock } from "@/types/story";
 import { SimulatorRoot } from "@/features/simulator/SimulatorRoot";
 import { SimulatorStoryProvider } from "@/features/simulator/adapters/story-context";
+import { StoryEditTarget } from "@/features/simulator/adapters/story-edit";
 import { buildSimulatorData } from "@/features/simulator/adapters/workspace-adapter";
 import { useFollowSelection } from "@/features/simulator/adapters/use-follow-selection";
 import { setInteractionProject } from "@/features/simulator/core/interaction-memory";
@@ -75,11 +76,19 @@ export function PreviewPhone({
   const cropY = useCropY(block.id);
   const { ref, scale } = useFitScale();
   const phoneRef = useRef<HTMLDivElement>(null);
+  // While the picture is taken the story can't be arranged, so no selection frame ends up in it.
+  const [capturing, setCapturing] = useState(false);
   const capture = async () => {
     const root = phoneRef.current?.querySelector<HTMLElement>(".sim-root");
     if (!root) return null;
-    const blob = await capturePhone(root, size, cropY);
-    return { blob, name: `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`, size };
+    setCapturing(true);
+    try {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const blob = await capturePhone(root, size, cropY);
+      return { blob, name: `${safeFileName(blockFileName(project, block.id) ?? "au-studio")}.png`, size };
+    } finally {
+      setCapturing(false);
+    }
   };
 
   const story = { project, revealed: built.revealed, owner: project.characters.find((c) => c.id === built.ownerId), storyTime: built.storyTime };
@@ -88,9 +97,12 @@ export function PreviewPhone({
     <div className="flex h-full flex-col">
       <div ref={ref} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
         <div ref={phoneRef} className="relative" style={{ width: OUTER_W * scale, height: OUTER_H * scale }}>
-          <SimulatorStoryProvider value={story}>
-            <SimulatorRoot data={built.data} scale={scale} />
-          </SimulatorStoryProvider>
+          {/* The block shown here is the one whose story stickers can be moved (the studio uses its editor selection). */}
+          <StoryEditTarget.Provider value={capturing ? null : block.id}>
+            <SimulatorStoryProvider value={story}>
+              <SimulatorRoot data={built.data} scale={scale} />
+            </SimulatorStoryProvider>
+          </StoryEditTarget.Provider>
           {/* Outside the screen element, so it is never in the picture. */}
           {size.id !== PHONE_SIZE.id && (
             <CropBox
