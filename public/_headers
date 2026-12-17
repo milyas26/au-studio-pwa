@@ -15,6 +15,14 @@
 /manifest.webmanifest
   Cache-Control: no-cache
 
+# CSP: scripts only from this site, plus apis.google.com, which Firebase may load for Google
+# sign-in, and static.cloudflareinsights.com (Cloudflare Web Analytics). No inline script (the desktop redirect is public/desktop-redirect.js), no eval. Images,
+# fetches and frames stay open (story pictures from any https address; Firebase's sign-in frame).
+# frame-ancestors 'none' keeps Lite out of other sites' iframes (clickjacking). HSTS comes from
+# worker/index.js. /__/auth/* (Firebase's own pages) skips this file: the worker fetches it.
 /*
+  Content-Security-Policy: script-src 'self' https://apis.google.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

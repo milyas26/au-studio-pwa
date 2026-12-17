@@ -47,7 +47,7 @@ function liteServiceWorker(): Plugin {
       const known = files.map((f) => `/${f.fileName}`).sort();
       const simulator = (f: (typeof files)[number]) => f.type === "chunk" && f.moduleIds.some((id) => id.includes("/features/simulator/"));
       const shell = files.filter((f) => !simulator(f) && (f.type === "chunk" || f.fileName.endsWith(".css")) && !f.fileName.includes("App-"));
-      const precache = ["/index.html", "/manifest.webmanifest", "/icon-192.png", "/logomark.png", ...shell.map((f) => `/${f.fileName}`).sort()];
+      const precache = ["/index.html", "/desktop-redirect.js", "/manifest.webmanifest", "/icon-192.png", "/logomark.png", ...shell.map((f) => `/${f.fileName}`).sort()];
       const template = readFileSync(here("./sw/sw.js"), "utf8");
       // A new build or a changed worker: a new shell cache, and phones are offered the update.
       const version = createHash("sha256").update(known.join("\n")).update(template).digest("hex").slice(0, 12);
