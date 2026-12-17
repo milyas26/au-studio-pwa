@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { blockRegistry } from "@/features/content-blocks/registry";
+import { blockMatchesQuery } from "@/features/content-blocks/block-keywords";
 import { blockFamilyLabels, blockFamilyOf, type BlockFamilyId } from "@/features/content-blocks/families";
 import { AppIcon } from "@/components/app-icon/AppIcon";
 import { blockTypeAppIcon } from "@/features/content-blocks/registry";
@@ -37,7 +38,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
   const [query, setQuery] = useState("");
   const recent = useMemo(() => recentBlockTypes().filter((t) => LITE_BLOCK_TYPES.includes(t)), []);
   const q = query.trim().toLowerCase();
-  const matches = (t: StoryBlockType) => !q || `${blockRegistry[t].label} ${blockRegistry[t].description}`.toLowerCase().includes(q);
+  const matches = (t: StoryBlockType) => blockMatchesQuery(t, blockRegistry[t].label, blockRegistry[t].description, q);
 
   const families = useMemo(() => {
     const byFamily = new Map<BlockFamilyId, StoryBlockType[]>();
