@@ -28,7 +28,7 @@ export function Segmented<T extends string>({
           aria-label={o.description ? `${o.label}, ${o.description}` : undefined}
           onClick={() => onChange(o.id)}
           className={cn(
-            "flex-1 rounded-[7px] text-[13px] font-semibold tabular-nums transition-colors",
+            "flex-1 whitespace-nowrap rounded-[7px] text-[13px] font-semibold tabular-nums transition-colors",
             value === o.id ? "bg-surface text-foreground shadow-[0_3px_8px_oklch(0_0_0/0.12),0_3px_1px_oklch(0_0_0/0.04)]" : "text-foreground/70",
           )}
         >

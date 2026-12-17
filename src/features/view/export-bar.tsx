@@ -6,7 +6,7 @@ import { canShareFiles, downloadFile, haptic, shareFile, type SaveResult } from 
 import { cn } from "~/lib/cn";
 import { Segmented } from "~/ui/segmented";
 import { offerInstallOnce } from "~/features/install/offer";
-import { LITE_SIZES, type LiteSizeId } from "./sizes";
+import { liteSizeOptions, type LiteSizeId } from "./sizes";
 
 type Action = "share" | "download";
 
@@ -63,7 +63,7 @@ export function ExportBar({
   return (
     <div className="shrink-0">
       <div className="px-4 pt-1 pb-2">
-        <Segmented label="Ukuran gambar" options={LITE_SIZES.map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
+        <Segmented label="Ukuran gambar" options={liteSizeOptions(sizeId).map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
       </div>
       {/* An iOS toolbar: a hairline on top, its actions as tinted text at the two ends. */}
       <div className={cn("flex h-12 items-center border-t px-2", share ? "justify-between" : "justify-end")}>

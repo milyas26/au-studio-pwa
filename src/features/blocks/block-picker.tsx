@@ -51,7 +51,9 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
   const found = families.map(([f, types]) => [f, types.filter(matches)] as const).filter(([, types]) => types.length);
 
   return (
-    <div className="space-y-4 pt-1">
+    <div className="space-y-4">
+      {/* Stays at the top of the sheet's scroll area while the list moves under it. */}
+      <div className="sticky top-0 z-10 -mx-4 -mb-2 bg-surface px-4 pt-1 pb-2">
       <label className="relative block">
         <span className="sr-only">Cari jenis blok</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground" />
@@ -64,6 +66,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
           className="min-h-11 w-full rounded-xl bg-secondary pr-3 pl-9.5 text-[14px] outline-none focus:ring-2 focus:ring-brand"
         />
       </label>
+      </div>
       {!q && recent.length > 0 && (
         <section aria-labelledby="picker-recent">
           <h3 id="picker-recent" className="px-2 pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { getOutputSize, isCustomSize, lastCustomSize } from "@/features/simulator/preview/output-sizes";
 
 /**
  * The sizes Lite downloads at: the studio's list (output-sizes.ts), in its order and with its
@@ -11,13 +12,28 @@ export const LITE_SIZES = [
   { id: "4-5", label: "4:5", uses: "Feed Instagram" },
   { id: "3-4", label: "3:4", uses: "Grid profil Instagram, carousel foto TikTok" },
   { id: "1-1", label: "1:1", uses: "Carousel persegi, feed Facebook" },
+  { id: "16-9", label: "16:9", uses: "Post gambar X, LinkedIn, Facebook" },
 ] as const;
-export type LiteSizeId = (typeof LITE_SIZES)[number]["id"];
+/** One of LITE_SIZES, or a custom size: `custom-<height>` (see output-sizes). */
+export type LiteSizeId = string;
+
+/**
+ * The segmented control's options: the fixed sizes, then Custom. Custom carries the size in use
+ * when it is chosen, else the last custom height, so tapping it brings that height back.
+ */
+export function liteSizeOptions(current: LiteSizeId) {
+  const custom = getOutputSize(current);
+  return [
+    ...LITE_SIZES,
+    { id: isCustomSize(custom) ? custom.id : lastCustomSize().id, label: "Custom", uses: "Tinggi diatur dengan menarik tepi atas kotak" },
+  ];
+}
 
 const KEY = "au-lite:size";
 const listeners = new Set<() => void>();
 const read = (): LiteSizeId => {
   const saved = localStorage.getItem(KEY);
+  if (saved && isCustomSize(getOutputSize(saved))) return getOutputSize(saved).id;
   return LITE_SIZES.find((s) => s.id === saved)?.id ?? "phone";
 };
 

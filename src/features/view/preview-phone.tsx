@@ -7,7 +7,7 @@ import { useFollowSelection } from "@/features/simulator/adapters/use-follow-sel
 import { setInteractionProject } from "@/features/simulator/core/interaction-memory";
 import { useCropY, useSimulatorStore } from "@/features/simulator/core/simulator-store";
 import { DEVICE } from "@/features/simulator/core/tokens";
-import { getOutputSize, PHONE_SIZE } from "@/features/simulator/preview/output-sizes";
+import { getOutputSize, PHONE_SIZE, rememberCustomSize } from "@/features/simulator/preview/output-sizes";
 import { CropBox } from "@/features/simulator/preview/CropBox";
 import { blockFileName } from "@/features/simulator/preview/file-names";
 import { safeFileName } from "@/features/simulator/preview/file-names-core";
@@ -92,7 +92,19 @@ export function PreviewPhone({
             <SimulatorRoot data={built.data} scale={scale} />
           </SimulatorStoryProvider>
           {/* Outside the screen element, so it is never in the picture. */}
-          {size.id !== PHONE_SIZE.id && <CropBox size={size} cropY={cropY} scale={scale} onChange={(y) => useSimulatorStore.getState().setCrop(block.id, y)} />}
+          {size.id !== PHONE_SIZE.id && (
+            <CropBox
+              size={size}
+              cropY={cropY}
+              scale={scale}
+              onChange={(y) => useSimulatorStore.getState().setCrop(block.id, y)}
+              onResize={(next, y) => {
+                rememberCustomSize(next);
+                setSizeId(next.id);
+                useSimulatorStore.getState().setCrop(block.id, y);
+              }}
+            />
+          )}
         </div>
       </div>
 
