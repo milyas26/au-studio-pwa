@@ -12,7 +12,7 @@ export function TopBar({
   back,
   onBack = goBack,
   action,
-  large,
+  brand,
   titleButton,
   compactBack,
 }: {
@@ -21,8 +21,8 @@ export function TopBar({
   back?: string;
   onBack?: () => void;
   action?: ReactNode;
-  /** A big title under the bar, like iOS lists. */
-  large?: boolean;
+  /** The app's logo on the left, level with the action (Beranda). The title is then for screen readers only. */
+  brand?: ReactNode;
   /** The title opens something (the scene switcher). */
   titleButton?: { onClick: () => void; label: string };
   /** Only the arrow shows (the label is still read out): for headers with a title button and an action. */
@@ -44,12 +44,13 @@ export function TopBar({
     </button>
     </h1>
   ) : (
-    <h1 className={cn("truncate font-semibold", large && "sr-only")}>{title}</h1>
+    <h1 className={cn("truncate font-semibold", brand && "sr-only")}>{title}</h1>
   );
   return (
     <header className="sticky top-0 z-20 bg-background/92 pt-[var(--safe-top)] backdrop-blur-md">
       <div className="flex h-12 items-center gap-1 px-1.5">
         <div className={cn("flex min-w-0 items-center", compactBack ? "shrink-0" : "flex-1 basis-0")}>
+          {brand && <span className="flex min-w-0 pl-2.5">{brand}</span>}
           {back && (
             <button
               type="button"
@@ -62,10 +63,9 @@ export function TopBar({
             </button>
           )}
         </div>
-        <div className={cn("flex min-w-0 text-[15px]", compactBack ? "flex-1" : "max-w-[60%] justify-center")}>{!large && titleEl}</div>
+        <div className={cn("flex min-w-0 text-[15px]", compactBack ? "flex-1" : "max-w-[60%] justify-center")}>{titleEl}</div>
         <div className={cn("flex min-w-0 items-center justify-end", compactBack ? "shrink-0" : "flex-1 basis-0")}>{action}</div>
       </div>
-      {large && <h1 className="truncate px-4 pb-2 text-[22px] font-bold leading-tight tracking-tight">{title}</h1>}
     </header>
   );
 }

@@ -7,6 +7,7 @@ import type { Project } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { timeAgo } from "~/lib/format";
 import { TopBar } from "~/ui/top-bar";
+import { Logo } from "~/ui/logo";
 import { Button } from "~/ui/button";
 import { EmptyState } from "~/ui/empty-state";
 import { Avatar } from "~/features/account/avatar";
@@ -191,12 +192,6 @@ export function HomeScreen() {
   const startNew = () => setSheet(session ? "new" : "sign-in");
   const showGuest = finishing || (!session && !accountLoading);
 
-  const title = (
-    <span className="flex min-w-0 items-center gap-2.5">
-      <img src="/icon-192.png" alt="" className="size-8 shrink-0 rounded-[9px]" />
-      <span className="truncate">AU Studio</span>
-    </span>
-  );
   const accountButton = session ? (
     <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={`Akun ${session.account.name}`}>
       <Avatar name={session.account.name} src={session.account.avatarUrl} size={30} />
@@ -205,7 +200,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <TopBar title={title} large action={accountButton} />
+      <TopBar title="AU Studio" brand={<Logo />} action={accountButton} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
         {session && !finishing && <p className="-mt-1 px-1 text-[14px] text-muted-foreground">Halo, {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}
