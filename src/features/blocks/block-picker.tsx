@@ -53,7 +53,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
   return (
     <div className="space-y-4">
       {/* Stays at the top of the sheet's scroll area while the list moves under it. */}
-      <div className="sticky top-0 z-10 -mx-4 -mb-2 bg-surface px-4 pt-1 pb-2">
+      <div className="sticky top-0 z-10 -mx-4 mb-2! bg-surface px-4 pt-1 pb-2">
       <label className="relative block">
         <span className="sr-only">Cari jenis blok</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground" />
