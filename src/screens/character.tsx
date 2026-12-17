@@ -3,7 +3,7 @@ import type { Project } from "@/types/story";
 import { goBack, navigate } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
 import { NotFound } from "~/ui/not-found";
-import { Splash } from "~/ui/splash";
+import { Loading } from "~/ui/loading";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { leaveThen } from "~/features/drafts/drafts";
 import { phoneOwnerId, useWorkspace } from "~/features/workspace/use-workspace";
@@ -49,7 +49,7 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
           {pov && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">Pemilik HP</span>}
           Di cerita ini: {chats} chat · {messages} pesan
         </p>
-        <Suspense fallback={<Splash />}>
+        <Suspense fallback={<Loading />}>
           <StudioCharacterEditor project={project} character={character} readOnly={readOnly} />
         </Suspense>
       </main>

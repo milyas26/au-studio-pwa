@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from "react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useRoute, type Route } from "~/lib/router";
 import { HomeScreen } from "~/screens/home";
-import { Splash } from "~/ui/splash";
 
 // Beranda is the first screen; the workspace, the scene and the editors load after it (Lite 02 budget).
 const loadWorkspace = () => import("~/screens/workspace");
@@ -52,9 +51,10 @@ export function App() {
     idle(() => void loadWorkspace());
   }, []);
 
-  if (!hydrated) return <Splash brand />;
+  // Until the stored workspaces are read: nothing of our own, the system's launch screen stays.
+  if (!hydrated) return null;
   return (
-    <Suspense fallback={<Splash />}>
+    <Suspense fallback={null}>
       <Screen key={key} route={route} />
     </Suspense>
   );

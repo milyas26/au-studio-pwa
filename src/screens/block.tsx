@@ -5,7 +5,7 @@ import { goBack, navigate } from "~/lib/router";
 import { leaveThen } from "~/features/drafts/drafts";
 import { TopBar } from "~/ui/top-bar";
 import { NotFound } from "~/ui/not-found";
-import { Splash } from "~/ui/splash";
+import { Loading } from "~/ui/loading";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
 import { isLiteBlock } from "~/features/blocks/supported";
 import { EditorActions } from "~/features/editor/editor-actions";
@@ -46,7 +46,7 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
           </>
         }
       />
-      <Suspense fallback={<Splash />}>
+      <Suspense fallback={<Loading />}>
         <StudioEditor project={project} block={block} sceneId={sceneId} readOnly={readOnly} />
       </Suspense>
     </div>

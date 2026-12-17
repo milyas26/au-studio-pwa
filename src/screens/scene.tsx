@@ -24,7 +24,7 @@ import { SceneSwitcher } from "~/features/scene/scene-switcher";
 import { ReorderList } from "~/features/blocks/reorder-list";
 import { openWithPreview } from "~/features/editor/editor-actions";
 import { leaveThen } from "~/features/drafts/drafts";
-import { Splash } from "~/ui/splash";
+import { Loading } from "~/ui/loading";
 
 // The phone screens (simulator apps) load only when Lihat is opened.
 const SceneView = lazy(() => import("~/features/view/scene-view"));
@@ -126,7 +126,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
         }
       />
       {mode === "lihat" ? (
-        <Suspense fallback={<Splash />}>
+        <Suspense fallback={<Loading />}>
           <SceneView project={project} scene={scene} startBlockId={viewFrom} />
         </Suspense>
       ) : (
