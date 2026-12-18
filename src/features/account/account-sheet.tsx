@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAccountStore } from "@/features/account/account-store";
+import { useAccountStore, useEntitlements } from "@/features/account/account-store";
+import { formatDate } from "@/features/account/clock";
+import { PLANS, PRELAUNCH, type PlanId } from "@/features/account/plans";
+import { navigate } from "~/lib/router";
 import { signOut, openExternal } from "~/platform";
 import { Sheet } from "~/ui/sheet";
 import { Button } from "~/ui/button";
@@ -12,7 +15,10 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   const session = useAccountStore((s) => s.session);
   const offline = useAccountStore((s) => s.offline);
   const [busy, setBusy] = useState(false);
+  const ent = useEntitlements();
   if (!session) return null;
+  const planName = ent.tier === "free" ? "Free" : (PLANS[ent.pass?.plan as PlanId]?.name ?? "Pro");
+  const planLine = PRELAUNCH ? "Semua gratis selama prelaunch" : ent.endsAt ? `${planName}, sampai ${formatDate(ent.endsAt)}` : planName;
   const { account } = session;
   return (
     <Sheet open={open} onClose={onClose} title="Akun">
@@ -25,6 +31,14 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
       </div>
       {offline && <p className="mb-2 rounded-xl bg-warning/15 px-3 py-2 text-[12px]">Offline. Perubahan disimpan di HP dan dikirim ke akun saat tersambung.</p>}
       <ListGroup className="-mx-4 mt-2">
+        <ListRow
+          title="Paket"
+          subtitle={planLine}
+          onClick={() => {
+            onClose();
+            navigate({ name: "plans" });
+          }}
+        />
         <ListRow title="Buka studio di laptop" subtitle="app.hubbit.city" onClick={() => openExternal("https://app.hubbit.city")} />
       </ListGroup>
       <Button

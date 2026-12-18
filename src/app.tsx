@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
+import { useAccountStore } from "@/features/account/account-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { useRoute, type Route } from "~/lib/router";
+import { navigate, useRoute, type Route } from "~/lib/router";
 import { HomeScreen } from "~/screens/home";
 
 // Beranda is the first screen; the workspace, the scene and the editors load after it (Lite 02 budget).
@@ -9,6 +10,11 @@ const WorkspaceScreen = lazy(() => loadWorkspace().then((m) => ({ default: m.Wor
 const SceneScreen = lazy(() => import("~/screens/scene").then((m) => ({ default: m.SceneScreen })));
 const BlockScreen = lazy(() => import("~/screens/block").then((m) => ({ default: m.BlockScreen })));
 const CharacterScreen = lazy(() => import("~/screens/character").then((m) => ({ default: m.CharacterScreen })));
+// Plans and paying: rarely opened, so they stay out of the first load.
+const loadBilling = () => import("~/screens/billing");
+const PlansScreen = lazy(() => loadBilling().then((m) => ({ default: m.PlansScreen })));
+const CheckoutScreen = lazy(() => loadBilling().then((m) => ({ default: m.CheckoutScreen })));
+const PaymentScreen = lazy(() => loadBilling().then((m) => ({ default: m.PaymentScreen })));
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -22,6 +28,12 @@ function Screen({ route }: { route: Route }) {
       return <BlockScreen projectId={route.projectId} sceneId={route.sceneId} blockId={route.blockId} />;
     case "character":
       return <CharacterScreen projectId={route.projectId} characterId={route.characterId} />;
+    case "plans":
+      return <PlansScreen />;
+    case "checkout":
+      return <CheckoutScreen plan={route.plan} />;
+    case "payment":
+      return <PaymentScreen paymentId={route.paymentId} />;
   }
 }
 
@@ -44,6 +56,14 @@ export function App() {
       heading.focus({ preventScroll: true });
     }
   }, [key]);
+
+  // The studio's editors ask for the upgrade dialog on a locked app or the workspace limit; on the phone that is the Paket screen.
+  const upgrade = useAccountStore((s) => s.upgrade);
+  useEffect(() => {
+    if (!upgrade) return;
+    useAccountStore.getState().closeUpgrade();
+    navigate({ name: "plans" });
+  }, [upgrade]);
 
   // Once the first screen is up, fetch the workspace screen in the background: opening one is then instant.
   useEffect(() => {

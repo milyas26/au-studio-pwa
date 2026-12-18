@@ -18,7 +18,7 @@ const icon = (node: React.ReactNode) => <span className="flex size-8 items-cente
 
 /**
  * Tab Lainnya: the workspace's name, deleting it, the account, and links out. No plans, prices
- * or upgrade prompts in Lite (PD-17: crucial features only; plans are handled in the studio).
+ * or upgrade prompts here (PD-17: crucial features only). Plans and paying are on /harga, from the Akun sheet.
  */
 export function MoreTab({ project, readOnly }: { project: Project; readOnly: boolean }) {
   const session = useAccountStore((s) => s.session);

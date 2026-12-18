@@ -10,6 +10,9 @@ const routes: Route[] = [
   { name: "character", projectId: "prj_1", characterId: "chr_2" },
   { name: "scene", projectId: "prj_1", sceneId: "scn_3" },
   { name: "block", projectId: "prj_1", sceneId: "scn_3", blockId: "blk_4" },
+  { name: "plans" },
+  { name: "checkout", plan: "pro" },
+  { name: "payment", paymentId: "6f1c2a9e-0000-4000-8000-000000000001" },
 ];
 
 test("every route survives a round trip through its URL", () => {

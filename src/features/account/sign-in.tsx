@@ -64,9 +64,21 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primar
  * Asked when a guest tries to create something. On Lite, writing needs an account (PD-14):
  * the phone and the studio then show the same workspaces.
  */
-export function SignInSheet({ open, onClose, title = "Masuk untuk membuat workspace", onSignedIn }: { open: boolean; onClose: () => void; title?: string; onSignedIn?: () => void }) {
+export function SignInSheet({
+  open,
+  onClose,
+  title = "Masuk untuk membuat workspace",
+  description = "Workspace tersimpan di akunmu, jadi bisa dilanjutkan di laptop lewat app.hubbit.city.",
+  onSignedIn,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  description?: string;
+  onSignedIn?: () => void;
+}) {
   return (
-    <Sheet open={open} onClose={onClose} title={title} description="Workspace tersimpan di akunmu, jadi bisa dilanjutkan di laptop lewat app.hubbit.city.">
+    <Sheet open={open} onClose={onClose} title={title} description={description}>
       <div className="space-y-3 pt-2">
         <SignInButton
           onSignedIn={() => {
