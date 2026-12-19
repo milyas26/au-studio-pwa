@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
-import { useAccountStore } from "@/features/account/account-store";
+import { toast } from "sonner";
+import { currentEntitlements, useAccountStore } from "@/features/account/account-store";
+import { PRELAUNCH } from "@/features/account/plans";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { navigate, useRoute, type Route } from "~/lib/router";
 import { HomeScreen } from "~/screens/home";
@@ -62,6 +64,12 @@ export function App() {
   useEffect(() => {
     if (!upgrade) return;
     useAccountStore.getState().closeUpgrade();
+    if (upgrade.kind === "projects") {
+      const { tier, projectLimit } = currentEntitlements();
+      toast(`Maksimal ${projectLimit} workspace${PRELAUNCH ? " selama prelaunch" : ""}`, { id: "project-limit", description: "Hapus yang tidak dipakai untuk membuat yang baru." });
+      // No plan gives more room: every account has the same limit during prelaunch, and Pro is the top tier.
+      if (PRELAUNCH || tier === "pro") return;
+    }
     navigate({ name: "plans" });
   }, [upgrade]);
 
