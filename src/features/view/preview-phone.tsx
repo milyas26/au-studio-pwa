@@ -8,7 +8,7 @@ import { useFollowSelection } from "@/features/simulator/adapters/use-follow-sel
 import { setInteractionProject } from "@/features/simulator/core/interaction-memory";
 import { useCropY, useSimulatorStore } from "@/features/simulator/core/simulator-store";
 import { DEVICE } from "@/features/simulator/core/tokens";
-import { getOutputSize, PHONE_SIZE, rememberCustomSize } from "@/features/simulator/preview/output-sizes";
+import { getOutputSize, PHONE_SIZE, rememberCustomSize, startCropY } from "@/features/simulator/preview/output-sizes";
 import { CropBox } from "@/features/simulator/preview/CropBox";
 import { blockFileName } from "@/features/simulator/preview/file-names";
 import { safeFileName } from "@/features/simulator/preview/file-names-core";
@@ -73,7 +73,8 @@ export function PreviewPhone({
 
   const [sizeId, setSizeId] = useLiteSize();
   const size = getOutputSize(sizeId);
-  const cropY = useCropY(block.id);
+  const cropStart = startCropY(block.type, size);
+  const cropY = useCropY(block.id, cropStart);
   const { ref, scale } = useFitScale();
   const phoneRef = useRef<HTMLDivElement>(null);
   // While the picture is taken the story can't be arranged, so no selection frame ends up in it.
@@ -100,7 +101,7 @@ export function PreviewPhone({
           {/* The block shown here is the one whose story stickers can be moved (the studio uses its editor selection). */}
           <StoryEditTarget.Provider value={capturing ? null : block.id}>
             <SimulatorStoryProvider value={story}>
-              <SimulatorRoot data={built.data} scale={scale} />
+              <SimulatorRoot data={built.data} scale={scale} outputSize={size} />
             </SimulatorStoryProvider>
           </StoryEditTarget.Provider>
           {/* Outside the screen element, so it is never in the picture. */}
@@ -113,7 +114,8 @@ export function PreviewPhone({
               onResize={(next, y) => {
                 rememberCustomSize(next);
                 setSizeId(next.id);
-                useSimulatorStore.getState().setCrop(block.id, y);
+                // A polaroid is composed again around the middle: its area stays centred.
+                if (cropStart === undefined) useSimulatorStore.getState().setCrop(block.id, y);
               }}
             />
           )}
