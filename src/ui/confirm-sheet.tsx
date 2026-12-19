@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { Sheet } from "./sheet";
 import { Button } from "./button";
 
@@ -26,7 +27,7 @@ export function ConfirmSheet({
           {confirmLabel}
         </Button>
         <Button size="lg" variant="secondary" onClick={onClose} disabled={busy}>
-          Batal
+          {tr("Batal")}
         </Button>
       </div>
     </Sheet>

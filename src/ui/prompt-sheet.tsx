@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useEffect, useId, useRef, useState } from "react";
 import { Sheet, SheetFooter } from "./sheet";
 import { Button } from "./button";
@@ -14,7 +15,7 @@ interface PromptProps {
 }
 
 /** Mounted each time the sheet opens, so it starts from `initial`. */
-function PromptForm({ onClose, label, initial, onSubmit, submitLabel = "Simpan", maxLength = 120 }: Omit<PromptProps, "open" | "title">) {
+function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpan"), maxLength = 120 }: Omit<PromptProps, "open" | "title">) {
   const [value, setValue] = useState(initial);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);

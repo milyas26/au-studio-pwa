@@ -1,3 +1,4 @@
+import { tr } from "../../../../app/src/lib/ui-language.ts";
 import { toast } from "sonner";
 import { useAccountStore } from "@/features/account/account-store";
 import { currentRoute, navigate } from "~/lib/router";
@@ -14,7 +15,7 @@ export function watchSession() {
     if (signedIn && !wasSignedIn) void navigator.storage?.persist?.();
     if (!signedIn && wasSignedIn && s.status === "ready") {
       if (currentRoute().name !== "home") navigate({ name: "home" }, { replace: true });
-      toast("Kamu keluar dari akun", { id: "signed-out", description: "Masuk lagi untuk membuka workspace di akunmu." });
+      toast(tr("Kamu keluar dari akun"), { id: "signed-out", description: tr("Masuk lagi untuk membuka workspace di akunmu.") });
     }
     wasSignedIn = signedIn;
   });

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
 import type { Project } from "@/types/story";
 import { goBack, navigate } from "~/lib/router";
@@ -35,7 +36,7 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
     if (gone) navigate({ name: "workspace", projectId, tab: "karakter" }, { replace: true });
   }, [gone, projectId]);
 
-  if (!project || !character) return gone ? null : <NotFound what="Karakter" />;
+  if (!project || !character) return gone ? null : <NotFound what={tr("Karakter")} />;
 
   const name = character.displayName || character.name;
   const pov = phoneOwnerId(project) === character.id;
@@ -43,11 +44,11 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
 
   return (
     <>
-      <TopBar title={name} back="Karakter" onBack={() => leaveThen(goBack, projectId)} action={readOnly && <ReadOnlyBadge />} />
+      <TopBar title={name} back={tr("Karakter")} onBack={() => leaveThen(goBack, projectId)} action={readOnly && <ReadOnlyBadge />} />
       <main className="pb-[calc(24px+var(--safe-bottom))]">
         <p className="mx-3 mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground">
-          {pov && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">Pemilik HP</span>}
-          Di cerita ini: {chats} chat · {messages} pesan
+          {pov && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">{tr("Pemilik HP")}</span>}
+          {tr("Di cerita ini:")} {chats} chat · {messages} {tr("pesan")}
         </p>
         <Suspense fallback={<Loading />}>
           <StudioCharacterEditor project={project} character={character} readOnly={readOnly} />

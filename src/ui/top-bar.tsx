@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { goBack } from "~/lib/router";
@@ -55,7 +56,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onBack}
-              aria-label={compactBack ? `Kembali ke ${back}` : undefined}
+              aria-label={compactBack ? tr("Kembali ke $0", back) : undefined}
               className={cn("flex min-h-11 min-w-0 items-center gap-0.5 rounded-lg text-brand active:opacity-60", compactBack ? "min-w-11 justify-center" : "pr-2")}
             >
               <ChevronLeft aria-hidden className="size-6 shrink-0" strokeWidth={2.2} />

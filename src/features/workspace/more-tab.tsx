@@ -1,3 +1,5 @@
+import { LanguageButton } from "@/components/language-button";
+import { tr } from "@/lib/ui-language";
 import { useEffect, useState } from "react";
 import { ExternalLink, HardDrive, Laptop, Pencil, Trash2, UserX } from "lucide-react";
 import { toast } from "sonner";
@@ -29,52 +31,79 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
   return (
     <div className="space-y-6">
       <ListGroup title="Workspace" footer={<SyncStatusText projectId={project.id} />}>
-        <ListRow leading={icon(<Pencil />)} title="Nama" trailing={project.title} onClick={readOnly ? undefined : () => setSheet("rename")} chevron={!readOnly} label={`Ganti nama workspace, sekarang ${project.title}`} />
-        {!readOnly && <ListRow leading={icon(<Trash2 />)} title="Hapus workspace" destructive onClick={() => setSheet("delete")} chevron={false} />}
+        <ListRow leading={icon(<Pencil />)} title={tr("Nama")} trailing={project.title} onClick={readOnly ? undefined : () => setSheet("rename")} chevron={!readOnly} label={tr("Ganti nama workspace, sekarang $0", project.title)} />
+        {!readOnly && <ListRow leading={icon(<Trash2 />)} title={tr("Hapus workspace")} destructive onClick={() => setSheet("delete")} chevron={false} />}
       </ListGroup>
 
       {session && (
-        <ListGroup title="Akun">
+        <ListGroup title={tr("Akun")}>
           <ListRow leading={<Avatar name={session.account.name} src={session.account.avatarUrl} size={32} />} title={session.account.name} subtitle={session.account.email} />
-          <ListRow leading={icon(<UserX />)} title="Hapus akun" destructive onClick={() => setSheet("delete-account")} chevron={false} />
+          <ListRow leading={icon(<UserX />)} title={tr("Hapus akun")} destructive onClick={() => setSheet("delete-account")} chevron={false} />
         </ListGroup>
       )}
 
+      <ListGroup title={tr("Pengaturan")}>
+        <li className="flex items-center justify-between gap-3 px-4 text-[15px]">
+          {tr("Bahasa studio")}
+          <LanguageButton />
+        </li>
+        {!readOnly && (
+          <li>
+            <label className="flex min-h-12 items-center justify-between gap-3 px-4 text-[15px]">
+              {tr("Bahasa ponsel")}
+              <select
+                className="min-h-11 bg-transparent text-brand"
+                value={project.settings.language}
+                onChange={(event) => {
+                  const language = event.target.value;
+                  if (language === "id" || language === "en") {
+                    useWorkspaceStore.getState().updateProject(project.id, (p) => void (p.settings.language = language));
+                  }
+                }}
+              >
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </li>
+        )}
+      </ListGroup>
+
       <StorageRow signedIn={!!session} />
-      <ListGroup title="Lainnya" footer="Karakter detail, aset, field lanjutan, dan ekspor banyak blok ada di studio desktop.">
-        <ListRow leading={icon(<Laptop />)} title="Buka studio di laptop" subtitle="app.hubbit.city" trailing={<ExternalLink aria-hidden className="size-4" />} chevron={false} onClick={() => openExternal("https://app.hubbit.city")} />
-        <ListRow title="Kebijakan privasi" chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.privacy.href)} />
-        <ListRow title="Syarat layanan" chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.terms.href)} />
+      <ListGroup title={tr("Lainnya")} footer={tr("Karakter detail, aset, field lanjutan, dan ekspor banyak blok ada di studio desktop.")}>
+        <ListRow leading={icon(<Laptop />)} title={tr("Buka studio di laptop")} subtitle="app.hubbit.city" trailing={<ExternalLink aria-hidden className="size-4" />} chevron={false} onClick={() => openExternal("https://app.hubbit.city")} />
+        <ListRow title={tr("Kebijakan privasi")} chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.privacy.href)} />
+        <ListRow title={tr("Syarat layanan")} chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.terms.href)} />
       </ListGroup>
 
       <PromptSheet
         open={sheet === "rename"}
         onClose={close}
-        title="Ganti nama workspace"
-        label="Nama workspace"
+        title={tr("Ganti nama workspace")}
+        label={tr("Nama workspace")}
         initial={project.title}
         onSubmit={(title) => useWorkspaceStore.getState().updateProject(project.id, (p) => void (p.title = title))}
       />
       <ConfirmSheet
         open={sheet === "delete"}
         onClose={close}
-        title={`Hapus ${project.title}?`}
-        description="Workspace dihapus dari HP ini dan dari akunmu, beserta semua bab, scene, dan karakternya. Dalam 30 hari masih bisa dipulihkan dari sampah di studio desktop."
-        confirmLabel="Hapus workspace"
+        title={tr("Hapus $0?", project.title)}
+        description={tr("Workspace dihapus dari HP ini dan dari akunmu, beserta semua bab, scene, dan karakternya. Dalam 30 hari masih bisa dipulihkan dari sampah di studio desktop.")}
+        confirmLabel={tr("Hapus workspace")}
         onConfirm={() => {
           close();
           navigate({ name: "home" }, { replace: true });
           useWorkspaceStore.getState().deleteProject(project.id);
-          toast("Workspace dihapus");
+          toast(tr("Workspace dihapus"));
         }}
       />
       <ConfirmSheet
         open={sheet === "delete-account"}
         onClose={() => !busy && close()}
         busy={busy}
-        title="Hapus akun?"
-        description="Akun dan semua workspace-nya dihapus. Dalam 30 hari kamu masih bisa memulihkannya dengan masuk lagi. Kamu mungkin diminta masuk dengan Google sekali lagi."
-        confirmLabel={busy ? "Menghapus…" : "Hapus akun"}
+        title={tr("Hapus akun?")}
+        description={tr("Akun dan semua workspace-nya dihapus. Dalam 30 hari kamu masih bisa memulihkannya dengan masuk lagi. Kamu mungkin diminta masuk dengan Google sekali lagi.")}
+        confirmLabel={busy ? tr("Menghapus…") : tr("Hapus akun")}
         onConfirm={async () => {
           setBusy(true);
           try {
@@ -82,10 +111,10 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
             if (result === "deleted") {
               close();
               navigate({ name: "home" }, { replace: true });
-              toast("Akun dihapus", { description: "Masuk lagi dalam 30 hari untuk memulihkannya." });
+              toast(tr("Akun dihapus"), { description: tr("Masuk lagi dalam 30 hari untuk memulihkannya.") });
             }
           } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Gagal menghapus akun.");
+            toast.error(e instanceof Error ? e.message : tr("Gagal menghapus akun."));
           } finally {
             setBusy(false);
           }
@@ -112,16 +141,16 @@ function StorageRow({ signedIn }: { signedIn: boolean }) {
   const footer = kept
     ? undefined
     : signedIn
-      ? "Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Workspace yang sudah tersinkron tetap ada di akunmu."
-      : "Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Pasang AU Studio di layar utama supaya lebih aman.";
+      ? tr("Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Workspace yang sudah tersinkron tetap ada di akunmu.")
+      : tr("Browser bisa menghapus data di HP ini bila AU Studio lama tidak dibuka. Pasang AU Studio di layar utama supaya lebih aman.");
   return (
-    <ListGroup title="Penyimpanan" footer={footer}>
+    <ListGroup title={tr("Penyimpanan")} footer={footer}>
       <ListRow
         leading={icon(<HardDrive />)}
-        title="Data di HP ini"
-        subtitle={kept ? "Disimpan permanen" : "Bisa dihapus browser"}
+        title={tr("Data di HP ini")}
+        subtitle={kept ? tr("Disimpan permanen") : tr("Bisa dihapus browser")}
         chevron={false}
-        trailing={kept ? "Aman" : "Minta simpan"}
+        trailing={kept ? tr("Aman") : tr("Minta simpan")}
         onClick={kept ? undefined : () => void keepStorage(true).then((v) => setKept(!!v))}
       />
     </ListGroup>

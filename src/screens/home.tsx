@@ -1,3 +1,5 @@
+import { uiCount, tr } from "@/lib/ui-language";
+import { LanguageButton } from "@/components/language-button";
 import { useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
 import { BookOpen, ChevronRight, CirclePlus, Eye, Plus } from "lucide-react";
@@ -66,7 +68,7 @@ function Counts({ project }: { project: Project }) {
     <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
       <Cast project={project} />
       <span className="truncate">
-        {project.chapters.length} bab · {sceneCount(project)} scene · {project.characters.length} karakter
+        {uiCount(project.chapters.length, "bab")} · {uiCount(sceneCount(project), "scene")} · {uiCount(project.characters.length, "karakter")}
       </span>
     </span>
   );
@@ -77,14 +79,14 @@ function ContinueCard({ project }: { project: Project }) {
   const about = aboutOf(project);
   return (
     <section aria-labelledby="ws-continue">
-      <SectionTitle id="ws-continue">Lanjutkan</SectionTitle>
+      <SectionTitle id="ws-continue">{tr("Lanjutkan")}</SectionTitle>
       <button type="button" onClick={() => open(project)} className="flex w-full flex-col gap-3 rounded-2xl bg-surface p-4 text-left shadow-soft active:bg-accent">
         <span className="flex w-full items-center gap-3.5">
           <Cover project={project} size="lg" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate text-[17px] font-semibold leading-snug">{project.title}</span>
             <span className="text-[12px] text-muted-foreground">
-              Diubah {timeAgo(project.updatedAt)}
+              {tr("Diubah")} {timeAgo(project.updatedAt)}
               <span className="empty:hidden before:content-['_·_']">
                 <SyncStatusText projectId={project.id} />
               </span>
@@ -95,7 +97,7 @@ function ContinueCard({ project }: { project: Project }) {
         <span className="flex items-center justify-between gap-3 border-t pt-3">
           <Counts project={project} />
           <span className="flex shrink-0 items-center gap-0.5 text-[14px] font-semibold text-brand">
-            Buka
+            {tr("Buka")}
             <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />
           </span>
         </span>
@@ -116,7 +118,7 @@ function WorkspaceRow({ project, demo }: { project: Project; demo?: boolean }) {
             {demo ? (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
                 <Eye aria-hidden className="size-3" />
-                Hanya lihat
+                {tr("Hanya lihat")}
               </span>
             ) : (
               <span className="shrink-0 text-[12px] text-muted-foreground">{timeAgo(project.updatedAt)}</span>
@@ -167,8 +169,8 @@ function FirstWorkspace({ onNew }: { onNew: () => void }) {
         <Plus className="size-6" strokeWidth={2.4} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-semibold">Buat workspace pertamamu</span>
-        <span className="block text-[13px] text-foreground/70">Mulai dari template yang sudah berisi chat, atau dari kosong.</span>
+        <span className="block text-[16px] font-semibold">{tr("Buat workspace pertamamu")}</span>
+        <span className="block text-[13px] text-foreground/70">{tr("Mulai dari template yang sudah berisi chat, atau dari kosong.")}</span>
       </span>
     </button>
   );
@@ -193,28 +195,28 @@ export function HomeScreen() {
   const showGuest = finishing || (!session && !accountLoading);
 
   const accountButton = session ? (
-    <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={`Akun ${session.account.name}`}>
+    <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={tr("Akun $0", session.account.name)}>
       <Avatar name={session.account.name} src={session.account.avatarUrl} size={30} />
     </button>
   ) : null; // Guests sign in from the hero.
 
   return (
     <>
-      <TopBar title="AU Studio" brand={<Logo />} action={accountButton} />
+      <TopBar title="AU Studio" brand={<Logo />} action={<><LanguageButton />{accountButton}</>} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
-        {session && !finishing && <p className="-mt-1 px-1 text-[14px] text-muted-foreground">Halo, {firstName(session.account.name)}</p>}
+        {session && !finishing && <p className="-mt-1 px-1 text-[14px] text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}
         {session && !finishing && mine.length === 0 && <FirstWorkspace onNew={startNew} />}
         {latest && <ContinueCard project={latest} />}
         {others.length > 0 && (
-          <WorkspaceGroup id="ws-mine" title="Workspace lainnya">
+          <WorkspaceGroup id="ws-mine" title={tr("Workspace lainnya")}>
             {others.map((p) => (
               <WorkspaceRow key={p.id} project={p} />
             ))}
           </WorkspaceGroup>
         )}
         {demos.length > 0 && (
-          <WorkspaceGroup id="ws-demo" title="Contoh cerita" hint="Hasil jadi dari AU Studio, untuk dilihat.">
+          <WorkspaceGroup id="ws-demo" title={tr("Contoh cerita")} hint={tr("Hasil jadi dari AU Studio, untuk dilihat.")}>
             {demos.map((p) => (
               <WorkspaceRow key={p.id} project={p} demo />
             ))}
@@ -222,14 +224,14 @@ export function HomeScreen() {
         )}
         {showGuest && <FeatureStrip />}
         {list.length === 0 && !showGuest && (
-          <EmptyState icon={<BookOpen className="size-7" />} title="Belum ada workspace" text="Mulai dari template yang sudah berisi chat, atau dari kosong." action={<Button onClick={startNew}>Workspace baru</Button>} />
+          <EmptyState icon={<BookOpen className="size-7" />} title={tr("Belum ada workspace")} text={tr("Mulai dari template yang sudah berisi chat, atau dari kosong.")} action={<Button onClick={startNew}>{tr("Workspace baru")}</Button>} />
         )}
       </main>
       {list.length > 0 && !showGuest && (
         <div className="fixed lite-fixed-x bottom-0 z-10 bg-gradient-to-t from-background from-60% to-transparent px-4 pt-4 pb-[calc(12px+var(--safe-bottom))]">
           <Button size="lg" onClick={startNew} className="min-h-12 rounded-2xl text-[16px] shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]">
             <CirclePlus aria-hidden className="size-5.5" />
-            Workspace baru
+            {tr("Workspace baru")}
           </Button>
         </div>
       )}

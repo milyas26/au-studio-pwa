@@ -1,21 +1,22 @@
+import { tr } from "@/lib/ui-language";
 import { AlertTriangle, CloudOff, Loader2, Smartphone } from "lucide-react";
 import { useSyncStore, type SyncStatus } from "@/features/sync/sync-store";
 import { isDemoProject } from "@/stores/workspace-store";
 
 const LABEL: Partial<Record<SyncStatus, string>> = {
-  pending: "Menyimpan…",
-  saving: "Menyimpan…",
-  offline: "Offline, disimpan di HP",
-  conflict: "Diubah di perangkat lain",
-  local: "Hanya di HP ini",
-  detached: "Tidak tersimpan ke akun",
-  error: "Gagal menyimpan",
+  get pending() { return tr("Menyimpan…"); },
+  get saving() { return tr("Menyimpan…"); },
+  get offline() { return tr("Offline, disimpan di HP"); },
+  get conflict() { return tr("Diubah di perangkat lain"); },
+  get local() { return tr("Hanya di HP ini"); },
+  get detached() { return tr("Tidak tersimpan ke akun"); },
+  get error() { return tr("Gagal menyimpan"); },
 };
 
 /** Where a workspace's latest edits are, in a few words. Nothing when everything is in the account. */
 export function useSyncLabel(projectId: string): { status: SyncStatus | "demo"; label: string; message?: string } | null {
   const sync = useSyncStore((s) => s.projects[projectId]);
-  if (isDemoProject(projectId)) return { status: "demo", label: "Demo, hanya dilihat" };
+  if (isDemoProject(projectId)) return { status: "demo", label: tr("Demo, hanya dilihat") };
   if (!sync || sync.status === "saved") return null;
   return { status: sync.status, label: LABEL[sync.status] ?? "", message: sync.message };
 }

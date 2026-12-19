@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { Download, Loader2, Share } from "lucide-react";
 import { toast } from "sonner";
@@ -38,11 +39,11 @@ export function ExportBar({
       const result: SaveResult = action === "share" ? await shareFile(file) : downloadFile(file);
       if (result === "cancelled") return;
       haptic("success");
-      if (result === "saved") toast.success("Gambar diunduh", { description: `${shot.size.width}×${shot.size.height} px` });
+      if (result === "saved") toast.success(tr("Gambar diunduh"), { description: `${shot.size.width}×${shot.size.height} px` });
       offerInstallOnce();
     } catch (err) {
-      console.error("Gagal membuat gambar", err);
-      toast.error("Gambar gagal dibuat", { description: "Coba lagi. Bila tetap gagal, tutup tab lain lalu ulangi." });
+      console.error(tr("Gagal membuat gambar"), err);
+      toast.error(tr("Gambar gagal dibuat"), { description: tr("Coba lagi. Bila tetap gagal, tutup tab lain lalu ulangi.") });
     } finally {
       setBusy(null);
     }
@@ -56,14 +57,14 @@ export function ExportBar({
       className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold text-brand active:opacity-50 disabled:opacity-40"
     >
       {busy === action ? <Loader2 aria-hidden className="size-5 animate-spin" /> : action === "share" ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
-      {action === "share" ? "Bagikan" : "Unduh"}
+      {action === "share" ? tr("Bagikan") : tr("Unduh")}
     </button>
   );
 
   return (
     <div className="shrink-0">
       <div className="px-4 pt-1 pb-2">
-        <Segmented label="Ukuran gambar" options={liteSizeOptions(sizeId).map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
+        <Segmented label={tr("Ukuran gambar")} options={liteSizeOptions(sizeId).map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
       </div>
       {/* An iOS toolbar: a hairline on top, its actions as tinted text at the two ends. */}
       <div className={cn("flex h-12 items-center border-t px-2", share ? "justify-between" : "justify-end")}>
@@ -72,7 +73,7 @@ export function ExportBar({
       </div>
       {busy && (
         <p role="status" className="sr-only">
-          Membuat gambar…
+          {tr("Membuat gambar…")}
         </p>
       )}
     </div>

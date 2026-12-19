@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import type { Project, Scene } from "@/types/story";
@@ -21,7 +22,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
   if (!block) {
     return (
       <main>
-        <EmptyState icon={<Eye className="size-7" />} title="Belum ada yang bisa dilihat" text="Tambah chat atau narasi di mode Tulis. Setiap blok tampil di sini seperti gambar yang akan diunduh." />
+        <EmptyState icon={<Eye className="size-7" />} title={tr("Belum ada yang bisa dilihat")} text={tr("Tambah chat atau narasi di mode Tulis. Setiap blok tampil di sini seperti gambar yang akan diunduh.")} />
       </main>
     );
   }
@@ -35,8 +36,8 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
   const arrow = "flex size-11 shrink-0 items-center justify-center rounded-full text-brand active:bg-accent disabled:text-muted-foreground disabled:opacity-40";
 
   const nav = (
-    <div className="flex shrink-0 items-center gap-1 px-2 pt-1" role="group" aria-label={`${label}, blok ${at + 1} dari ${blocks.length}`}>
-      <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Blok sebelumnya" className={arrow}>
+    <div className="flex shrink-0 items-center gap-1 px-2 pt-1" role="group" aria-label={tr("$0, blok $1 dari $2", label, at + 1, blocks.length)}>
+      <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label={tr("Blok sebelumnya")} className={arrow}>
         <ChevronLeft aria-hidden className="size-6" />
       </button>
       <div className="min-w-0 flex-1 text-center">
@@ -53,7 +54,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
           </p>
         )}
       </div>
-      <button type="button" onClick={() => go(at + 1)} disabled={at === blocks.length - 1} aria-label="Blok berikutnya" className={arrow}>
+      <button type="button" onClick={() => go(at + 1)} disabled={at === blocks.length - 1} aria-label={tr("Blok berikutnya")} className={arrow}>
         <ChevronRight aria-hidden className="size-6" />
       </button>
     </div>

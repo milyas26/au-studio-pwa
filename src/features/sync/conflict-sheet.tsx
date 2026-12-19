@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api";
@@ -23,7 +24,7 @@ function compare(here: Project, server: Project): { here: Version; server: Versi
   const a = scenesOf(here);
   const b = scenesOf(server);
   const differ = (from: Map<string, Scene>, to: Map<string, Scene>) =>
-    [...from.values()].filter((s) => !to.has(s.id) || !same(s, to.get(s.id))).map((s) => s.title || "Scene tanpa judul");
+    [...from.values()].filter((s) => !to.has(s.id) || !same(s, to.get(s.id))).map((s) => s.title || tr("Scene tanpa judul"));
   return {
     here: { updatedAt: here.updatedAt, scenes: differ(a, b) },
     server: { updatedAt: server.updatedAt, scenes: differ(b, a) },
@@ -34,15 +35,15 @@ function VersionCard({ title, version, onPick, busy, primary }: { title: string;
   return (
     <div className="rounded-2xl border bg-surface p-3.5">
       <p className="text-[14px] font-semibold">{title}</p>
-      <p className="text-[12px] text-muted-foreground">{!version ? "Memuat…" : version.updatedAt ? `Diubah ${timeAgo(version.updatedAt)}` : "Detail tidak bisa dimuat (offline?)"}</p>
+      <p className="text-[12px] text-muted-foreground">{!version ? tr("Memuat…") : version.updatedAt ? tr("Diubah $0", timeAgo(version.updatedAt)) : tr("Detail tidak bisa dimuat (offline?)")}</p>
       {version && version.scenes.length > 0 && (
         <p className="mt-1 text-[12px]">
-          Berbeda di: <span className="font-medium">{version.scenes.slice(0, 4).join(", ")}</span>
-          {version.scenes.length > 4 && ` dan ${version.scenes.length - 4} lainnya`}
+          {tr("Berbeda di:")} <span className="font-medium">{version.scenes.slice(0, 4).join(", ")}</span>
+          {version.scenes.length > 4 && " " + tr("dan $0 lainnya", version.scenes.length - 4)}
         </p>
       )}
       <Button className="mt-3 w-full" variant={primary ? "primary" : "secondary"} onClick={onPick} disabled={busy}>
-        Pakai versi ini
+        {tr("Pakai versi ini")}
       </Button>
     </div>
   );
@@ -76,9 +77,9 @@ export function ConflictSheet() {
     setBusy(true);
     try {
       await resolveConflict(id, keep);
-      toast.success(keep === "server" ? "Memakai versi dari perangkat lain" : "Versi HP ini disimpan");
+      toast.success(keep === "server" ? tr("Memakai versi dari perangkat lain") : tr("Versi HP ini disimpan"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Gagal. Coba lagi.");
+      toast.error(e instanceof Error ? e.message : tr("Gagal. Coba lagi."));
     } finally {
       setBusy(false);
     }
@@ -88,12 +89,12 @@ export function ConflictSheet() {
     <Sheet
       open={!!id}
       onClose={() => !busy && useSyncStore.setState({ conflictProjectId: null })}
-      title="Diubah di perangkat lain"
-      description={`${here?.title ?? "Workspace ini"} disimpan dari perangkat lain sejak terakhir dibuka di HP ini. Pilih versi yang dipakai. Versi lainnya tetap tersimpan di akun, jadi tidak ada yang hilang.`}
+      title={tr("Diubah di perangkat lain")}
+      description={tr("$0 disimpan dari perangkat lain sejak terakhir dibuka di HP ini. Pilih versi yang dipakai. Versi lainnya tetap tersimpan di akun, jadi tidak ada yang hilang.", here?.title ?? tr("Workspace ini"))}
     >
       <div className="space-y-3 pt-2">
-        <VersionCard title="Versi HP ini" version={versions?.here} onPick={() => void pick("local")} busy={busy} primary />
-        <VersionCard title="Versi perangkat lain" version={versions?.server} onPick={() => void pick("server")} busy={busy} />
+        <VersionCard title={tr("Versi HP ini")} version={versions?.here} onPick={() => void pick("local")} busy={busy} primary />
+        <VersionCard title={tr("Versi perangkat lain")} version={versions?.server} onPick={() => void pick("server")} busy={busy} />
       </div>
     </Sheet>
   );

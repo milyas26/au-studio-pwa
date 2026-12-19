@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { openLayer } from "~/lib/router";
 import { cn } from "~/lib/cn";
@@ -15,7 +16,7 @@ export function Sheet({
   children,
   footer,
   className,
-  closeLabel = "Tutup",
+  closeLabel = tr("Tutup"),
   centered,
 }: {
   open: boolean;

@@ -1,3 +1,4 @@
+import { uiCount, tr } from "@/lib/ui-language";
 import { Check, Plus } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { getPovCharacterId } from "@/stores/selectors";
@@ -32,11 +33,11 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
   const setPov = (characterId: string) => useWorkspaceStore.getState().updateScene(sceneId, (s) => void (s.povCharacterId = characterId));
 
   return (
-    <Sheet open={open} onClose={onClose} title="Pindah scene" className="max-h-[85%]">
+    <Sheet open={open} onClose={onClose} title={tr("Pindah scene")} className="max-h-[85%]">
       {!readOnly && project.characters.length > 0 && (
         <section aria-labelledby="pov-title" className="mb-5">
           <h3 id="pov-title" className="pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-            Pemilik ponsel di {scene?.title ?? "scene ini"}
+            {tr("Pemilik ponsel di")} {scene?.title ?? tr("scene ini")}
           </h3>
           <div role="radiogroup" aria-labelledby="pov-title" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-3 pb-1">
             {project.characters.map((c) => {
@@ -63,7 +64,7 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
       {project.chapters.map((ch, ci) => (
         <section key={ch.id} aria-labelledby={`sw-${ch.id}`} className="mb-4">
           <h3 id={`sw-${ch.id}`} className="pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-            Bab {ci + 1}
+            {tr("Bab")} {ci + 1}
             {ch.title && !/^bab\s*\d+$/i.test(ch.title.trim()) ? ` · ${ch.title}` : ""}
           </h3>
           <ul className="divide-y overflow-hidden rounded-2xl border bg-surface">
@@ -78,8 +79,8 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
                     className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-accent"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-[14px]", current && "font-semibold text-brand")}>{s.title || "Scene tanpa judul"}</span>
-                      <span className="block text-[12px] text-muted-foreground">{s.blocks.length} blok</span>
+                      <span className={cn("block truncate text-[14px]", current && "font-semibold text-brand")}>{s.title || tr("Scene tanpa judul")}</span>
+                      <span className="block text-[12px] text-muted-foreground">{uiCount(s.blocks.length, "blok")}</span>
                     </span>
                     {current && <Check aria-hidden className="size-5 text-brand" />}
                   </button>
@@ -92,7 +93,7 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
       {!readOnly && chapter && (
         <button type="button" onClick={addScene} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-1 text-[14px] font-medium text-brand active:opacity-60">
           <Plus aria-hidden className="size-5" />
-          Scene baru di {chapter.title || "bab ini"}
+          {tr("Scene baru di")} {chapter.title || tr("bab ini")}
         </button>
       )}
     </Sheet>

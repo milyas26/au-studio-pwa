@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { SearchX } from "lucide-react";
 import { navigate } from "~/lib/router";
 import { Button } from "./button";
@@ -8,15 +9,15 @@ import { TopBar } from "./top-bar";
 export function NotFound({ what = "Workspace" }: { what?: string }) {
   return (
     <>
-      <TopBar title={`${what} tidak ditemukan`} back="Beranda" onBack={() => navigate({ name: "home" }, { replace: true })} />
+      <TopBar title={tr("$0 tidak ditemukan", what)} back={tr("Beranda")} onBack={() => navigate({ name: "home" }, { replace: true })} />
       <main>
         <EmptyState
           icon={<SearchX className="size-7" />}
-          title={`${what} tidak ditemukan`}
-          text="Mungkin sudah dihapus, ada di akun lain, atau kamu belum masuk."
+          title={tr("$0 tidak ditemukan", what)}
+          text={tr("Mungkin sudah dihapus, ada di akun lain, atau kamu belum masuk.")}
           action={
             <Button onClick={() => navigate({ name: "home" }, { replace: true })}>
-              Ke Beranda
+              {tr("Ke Beranda")}
             </Button>
           }
         />

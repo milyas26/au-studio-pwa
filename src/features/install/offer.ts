@@ -1,3 +1,4 @@
+import { tr } from "../../../../app/src/lib/ui-language.ts";
 import { toast } from "sonner";
 import { installKind, promptInstall } from "~/platform/pwa";
 
@@ -14,14 +15,14 @@ export function offerInstallOnce() {
   localStorage.setItem(KEY, new Date().toISOString());
   setTimeout(() => {
     if (kind === "prompt") {
-      toast("Pasang AU Studio di layar utama?", {
-        description: "Buka langsung dari ikon, tanpa cari tab browser.",
+      toast(tr("Pasang AU Studio di layar utama?"), {
+        description: tr("Buka langsung dari ikon, tanpa cari tab browser."),
         duration: 12000,
-        action: { label: "Pasang", onClick: () => void promptInstall() },
+        action: { label: tr("Pasang"), onClick: () => void promptInstall() },
       });
     } else {
-      toast("Simpan AU Studio di layar utama", {
-        description: "Ketuk Bagikan di bawah, lalu pilih “Tambah ke Layar Utama”.",
+      toast(tr("Simpan AU Studio di layar utama"), {
+        description: tr("Ketuk Bagikan di bawah, lalu pilih “Tambah ke Layar Utama”."),
         duration: 12000,
       });
     }

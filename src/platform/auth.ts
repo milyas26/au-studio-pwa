@@ -1,3 +1,4 @@
+import { tr } from "../../../app/src/lib/ui-language.ts";
 /**
  * Google sign-in for Lite (web). Popup in a normal browser tab; redirect on go.hubbit.city and
  * from the home screen, where popups open outside the app and their result is lost. The
@@ -37,28 +38,28 @@ const cancelled = (e: unknown) => {
 
 function friendly(e: unknown): Error {
   const code = (e as { code?: string }).code ?? "";
-  if (code === "auth/popup-blocked") return new Error("Popup diblokir browser. Izinkan popup lalu coba lagi.", { cause: e });
-  if (code === "auth/network-request-failed") return new Error("Tidak ada koneksi. Sambungkan internet lalu coba lagi.", { cause: e });
-  if (code === "auth/user-mismatch") return new Error("Pilih akun Google yang sama dengan akun ini.", { cause: e });
+  if (code === "auth/popup-blocked") return new Error(tr("Popup diblokir browser. Izinkan popup lalu coba lagi."), { cause: e });
+  if (code === "auth/network-request-failed") return new Error(tr("Tidak ada koneksi. Sambungkan internet lalu coba lagi."), { cause: e });
+  if (code === "auth/user-mismatch") return new Error(tr("Pilih akun Google yang sama dengan akun ini."), { cause: e });
   if (e instanceof Error && !code) return e;
-  return new Error("Gagal masuk dengan Google. Coba lagi.", { cause: e });
+  return new Error(tr("Gagal masuk dengan Google. Coba lagi."), { cause: e });
 }
 
 /** Offers to bring back an account deleted in the last 30 days (same as the studio). */
 function offerRestore() {
-  toast("Akun ini sudah dihapus", {
+  toast(tr("Akun ini sudah dihapus"), {
     id: "account-deleted",
-    description: "Kamu bisa memulihkannya, lengkap dengan workspace-nya.",
+    description: tr("Kamu bisa memulihkannya, lengkap dengan workspace-nya."),
     duration: 15_000,
     action: {
-      label: "Pulihkan",
+      label: tr("Pulihkan"),
       onClick: async () => {
         try {
           const session = await apiRequest<Session>("POST", "/me/restore");
           useAccountStore.getState().setSession(session);
-          toast.success("Akun dipulihkan");
+          toast.success(tr("Akun dipulihkan"));
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "Gagal memulihkan akun.");
+          toast.error(e instanceof Error ? e.message : tr("Gagal memulihkan akun."));
         }
       },
     },
@@ -121,11 +122,11 @@ export async function completeSignIn(): Promise<void> {
     const result = await getRedirectResult(firebaseAuth, browserPopupRedirectResolver);
     if (!result?.user) return;
     if (pending === "reauth-delete") {
-      toast("Sudah masuk ulang", { description: "Ketuk Hapus akun sekali lagi dalam 5 menit untuk menghapusnya." });
+      toast(tr("Sudah masuk ulang"), { description: tr("Ketuk Hapus akun sekali lagi dalam 5 menit untuk menghapusnya.") });
       return;
     }
     await finishSignIn();
-    toast.success("Berhasil masuk");
+    toast.success(tr("Berhasil masuk"));
   } catch (e) {
     if (!cancelled(e)) toast.error(friendly(e).message);
   } finally {
@@ -143,7 +144,7 @@ export const signOut = () => useAccountStore.getState().signOut();
  */
 export async function deleteAccount(): Promise<"deleted" | "redirecting" | "cancelled"> {
   const user = firebaseAuth.currentUser;
-  if (!user) throw new Error("Sesi berakhir. Silakan masuk lagi.");
+  if (!user) throw new Error(tr("Sesi berakhir. Silakan masuk lagi."));
   try {
     await user.getIdToken(true);
     await apiRequest<void>("DELETE", "/me");

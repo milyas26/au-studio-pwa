@@ -1,4 +1,5 @@
-import { StrictMode } from "react";
+import { tr, restoreUiLanguage, subscribeLanguage, uiLanguage } from "@/lib/ui-language";
+import { useSyncExternalStore, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { toast, Toaster } from "sonner";
 import { startSync } from "@/features/sync/engine";
@@ -8,6 +9,8 @@ import { watchSession } from "~/features/account/session-watch";
 import { ConflictGate } from "~/features/sync/conflict-gate";
 import { LeaveHost } from "~/features/drafts/drafts";
 import "./styles.css";
+
+await restoreUiLanguage();
 
 startSync();
 void completeSignIn();
@@ -20,11 +23,11 @@ if (isStandalone()) void import("~/platform/storage").then((m) => m.keepStorage(
 // installed app doesn't stay on an old version.
 void import("~/platform/pwa").then(({ startPwa }) =>
   startPwa((apply) =>
-    toast("Versi baru tersedia", {
+    toast(tr("Versi baru tersedia"), {
       id: "lite-update",
       duration: Infinity,
       action: {
-        label: "Muat ulang",
+        label: tr("Muat ulang"),
         // Unsaved edits are a draft kept on this phone: they are still there after the reload.
         onClick: apply,
       },
@@ -32,16 +35,21 @@ void import("~/platform/pwa").then(({ startPwa }) =>
   ),
 );
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-    <ConflictGate />
-    <LeaveHost />
-    <Toaster
-      position="top-center"
-      offset={{ top: "calc(var(--safe-top) + 8px)" }}
-      mobileOffset={{ top: "calc(var(--safe-top) + 8px)" }}
-      toastOptions={{ style: { fontSize: 13, borderRadius: 12 } }}
-    />
-  </StrictMode>,
-);
+function StudioLite() {
+  useSyncExternalStore(subscribeLanguage, uiLanguage);
+  return (
+    <>
+      <App />
+      <ConflictGate />
+      <LeaveHost />
+      <Toaster
+        position="top-center"
+        offset={{ top: "calc(var(--safe-top) + 8px)" }}
+        mobileOffset={{ top: "calc(var(--safe-top) + 8px)" }}
+        toastOptions={{ style: { fontSize: 13, borderRadius: 12 } }}
+      />
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<StrictMode><StudioLite /></StrictMode>);

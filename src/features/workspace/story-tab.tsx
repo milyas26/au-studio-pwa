@@ -1,3 +1,4 @@
+import { uiCount, tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Clock, Info, MapPin, MoreHorizontal, Pencil, Plus, Smartphone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -21,8 +22,8 @@ type Open = { sheet: "actions" | "rename" | "delete" | "info"; target: Target } 
 /** "Bab 2 · Hujan". A title that already starts with "Bab 2" is shown as it is (no "Bab 2 · Bab 2 · Hujan"). */
 const chapterLabel = (title: string, n: number) => {
   const t = title.trim();
-  if (!t) return `Bab ${n}`;
-  return /^bab\s*\d+\b/i.test(t) ? t : `Bab ${n} · ${t}`;
+  if (!t) return tr("Bab $0", n);
+  return /^bab\s*\d+\b/i.test(t) ? t : tr("Bab $0 · $1", n, t);
 };
 
 /** Where and when, as small labelled bits under the title. */
@@ -42,7 +43,7 @@ function SceneMeta({ scene }: { scene: Scene }) {
           {time}
         </span>
       )}
-      <span className="tabular-nums">{scene.blocks.length} blok</span>
+      <span className="tabular-nums">{uiCount(scene.blocks.length, "blok")}</span>
     </span>
   );
 }
@@ -60,12 +61,12 @@ function PovAvatar({ project, scene }: { project: Project; scene: Scene }) {
   }
   const name = c.displayName || c.name;
   return (
-    <span className="relative shrink-0" title={`HP ${name}${pov.inherited ? " (ikut scene sebelumnya)" : ""}`}>
+    <span className="relative shrink-0" title={tr("HP $0$1", name, pov.inherited ? " " + tr("(ikut scene sebelumnya)") : "")}>
       <Avatar name={name} src={avatarSrc(project, c)} color={c.color} size={40} className={cn(pov.inherited && "opacity-55")} />
       <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-[18px] items-center justify-center rounded-full bg-surface ring-2 ring-surface">
         <Smartphone className="size-3 text-muted-foreground" />
       </span>
-      <span className="sr-only">{`Sudut pandang: ${name}${pov.inherited ? ", ikut scene sebelumnya" : ""}.`}</span>
+      <span className="sr-only">{tr("Sudut pandang: $0$1.", name, pov.inherited ? tr(", ikut scene sebelumnya") : "")}</span>
     </span>
   );
 }
@@ -99,22 +100,22 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
   };
   const addChapter = () => {
     const chapterId = store().addChapter();
-    if (chapterId) toast.success("Bab baru ditambahkan", { description: "Lengkap dengan Scene 1." });
+    if (chapterId) toast.success(tr("Bab baru ditambahkan"), { description: tr("Lengkap dengan Scene 1.") });
   };
 
   const target = open?.target;
   const actions =
     target?.kind === "chapter"
       ? [
-          { label: "Tambah scene", icon: <Plus />, onSelect: () => addScene(target.chapter.id) },
-          { label: "Ganti nama bab", icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
-          ...(project.chapters.length > 1 ? [{ label: "Hapus bab", icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
+          { label: tr("Tambah scene"), icon: <Plus />, onSelect: () => addScene(target.chapter.id) },
+          { label: tr("Ganti nama bab"), icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
+          ...(project.chapters.length > 1 ? [{ label: tr("Hapus bab"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
         ]
       : target?.kind === "scene"
         ? [
-            { label: "Info scene", icon: <Info />, hint: "Judul, ringkasan, lokasi, waktu, sudut pandang", onSelect: () => setOpen({ sheet: "info", target }) },
-            { label: "Ganti nama scene", icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
-            ...(target.chapter.scenes.length > 1 ? [{ label: "Hapus scene", icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
+            { label: tr("Info scene"), icon: <Info />, hint: tr("Judul, ringkasan, lokasi, waktu, sudut pandang"), onSelect: () => setOpen({ sheet: "info", target }) },
+            { label: tr("Ganti nama scene"), icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
+            ...(target.chapter.scenes.length > 1 ? [{ label: tr("Hapus scene"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
           ]
         : [];
 
@@ -137,9 +138,9 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                 <span id={`${listId}-title`} className="min-w-0 truncate text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                   {chapterLabel(chapter.title, ci + 1)}
                 </span>
-                <span className="shrink-0 text-[12px] text-muted-foreground/70 tabular-nums">{chapter.scenes.length} scene</span>
+                <span className="shrink-0 text-[12px] text-muted-foreground/70 tabular-nums">{uiCount(chapter.scenes.length, "scene")}</span>
               </button>
-              {!readOnly && <MoreButton label={`Aksi untuk bab ${chapter.title}`} onClick={() => setOpen({ sheet: "actions", target: { kind: "chapter", chapter } })} />}
+              {!readOnly && <MoreButton label={tr("Aksi untuk bab $0", chapter.title)} onClick={() => setOpen({ sheet: "actions", target: { kind: "chapter", chapter } })} />}
             </div>
             {!isFolded && (
               <ul id={listId} className="divide-y overflow-hidden rounded-2xl bg-surface shadow-soft">
@@ -154,7 +155,7 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="flex min-w-0 items-baseline gap-1.5">
                           <span className="shrink-0 text-[12px] font-medium text-muted-foreground tabular-nums">{si + 1}.</span>
-                          <span className="truncate text-[15px] font-medium">{scene.title || "Scene tanpa judul"}</span>
+                          <span className="truncate text-[15px] font-medium">{scene.title || tr("Scene tanpa judul")}</span>
                         </span>
                         {scene.summary && <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">{scene.summary}</span>}
                         <SceneMeta scene={scene} />
@@ -163,7 +164,7 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                     </button>
                     {!readOnly && (
                       <span className="flex items-center pr-1.5">
-                        <MoreButton label={`Aksi untuk ${scene.title}`} onClick={() => setOpen({ sheet: "actions", target: { kind: "scene", chapter, scene } })} />
+                        <MoreButton label={tr("Aksi untuk $0", scene.title)} onClick={() => setOpen({ sheet: "actions", target: { kind: "scene", chapter, scene } })} />
                       </span>
                     )}
                   </li>
@@ -175,7 +176,7 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
       })}
       {!readOnly && (
         <div className="px-4">
-          <AddButton onClick={addChapter}>Bab baru</AddButton>
+          <AddButton onClick={addChapter}>{tr("Bab baru")}</AddButton>
         </div>
       )}
 
@@ -189,8 +190,8 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
       <PromptSheet
         open={open?.sheet === "rename"}
         onClose={close}
-        title={target?.kind === "chapter" ? "Ganti nama bab" : "Ganti nama scene"}
-        label="Nama"
+        title={target?.kind === "chapter" ? tr("Ganti nama bab") : tr("Ganti nama scene")}
+        label={tr("Nama")}
         initial={target?.kind === "chapter" ? target.chapter.title : target?.kind === "scene" ? target.scene.title : ""}
         onSubmit={(title) => {
           if (target?.kind === "chapter") store().updateChapter(target.chapter.id, (c) => void (c.title = title));
@@ -200,18 +201,18 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
       <ConfirmSheet
         open={open?.sheet === "delete"}
         onClose={close}
-        title={target?.kind === "chapter" ? `Hapus ${target.chapter.title}?` : `Hapus ${target?.kind === "scene" ? target.scene.title : ""}?`}
+        title={target?.kind === "chapter" ? tr("Hapus $0?", target.chapter.title) : tr("Hapus $0?", target?.kind === "scene" ? target.scene.title : "")}
         description={
           target?.kind === "chapter"
-            ? `Semua scene dan blok di bab ini ikut terhapus (${target.chapter.scenes.length} scene).`
-            : `Semua blok di scene ini ikut terhapus (${target?.kind === "scene" ? target.scene.blocks.length : 0} blok).`
+            ? tr("Semua scene dan blok di bab ini ikut terhapus ($0 scene).", target.chapter.scenes.length)
+            : tr("Semua blok di scene ini ikut terhapus ($0 blok).", target?.kind === "scene" ? target.scene.blocks.length : 0)
         }
-        confirmLabel={target?.kind === "chapter" ? "Hapus bab" : "Hapus scene"}
+        confirmLabel={target?.kind === "chapter" ? tr("Hapus bab") : tr("Hapus scene")}
         onConfirm={() => {
           if (target?.kind === "chapter") store().deleteChapter(target.chapter.id);
           if (target?.kind === "scene") store().deleteScene(target.scene.id);
           close();
-          toast("Dihapus");
+          toast(tr("Dihapus"));
         }}
       />
     </div>

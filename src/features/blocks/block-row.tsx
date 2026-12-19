@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useRef, useState, type PointerEvent } from "react";
 import { Copy, MoreHorizontal, Trash2 } from "lucide-react";
 import { AppIcon } from "@/components/app-icon/AppIcon";
@@ -92,7 +93,7 @@ export function BlockRow({
             className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-[12px] font-medium"
           >
             <Copy aria-hidden className="size-5" />
-            Duplikat
+            {tr("Duplikat")}
           </button>
           <button
             type="button"
@@ -104,7 +105,7 @@ export function BlockRow({
             className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-[12px] font-medium text-white"
           >
             <Trash2 aria-hidden className="size-5" />
-            Hapus
+            {tr("Hapus")}
           </button>
         </div>
       )}
@@ -129,14 +130,14 @@ export function BlockRow({
           <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", !supported && "opacity-50")} />
           <span className="min-w-0 flex-1">
             <span className={cn("block truncate text-[14px] font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
-            <span className="block truncate text-[12px] text-muted-foreground">{supported ? summary : `Edit di desktop · ${summary}`}</span>
+            <span className="block truncate text-[12px] text-muted-foreground">{supported ? summary : tr("Edit di desktop · $0", summary)}</span>
           </span>
         </button>
         {!readOnly && supported && (
           <button
             type="button"
             onClick={onMore}
-            aria-label={`Aksi untuk ${block.label || def.label}`}
+            aria-label={tr("Aksi untuk $0", block.label || def.label)}
             className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent"
           >
             <MoreHorizontal aria-hidden className="size-5" />

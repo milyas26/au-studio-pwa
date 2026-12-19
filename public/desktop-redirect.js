@@ -11,5 +11,7 @@
   var p = location.pathname;
   var kept = /^\/(w|checkout|bayar)\//.test(p) || p === "/harga";
   var path = kept ? p : "/";
+  var lang = new URLSearchParams(location.search).get("lang");
+  if (lang === "en" || lang === "id") path += "?lang=" + lang;
   location.replace("https://app.hubbit.city" + path);
 })();

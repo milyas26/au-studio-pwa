@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import type { Project, Scene, StoryBlock } from "@/types/story";
 import { Sheet } from "~/ui/sheet";
 import { cn } from "~/lib/cn";
@@ -25,7 +26,7 @@ export default function PreviewSheet({
   instant?: boolean;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Pratinjau" description={block.hidden ? "Blok ini disembunyikan, jadi tidak ikut diunduh." : undefined} className={cn("sheet-plain h-[94%]", instant && "sheet-instant")} closeLabel="Edit" centered>
+    <Sheet open={open} onClose={onClose} title={tr("Pratinjau")} description={block.hidden ? tr("Blok ini disembunyikan, jadi tidak ikut diunduh.") : undefined} className={cn("sheet-plain h-[94%]", instant && "sheet-instant")} closeLabel="Edit" centered>
       <div className="-mx-4 -mb-4 h-full">
         <PreviewPhone project={project} sceneId={scene.id} block={block} />
       </div>

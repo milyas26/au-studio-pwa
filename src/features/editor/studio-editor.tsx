@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useMemo, type ComponentType } from "react";
 import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,9 +37,9 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
       <BlockModeBar blockId={block.id} type={block.type} name={def.label} activeCount={blockAdvancedCount(block, project, sceneId)} />
       <fieldset disabled={readOnly} className={cn("min-w-0", readOnly && DEMO_READONLY)}>
         <Input
-          aria-label="Label blok"
+          aria-label={tr("Label blok")}
           value={block.label}
-          placeholder={`Label (opsional), mis. "${def.label} pertama"`}
+          placeholder={tr("Label (opsional), mis. \"$0 pertama\"", def.label)}
           onChange={(e) => updateBlock(block.id, (b) => void (b.label = e.target.value))}
           className="mb-4"
         />

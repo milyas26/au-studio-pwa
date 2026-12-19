@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { BookText, MoreHorizontal, Users } from "lucide-react";
 import { navigate, type WorkspaceTab } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
@@ -11,9 +12,9 @@ import { leaveThen } from "~/features/drafts/drafts";
 import { MoreTab } from "~/features/workspace/more-tab";
 
 const TABS = [
-  { id: "cerita" as const, label: "Cerita", icon: <BookText /> },
-  { id: "karakter" as const, label: "Karakter", icon: <Users /> },
-  { id: "lainnya" as const, label: "Lainnya", icon: <MoreHorizontal /> },
+  { id: "cerita" as const, get label() { return tr("Cerita"); }, icon: <BookText /> },
+  { id: "karakter" as const, get label() { return tr("Karakter"); }, icon: <Users /> },
+  { id: "lainnya" as const, get label() { return tr("Lainnya"); }, icon: <MoreHorizontal /> },
 ];
 
 /** A workspace: the only level with a tab bar (Arsitektur navigasi). Scenes and editors open full screen. */
@@ -22,7 +23,7 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
   if (!project) return <NotFound />;
   return (
     <>
-      <TopBar title={project.title} back="Beranda" onBack={() => leaveThen(() => navigate({ name: "home" }), projectId)} action={readOnly && <ReadOnlyBadge />} />
+      <TopBar title={project.title} back={tr("Beranda")} onBack={() => leaveThen(() => navigate({ name: "home" }), projectId)} action={readOnly && <ReadOnlyBadge />} />
       <main className="pt-2 pb-[calc(88px+var(--safe-bottom))]">
         {tab === "cerita" && <StoryTab project={project} readOnly={readOnly} />}
         {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} />}

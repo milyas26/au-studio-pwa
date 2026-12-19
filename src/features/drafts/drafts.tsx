@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { isDemoProject, useWorkspaceStore } from "@/stores/workspace-store";
@@ -30,7 +31,7 @@ export function saveWorkspace(projectId: string) {
   useWorkspaceStore.getState().saveDraft(projectId);
   // There is now work on this phone worth keeping (Lite 21).
   void import("~/platform/storage").then((m) => m.keepStorage());
-  toast.success("Perubahan disimpan", { id: "lite-saved" });
+  toast.success(tr("Perubahan disimpan"), { id: "lite-saved" });
 }
 
 /** Selesai: saves what changed (nothing to ask), then `go`. */
@@ -79,18 +80,18 @@ export function LeaveHost() {
     <Sheet
       open={!!request}
       onClose={() => answer("stay")}
-      title="Simpan perubahan?"
-      description={request?.blockId ? "Ada perubahan di blok ini yang belum disimpan." : "Ada perubahan di workspace ini yang belum disimpan."}
+      title={tr("Simpan perubahan?")}
+      description={request?.blockId ? tr("Ada perubahan di blok ini yang belum disimpan.") : tr("Ada perubahan di workspace ini yang belum disimpan.")}
     >
       <div className="flex flex-col gap-2 pt-2">
         <Button size="lg" onClick={() => answer("save")}>
-          Simpan
+          {tr("Simpan")}
         </Button>
         <Button size="lg" variant="danger" onClick={() => answer("discard")}>
-          Jangan simpan
+          {tr("Jangan simpan")}
         </Button>
         <Button size="lg" variant="secondary" onClick={() => answer("stay")}>
-          Tetap di sini
+          {tr("Tetap di sini")}
         </Button>
       </div>
     </Sheet>

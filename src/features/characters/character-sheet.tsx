@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useId, useRef, useState } from "react";
 import { Camera, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ interface CharacterSheetProps {
 
 export function CharacterSheet({ open, onClose, ...rest }: CharacterSheetProps) {
   return (
-    <Sheet open={open} onClose={onClose} title={rest.character ? "Ubah karakter" : "Karakter baru"}>
+    <Sheet open={open} onClose={onClose} title={rest.character ? tr("Ubah karakter") : tr("Karakter baru")}>
       <CharacterForm onClose={onClose} {...rest} />
     </Sheet>
   );
@@ -71,7 +72,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
       if (!id) return;
     }
     haptic("success");
-    toast.success(character ? "Karakter disimpan" : `${trimmed} ditambahkan`);
+    toast.success(character ? tr("Karakter disimpan") : tr("$0 ditambahkan", trimmed));
     onClose();
     if (id) onSaved?.(id);
   };
@@ -89,7 +90,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
             type="button"
             onClick={() => fileRef.current?.click()}
             className="relative shrink-0 rounded-full active:opacity-70"
-            aria-label={src ? "Ganti foto karakter" : "Pilih foto karakter"}
+            aria-label={src ? tr("Ganti foto karakter") : tr("Pilih foto karakter")}
             disabled={busy}
           >
             <Avatar name={trimmed || "?"} src={src} color={color} size={60} />
@@ -99,13 +100,13 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
           </button>
           <div className="min-w-0 flex-1">
             <label htmlFor={nameId} className="mb-1 block text-[12px] font-medium text-muted-foreground">
-              Nama
+              {tr("Nama")}
             </label>
             <input
               id={nameId}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="mis. Raka"
+              placeholder={tr("mis. Raka")}
               maxLength={60}
               autoComplete="off"
               enterKeyHint="done"
@@ -115,11 +116,11 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
         </div>
         {src && (
           <Button variant="plain" className="-mt-2 px-0" onClick={() => setAssetId(undefined)}>
-            Hapus foto, pakai inisial
+            {tr("Hapus foto, pakai inisial")}
           </Button>
         )}
         <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-muted-foreground">Warna (dipakai bila tanpa foto)</legend>
+          <legend className="mb-2 text-[12px] font-medium text-muted-foreground">{tr("Warna (dipakai bila tanpa foto)")}</legend>
           <div className="flex flex-wrap gap-2.5" role="radiogroup">
             {CHARACTER_COLORS.map((c) => (
               <button
@@ -127,7 +128,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
                 type="button"
                 role="radio"
                 aria-checked={c === color}
-                aria-label={`Warna ${c}`}
+                aria-label={tr("Warna $0", c)}
                 onClick={() => setColor(c)}
                 style={{ background: c }}
                 className={cn("flex size-11 items-center justify-center rounded-full text-white", c === color && "ring-2 ring-foreground ring-offset-2 ring-offset-surface")}
@@ -140,7 +141,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
         <SheetFooter>
           <Button size="lg" type="submit" disabled={!trimmed || busy}>
-            {character ? "Simpan" : "Tambah karakter"}
+            {character ? tr("Simpan") : tr("Tambah karakter")}
           </Button>
         </SheetFooter>
       </form>

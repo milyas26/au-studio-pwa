@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +18,7 @@ export function GoogleMark() {
 }
 
 /** "Masuk dengan Google": popup in a browser tab, redirect on go.hubbit.city and from the home screen. */
-export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primary }: { onSignedIn?: () => void; label?: string; /** Filled brand blue, the screen's main action. */ primary?: boolean }) {
+export function SignInButton({ onSignedIn, label = tr("Masuk dengan Google"), primary }: { onSignedIn?: () => void; label?: string; /** Filled brand blue, the screen's main action. */ primary?: boolean }) {
   const [busy, setBusy] = useState(false);
   // Back from Google's redirect: the sign-in is still being finished.
   const finishing = useFinishingSignIn();
@@ -27,14 +28,14 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primar
     try {
       const result = await signIn();
       if (result === "signed-in") {
-        toast.success("Berhasil masuk");
+        toast.success(tr("Berhasil masuk"));
         onSignedIn?.();
       }
       // "redirecting": the page is leaving for Google; it comes back signed in (platform completeSignIn).
       if (result !== "redirecting") setBusy(false);
     } catch (e) {
       setBusy(false);
-      toast.error(e instanceof Error ? e.message : "Gagal masuk. Coba lagi.");
+      toast.error(e instanceof Error ? e.message : tr("Gagal masuk. Coba lagi."));
     }
   };
   return (
@@ -55,7 +56,7 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primar
       ) : (
         <GoogleMark />
       )}
-      <span aria-live="polite">{finishing ? "Sedang masuk…" : busy ? "Membuka Google…" : label}</span>
+      <span aria-live="polite">{finishing ? tr("Sedang masuk…") : busy ? tr("Membuka Google…") : label}</span>
     </Button>
   );
 }
@@ -67,8 +68,8 @@ export function SignInButton({ onSignedIn, label = "Masuk dengan Google", primar
 export function SignInSheet({
   open,
   onClose,
-  title = "Masuk untuk membuat workspace",
-  description = "Workspace tersimpan di akunmu, jadi bisa dilanjutkan di laptop lewat app.hubbit.city.",
+  title = tr("Masuk untuk membuat workspace"),
+  description = tr("Workspace tersimpan di akunmu, jadi bisa dilanjutkan di laptop lewat app.hubbit.city."),
   onSignedIn,
 }: {
   open: boolean;
@@ -86,7 +87,7 @@ export function SignInSheet({
             onSignedIn?.();
           }}
         />
-        <p className="text-center text-[12px] text-muted-foreground">Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo.</p>
+        <p className="text-center text-[12px] text-muted-foreground">{tr("Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo.")}</p>
       </div>
     </Sheet>
   );

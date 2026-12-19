@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { GripVertical } from "lucide-react";
 import { AppIcon } from "@/components/app-icon/AppIcon";
@@ -51,7 +52,7 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
   };
 
   return (
-    <ol aria-label="Urutan blok" className="border-y bg-surface">
+    <ol aria-label={tr("Urutan blok")} className="border-y bg-surface">
       {blocks.map((b, i) => {
         const label = b.label || blockRegistry[b.type].label;
         const dragging = drag?.index === i;
@@ -70,7 +71,7 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
             <button
               type="button"
               data-reorder-handle={b.id}
-              aria-label={`Geser ${label}, posisi ${i + 1} dari ${blocks.length}. Panah atas atau bawah untuk memindah.`}
+              aria-label={tr("Geser $0, posisi $1 dari $2. Panah atas atau bawah untuk memindah.", label, i + 1, blocks.length)}
               onPointerDown={down(i)}
               onPointerMove={move}
               onPointerUp={up}

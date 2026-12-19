@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
 import { blockRegistry } from "@/features/content-blocks/registry";
 import type { StoryBlock } from "@/types/story";
@@ -29,7 +30,7 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
   }, [unsupported, projectId, sceneId]);
 
   if (!project || !found) return <NotFound what="Scene" />;
-  if (!block) return <NotFound what="Blok" />;
+  if (!block) return <NotFound what={tr("Blok")} />;
   if (unsupported) return null;
 
   return (

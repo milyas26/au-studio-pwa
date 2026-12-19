@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useState } from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -50,8 +51,8 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
       label="Mode"
       className="mr-1.5 w-[124px]"
       options={[
-        { id: "tulis", label: "Tulis" },
-        { id: "lihat", label: "Lihat" },
+        { id: "tulis", label: tr("Tulis") },
+        { id: "lihat", label: tr("Lihat") },
       ]}
       value={mode}
       onChange={onChange}
@@ -92,7 +93,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
 
   const duplicate = (block: StoryBlock) => {
     store().duplicateBlock(block.id);
-    toast.success("Blok diduplikat");
+    toast.success(tr("Blok diduplikat"));
   };
 
   /** Deleted at once, with Urungkan for 5 seconds (puts it back in the same place). */
@@ -100,10 +101,10 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
     const index = scene.blocks.findIndex((b) => b.id === block.id);
     store().deleteBlock(block.id);
     haptic("warning");
-    toast(`${block.label || blockRegistry[block.type].label} dihapus`, {
+    toast(tr("$0 dihapus", block.label || blockRegistry[block.type].label), {
       duration: 5000,
       action: {
-        label: "Urungkan",
+        label: tr("Urungkan"),
         onClick: () => store().updateScene(sceneId, (s) => void s.blocks.splice(Math.min(index, s.blocks.length), 0, block)),
       },
     });
@@ -113,11 +114,11 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
     // Lihat fills the screen under the header, whatever its height (it grows while Simpan and Batal show).
     <div className={mode === "lihat" ? "flex h-dvh flex-col" : undefined}>
       <TopBar
-        title={scene.title || "Scene tanpa judul"}
+        title={scene.title || tr("Scene tanpa judul")}
         back={project.title}
         onBack={() => leaveThen(goBack, projectId)}
         compactBack
-        titleButton={{ onClick: () => setSheet("switch"), label: `Scene ${scene.title}. Ketuk untuk pindah scene` }}
+        titleButton={{ onClick: () => setSheet("switch"), label: tr("Scene $0. Ketuk untuk pindah scene", scene.title) }}
         action={
           <>
             {readOnly && <ReadOnlyBadge />}
@@ -134,12 +135,12 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
           {scene.blocks.length === 0 ? (
             <EmptyState
               icon={<Plus className="size-7" />}
-              title="Scene ini masih kosong"
-              text="Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh."
+              title={tr("Scene ini masih kosong")}
+              text={tr("Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh.")}
               action={
                 !readOnly && (
                   <Button onClick={() => setSheet("picker")}>
-                    Tambah blok pertama
+                    {tr("Tambah blok pertama")}
                   </Button>
                 )
               }
@@ -148,21 +149,21 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <>
             {!readOnly && scene.blocks.length > 1 && (
               <div className="flex items-center justify-between pr-2 pl-4">
-                <p className="text-[12px] text-muted-foreground">{ordering ? "Tarik pegangan di kanan untuk memindah" : `${scene.blocks.length} blok`}</p>
+                <p className="text-[12px] text-muted-foreground">{ordering ? tr("Tarik pegangan di kanan untuk memindah") : tr("$0 blok", scene.blocks.length)}</p>
                 <button
                   type="button"
                   aria-pressed={ordering}
                   onClick={() => setOrdering(!ordering)}
                   className="min-h-11 rounded-lg px-2 text-[13px] font-semibold text-brand active:opacity-60"
                 >
-                  {ordering ? "Selesai" : "Atur urutan"}
+                  {ordering ? tr("Selesai") : tr("Atur urutan")}
                 </button>
               </div>
             )}
             {ordering && !readOnly ? (
               <ReorderList project={project} blocks={scene.blocks} onMove={(from, to) => store().moveBlock(sceneId, from, to)} />
             ) : (
-            <ul aria-label={`Blok di ${scene.title}`} className="divide-y border-y">
+            <ul aria-label={tr("Blok di $0", scene.title)} className="divide-y border-y">
               {scene.blocks.map((block) => (
                 <BlockRow
                   key={block.id}
@@ -181,7 +182,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
           )}
           {!readOnly && scene.blocks.length > 0 && !ordering && (
             <BottomToolbar>
-              <AddButton onClick={() => setSheet("picker")}>Tambah blok</AddButton>
+              <AddButton onClick={() => setSheet("picker")}>{tr("Tambah blok")}</AddButton>
             </BottomToolbar>
           )}
         </main>
@@ -195,8 +196,8 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
         actions={
           actionsFor
             ? [
-                { label: "Duplikat", icon: <Copy />, onSelect: () => duplicate(actionsFor) },
-                { label: "Hapus blok", icon: <Trash2 />, destructive: true, onSelect: () => remove(actionsFor), hint: "Bisa diurungkan selama 5 detik" },
+                { label: tr("Duplikat"), icon: <Copy />, onSelect: () => duplicate(actionsFor) },
+                { label: tr("Hapus blok"), icon: <Trash2 />, destructive: true, onSelect: () => remove(actionsFor), hint: tr("Bisa diurungkan selama 5 detik") },
               ]
             : []
         }

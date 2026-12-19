@@ -1,3 +1,4 @@
+import { tr } from "../../../../app/src/lib/ui-language.ts";
 import { useSyncExternalStore } from "react";
 import { getOutputSize, isCustomSize, lastCustomSize } from "@/features/simulator/preview/output-sizes";
 
@@ -7,12 +8,12 @@ import { getOutputSize, isCustomSize, lastCustomSize } from "@/features/simulato
  * One choice for the whole app, kept on this phone.
  */
 export const LITE_SIZES = [
-  { id: "phone", label: "Asli", uses: "Layar iPhone utuh: thread X, Wattpad, arsip" },
+  { id: "phone", get label() { return tr("Asli"); }, get uses() { return tr("Layar iPhone utuh: thread X, Wattpad, arsip"); } },
   { id: "9-16", label: "9:16", uses: "TikTok, Reels, Story" },
-  { id: "4-5", label: "4:5", uses: "Feed Instagram" },
-  { id: "3-4", label: "3:4", uses: "Grid profil Instagram, carousel foto TikTok" },
-  { id: "1-1", label: "1:1", uses: "Carousel persegi, feed Facebook" },
-  { id: "16-9", label: "16:9", uses: "Post gambar X, LinkedIn, Facebook" },
+  { id: "4-5", label: "4:5", get uses() { return tr("Feed Instagram"); } },
+  { id: "3-4", label: "3:4", get uses() { return tr("Grid profil Instagram, carousel foto TikTok"); } },
+  { id: "1-1", label: "1:1", get uses() { return tr("Carousel persegi, feed Facebook"); } },
+  { id: "16-9", label: "16:9", get uses() { return tr("Post gambar X, LinkedIn, Facebook"); } },
 ] as const;
 /** One of LITE_SIZES, or a custom size: `custom-<height>` (see output-sizes). */
 export type LiteSizeId = string;
@@ -25,7 +26,7 @@ export function liteSizeOptions(current: LiteSizeId) {
   const custom = getOutputSize(current);
   return [
     ...LITE_SIZES,
-    { id: isCustomSize(custom) ? custom.id : lastCustomSize().id, label: "Custom", uses: "Tinggi diatur dengan menarik tepi atas kotak" },
+    { id: isCustomSize(custom) ? custom.id : lastCustomSize().id, label: "Custom", uses: tr("Tinggi diatur dengan menarik tepi atas kotak") },
   ];
 }
 

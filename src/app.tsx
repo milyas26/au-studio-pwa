@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
 import { toast } from "sonner";
 import { currentEntitlements, useAccountStore } from "@/features/account/account-store";
@@ -66,7 +67,7 @@ export function App() {
     useAccountStore.getState().closeUpgrade();
     if (upgrade.kind === "projects") {
       const { tier, projectLimit } = currentEntitlements();
-      toast(`Maksimal ${projectLimit} workspace${PRELAUNCH ? " selama prelaunch" : ""}`, { id: "project-limit", description: "Hapus yang tidak dipakai untuk membuat yang baru." });
+      toast(tr("Maksimal $0 workspace$1", projectLimit, PRELAUNCH ? " " + tr("selama prelaunch") : ""), { id: "project-limit", description: tr("Hapus yang tidak dipakai untuk membuat yang baru.") });
       // No plan gives more room: every account has the same limit during prelaunch, and Pro is the top tier.
       if (PRELAUNCH || tier === "pro") return;
     }

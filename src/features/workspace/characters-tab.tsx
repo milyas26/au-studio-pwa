@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { Users } from "lucide-react";
 import type { Project } from "@/types/story";
@@ -20,12 +21,12 @@ export function CharactersTab({ project, readOnly }: { project: Project; readOnl
       {project.characters.length === 0 ? (
         <EmptyState
           icon={<Users className="size-7" />}
-          title="Belum ada karakter"
-          text="Karakter dibutuhkan untuk chat: setiap pesan dikirim oleh satu karakter."
+          title={tr("Belum ada karakter")}
+          text={tr("Karakter dibutuhkan untuk chat: setiap pesan dikirim oleh satu karakter.")}
           action={
             !readOnly && (
               <Button onClick={() => setAdding(true)}>
-                Karakter baru
+                {tr("Karakter baru")}
               </Button>
             )
           }
@@ -38,14 +39,14 @@ export function CharactersTab({ project, readOnly }: { project: Project; readOnl
                 key={c.id}
                 leading={<Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={34} />}
                 title={c.displayName || c.name}
-                subtitle={c.id === pov ? "Pemilik HP" : c.username ? `@${c.username}` : undefined}
+                subtitle={c.id === pov ? tr("Pemilik HP") : c.username ? `@${c.username}` : undefined}
                 onClick={() => navigate({ name: "character", projectId: project.id, characterId: c.id })}
               />
             ))}
           </ListGroup>
           {!readOnly && (
             <div className="px-4">
-              <AddButton onClick={() => setAdding(true)}>Karakter baru</AddButton>
+              <AddButton onClick={() => setAdding(true)}>{tr("Karakter baru")}</AddButton>
             </div>
           )}
         </>

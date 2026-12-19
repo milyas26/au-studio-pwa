@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
 import type { Project, Scene, StoryBlock } from "@/types/story";
@@ -30,14 +31,14 @@ export function EditorActions({ project, scene, block }: { project: Project; sce
       <button
         type="button"
         onClick={() => setPreview(true)}
-        aria-label="Pratinjau"
+        aria-label={tr("Pratinjau")}
         aria-haspopup="dialog"
         className={icon}
       >
         <Eye aria-hidden className="size-6" />
       </button>
       <button type="button" onClick={() => saveThen(goBack, project.id)} className="min-h-11 rounded-lg px-2.5 text-[14px] font-semibold text-brand active:opacity-60">
-        Selesai
+        {tr("Selesai")}
       </button>
       <PreviewSheet
         open={preview}

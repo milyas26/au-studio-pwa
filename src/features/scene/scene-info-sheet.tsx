@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useId, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { getCharacter, getScenePov } from "@/stores/selectors";
@@ -51,8 +52,8 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
   const owners: { id: string | undefined; name: string; hint?: string; avatar?: ReactNode }[] = [
     {
       id: undefined,
-      name: inherited.prev ? "Ikut scene sebelumnya" : "Otomatis",
-      hint: inherited.character ? `Sekarang: ${inherited.character.displayName || inherited.character.name}` : undefined,
+      name: inherited.prev ? tr("Ikut scene sebelumnya") : tr("Otomatis"),
+      hint: inherited.character ? tr("Sekarang: $0", inherited.character.displayName || inherited.character.name) : undefined,
     },
     ...project.characters.map((c) => ({
       id: c.id,
@@ -70,32 +71,32 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
       className="space-y-4 pt-1"
     >
       <div>
-        <Label htmlFor={ids.title}>Judul</Label>
-        <input id={ids.title} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Judul scene" autoComplete="off" enterKeyHint="next" className={field} />
+        <Label htmlFor={ids.title}>{tr("Judul")}</Label>
+        <input id={ids.title} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Judul scene")} autoComplete="off" enterKeyHint="next" className={field} />
       </div>
       <div>
-        <Label htmlFor={ids.summary}>Ringkasan</Label>
+        <Label htmlFor={ids.summary}>{tr("Ringkasan")}</Label>
         <textarea
           id={ids.summary}
           value={summary}
           rows={2}
           onChange={(e) => setSummary(e.target.value)}
-          placeholder="Apa yang terjadi di scene ini?"
+          placeholder={tr("Apa yang terjadi di scene ini?")}
           className={cn(field, "field-sizing-content min-h-[68px] resize-none py-2.5 leading-snug")}
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="min-w-0">
-          <Label htmlFor={ids.location}>Lokasi</Label>
-          <input id={ids.location} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kafe, kamar…" autoComplete="off" className={field} />
+          <Label htmlFor={ids.location}>{tr("Lokasi")}</Label>
+          <input id={ids.location} value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tr("Kafe, kamar…")} autoComplete="off" className={field} />
         </div>
         <div className="min-w-0">
-          <Label htmlFor={ids.time}>Waktu cerita</Label>
+          <Label htmlFor={ids.time}>{tr("Waktu cerita")}</Label>
           <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(field, "appearance-none px-3 text-[13px]", !time && "text-muted-foreground")} />
         </div>
       </div>
       <div>
-        <p id={ids.pov} className="mb-1.5 px-1 text-[12px] font-medium text-muted-foreground">Sudut pandang (HP siapa yang tampil)</p>
+        <p id={ids.pov} className="mb-1.5 px-1 text-[12px] font-medium text-muted-foreground">{tr("Sudut pandang (HP siapa yang tampil)")}</p>
         <ul role="radiogroup" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-2xl border bg-surface">
           {owners.map((o) => {
             const selected = o.id === pov;
@@ -123,7 +124,7 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
       </div>
       <SheetFooter>
         <Button size="lg" type="submit">
-          Simpan
+          {tr("Simpan")}
         </Button>
       </SheetFooter>
     </form>
@@ -133,7 +134,7 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
 /** A scene's details in one place: title, summary, where and when, and whose phone it shows. */
 export function SceneInfoSheet({ open, onClose, project, scene }: { open: boolean; onClose: () => void; project: Project; scene: Scene | undefined }) {
   return (
-    <Sheet open={open && !!scene} onClose={onClose} title="Info scene" closeLabel="Batal">
+    <Sheet open={open && !!scene} onClose={onClose} title={tr("Info scene")} closeLabel={tr("Batal")}>
       {scene && <SceneInfoForm project={project} scene={scene} onClose={onClose} />}
     </Sheet>
   );

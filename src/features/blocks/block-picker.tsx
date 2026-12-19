@@ -1,3 +1,4 @@
+import { tr } from "@/lib/ui-language";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { blockRegistry } from "@/features/content-blocks/registry";
@@ -28,7 +29,7 @@ function TypeButton({ type, onPick }: { type: StoryBlockType; onPick: (t: StoryB
 /** Tambah blok (Lite 12): search, the six last used, then every type by editor family, as in the studio. */
 export function BlockPicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (type: StoryBlockType) => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Tambah blok" className="h-[85%]">
+    <Sheet open={open} onClose={onClose} title={tr("Tambah blok")} className="h-[85%]">
       <PickerBody onPick={onPick} />
     </Sheet>
   );
@@ -56,13 +57,13 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
       {/* Stays at the top of the sheet's scroll area while the list moves under it. */}
       <div className="sticky top-0 z-10 -mx-4 mb-2! bg-surface px-4 pt-1 pb-2">
       <label className="relative block">
-        <span className="sr-only">Cari jenis blok</span>
+        <span className="sr-only">{tr("Cari jenis blok")}</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari: chat, narasi, WhatsApp…"
+          placeholder={tr("Cari: chat, narasi, WhatsApp…")}
           enterKeyHint="search"
           className="min-h-11 w-full rounded-xl bg-secondary pr-3 pl-9.5 text-[14px] outline-none focus:ring-2 focus:ring-brand"
         />
@@ -71,7 +72,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
       {!q && recent.length > 0 && (
         <section aria-labelledby="picker-recent">
           <h3 id="picker-recent" className="px-2 pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-            Terakhir dipakai
+            {tr("Terakhir dipakai")}
           </h3>
           <ul>
             {recent.map((t) => (
@@ -92,7 +93,7 @@ function PickerBody({ onPick }: { onPick: (type: StoryBlockType) => void }) {
           </ul>
         </section>
       ))}
-      {found.length === 0 && <p className="px-2 py-6 text-center text-[13px] text-muted-foreground">Tidak ada jenis blok "{query}".</p>}
+      {found.length === 0 && <p className="px-2 py-6 text-center text-[13px] text-muted-foreground">{tr("Tidak ada jenis blok \"")}{query}".</p>}
     </div>
   );
 }
