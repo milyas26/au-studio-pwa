@@ -2,6 +2,7 @@ import { tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { Download, Loader2, Share } from "lucide-react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import type { OutputSize } from "@/features/simulator/preview/output-sizes";
 import { canShareFiles, downloadFile, haptic, shareFile, type SaveResult } from "~/platform";
 import { cn } from "~/lib/cn";
@@ -38,6 +39,7 @@ export function ExportBar({
       const file = new File([shot.blob], shot.name, { type: "image/png" });
       const result: SaveResult = action === "share" ? await shareFile(file) : downloadFile(file);
       if (result === "cancelled") return;
+      track("export", { count: 1, size: shot.size.id, via: result === "shared" ? "share" : "download" });
       haptic("success");
       if (result === "saved") toast.success(tr("Gambar diunduh"), { description: `${shot.size.width}×${shot.size.height} px` });
       offerInstallOnce();

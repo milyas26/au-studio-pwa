@@ -17,6 +17,7 @@ import {
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { apiRequest, isApiError } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Session } from "@/features/account/types";
 import { firebaseAuth, googleProvider, LITE_HOST } from "./firebase";
@@ -69,8 +70,9 @@ function offerRestore() {
 /** The account in AU Studio, made on the first sign-in. */
 async function finishSignIn() {
   try {
-    const { session } = await apiRequest<{ session: Session; created: boolean }>("POST", "/auth/login");
+    const { session, created } = await apiRequest<{ session: Session; created: boolean }>("POST", "/auth/login");
     useAccountStore.getState().setSession(session);
+    if (created) track("sign_up");
   } catch (e) {
     if (isApiError(e, "ACCOUNT_DELETED")) return offerRestore();
     // Don't stay half signed in.
