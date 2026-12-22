@@ -1,5 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
+import { setOpenCharacters } from "@/components/form/open-characters";
 import { blockRegistry } from "@/features/content-blocks/registry";
 import type { StoryBlock } from "@/types/story";
 import { goBack, navigate } from "~/lib/router";
@@ -14,6 +15,10 @@ import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 
 // The studio's editors load only when a block is opened.
 const StudioEditor = lazy(() => import("~/features/editor/studio-editor"));
+
+// "Tambah karakter baru" in the editor opens tab Karakter. It is a step of writing the block, not
+// leaving it: no question, and the edits stay as an unsaved draft.
+setOpenCharacters((projectId) => navigate({ name: "workspace", projectId, tab: "karakter" }));
 
 /**
  * A block's editor: for every type the studio's own (Simple/Advanced, the same fields as on the
