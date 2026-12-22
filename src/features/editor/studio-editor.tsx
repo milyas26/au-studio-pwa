@@ -1,11 +1,11 @@
-import { tr } from "@/lib/ui-language";
+import { tr, uiLanguage } from "@/lib/ui-language";
 import { useMemo, type ComponentType } from "react";
 import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { blockEditors } from "@/features/content-blocks/editors";
-import { blockRegistry } from "@/features/content-blocks/registry";
+import { blockRegistry, getBlockAppId } from "@/features/content-blocks/registry";
 import { blockAdvancedCount } from "@/features/content-blocks/advanced-registry";
-import { modeAvailability } from "@/features/content-blocks/families";
+import { modeAvailability, tutorialUrl } from "@/features/content-blocks/families";
 import { BlockModeBar } from "@/features/story-editor/block-mode-bar";
 import { BlockModeProvider, useBlockMode, useBlockModeStore } from "@/features/story-editor/block-mode";
 import { DEMO_READONLY } from "@/features/story-editor/demo-readonly";
@@ -34,7 +34,13 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
     // The studio's editors use tooltips (Tip), which need the provider the studio puts in main.tsx.
     <TooltipProvider delayDuration={300}>
     <div className="lite-studio-editor px-3 pt-2 pb-[calc(24px+var(--safe-bottom)+var(--keyboard))]">
-      <BlockModeBar blockId={block.id} type={block.type} name={def.label} activeCount={blockAdvancedCount(block, project, sceneId)} />
+      <BlockModeBar
+        blockId={block.id}
+        type={block.type}
+        name={def.label}
+        tutorialHref={tutorialUrl(block.type, { app: getBlockAppId(block, project), lang: uiLanguage() })}
+        activeCount={blockAdvancedCount(block, project, sceneId)}
+      />
       <fieldset disabled={readOnly} className={cn("min-w-0", readOnly && DEMO_READONLY)}>
         <Input
           aria-label={tr("Label blok")}

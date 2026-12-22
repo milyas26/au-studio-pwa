@@ -1,5 +1,6 @@
 import { uiCount, tr } from "@/lib/ui-language";
 import { LanguageButton } from "@/components/language-button";
+import { TutorialButton } from "@/components/tutorial-button";
 import { useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
 import { BookOpen, ChevronRight, CirclePlus, Eye, Plus } from "lucide-react";
@@ -202,7 +203,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <TopBar title="AU Studio" brand={<Logo />} action={<><LanguageButton />{accountButton}</>} />
+      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton /><LanguageButton />{accountButton}</>} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
         {session && !finishing && <p className="-mt-1 px-1 text-[14px] text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}
