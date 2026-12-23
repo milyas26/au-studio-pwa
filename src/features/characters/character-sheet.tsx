@@ -1,4 +1,6 @@
 import { tr } from "@/lib/ui-language";
+import { colorLabel } from "@/lib/color-name";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { useId, useRef, useState } from "react";
 import { Camera, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -24,18 +26,20 @@ interface CharacterSheetProps {
   /** Editing this one; none: a new character. */
   character?: Character;
   onSaved?: (characterId: string) => void;
+  /** Instead of "Karakter baru": who it is for ("Lawan chat"). */
+  title?: string;
 }
 
-export function CharacterSheet({ open, onClose, ...rest }: CharacterSheetProps) {
+export function CharacterSheet({ open, onClose, title, ...rest }: CharacterSheetProps) {
   return (
-    <Sheet open={open} onClose={onClose} title={rest.character ? tr("Ubah karakter") : tr("Karakter baru")}>
+    <Sheet open={open} onClose={onClose} title={title ?? (rest.character ? tr("Ubah karakter") : tr("Karakter baru"))}>
       <CharacterForm onClose={onClose} {...rest} />
     </Sheet>
   );
 }
 
 /** Mounted each time the sheet opens, so it starts from the character (or a fresh one). */
-function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterSheetProps, "open">) {
+function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterSheetProps, "open" | "title">) {
   const nameId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const upload = useImageUpload();
@@ -99,7 +103,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <label htmlFor={nameId} className="mb-1 block text-[12px] font-medium text-muted-foreground">
+            <label htmlFor={nameId} className="mb-1 block text-caption font-medium text-muted-foreground">
               {tr("Nama")}
             </label>
             <input
@@ -110,7 +114,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
               maxLength={60}
               autoComplete="off"
               enterKeyHint="done"
-              className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-[14px] outline-none focus:border-brand"
+              className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -120,15 +124,15 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
           </Button>
         )}
         <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-muted-foreground">{tr("Warna (dipakai bila tanpa foto)")}</legend>
-          <div className="flex flex-wrap gap-2.5" role="radiogroup">
+          <legend className="mb-2 text-caption font-medium text-muted-foreground">{tr("Warna (dipakai bila tanpa foto)")}</legend>
+          <RadioGroup aria-label={tr("Warna")} className="flex flex-wrap gap-2.5">
             {CHARACTER_COLORS.map((c) => (
               <button
                 key={c}
                 type="button"
                 role="radio"
                 aria-checked={c === color}
-                aria-label={tr("Warna $0", c)}
+                aria-label={colorLabel(c)}
                 onClick={() => setColor(c)}
                 style={{ background: c }}
                 className={cn("flex size-11 items-center justify-center rounded-full text-white", c === color && "ring-2 ring-foreground ring-offset-2 ring-offset-surface")}
@@ -136,7 +140,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
                 {c === color && <Check aria-hidden className="size-5" />}
               </button>
             ))}
-          </div>
+          </RadioGroup>
         </fieldset>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
         <SheetFooter>

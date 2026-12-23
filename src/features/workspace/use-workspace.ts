@@ -25,11 +25,7 @@ export function findScene(project: Project | undefined, sceneId: string): { chap
   return undefined;
 }
 
-/**
- * The phone owner of the workspace as a whole: whose phone the last scene shows (a scene's own
- * owner, else an earlier scene's, else the workspace setting), the studio's getScenePov rule.
- */
-export function phoneOwnerId(project: Project): string | undefined {
-  const last = project.chapters.flatMap((c) => c.scenes).at(-1);
-  return getPovCharacterId(project, last?.id);
+/** In how many scenes the phone shown is this character's (the owner is set per scene, or carried on from an earlier one). */
+export function scenesOwned(project: Project, characterId: string): number {
+  return project.chapters.flatMap((c) => c.scenes).filter((s) => getPovCharacterId(project, s.id) === characterId).length;
 }

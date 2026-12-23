@@ -18,9 +18,9 @@ function HeroArt({ demo }: { demo?: Project }) {
     <div aria-hidden className="mx-1 space-y-1.5 select-none">
       <div className="flex items-end gap-2">
         <Avatar name={who.name} src={who.src} color={who.color} size={26} />
-        <div className="max-w-[70%] rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-[13px] leading-snug shadow-soft">{tr("Udah di depan? Aku di lantai 3 nih.")}</div>
+        <div className="max-w-[70%] rounded-2xl rounded-bl-md bg-surface px-3 py-2 text-note leading-snug shadow-soft">{tr("Udah di depan? Aku di lantai 3 nih.")}</div>
       </div>
-      <div className="ml-auto w-fit max-w-[70%] rounded-2xl rounded-br-md bg-brand-soft px-3 py-2 text-[13px] leading-snug text-brand">{tr("Iya, baru sampai!")}</div>
+      <div className="ml-auto w-fit max-w-[70%] rounded-2xl rounded-br-md bg-brand-soft px-3 py-2 text-note leading-snug text-brand">{tr("Iya, baru sampai!")}</div>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function GuestHero({ demo, finishing }: { demo?: Project; finishing: bool
   return (
     <section aria-labelledby="hero-title" className="space-y-5">
       <div className="px-1">
-        <h2 id="hero-title" className="text-[30px] font-extrabold leading-[1.1] tracking-tight">
+        <h2 id="hero-title" className="text-hero font-extrabold leading-[1.1] tracking-tight">
           {tr("Cerita besar dimulai")}
           <br />
           {uiLanguage() === "en" ? "with" : "dari"}{" "}
@@ -44,11 +44,11 @@ export function GuestHero({ demo, finishing }: { demo?: Project; finishing: bool
             </svg>
           </span>
         </h2>
-        <p className="mt-3 text-[15px] text-muted-foreground">{tr("Tulis AU dari HP, lanjutkan di laptop.")}</p>
+        <p className="mt-3 text-lead text-muted-foreground">{tr("Tulis AU dari HP, lanjutkan di laptop.")}</p>
       </div>
       <HeroArt demo={demo} />
       {finishing ? (
-        <div role="status" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-soft text-[15px] font-semibold text-brand">
+        <div role="status" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-soft text-lead font-semibold text-brand">
           <Loader2 aria-hidden className="size-5 animate-spin" />
           {tr("Sedang masuk…")}
         </div>
@@ -72,7 +72,7 @@ export function FeatureStrip() {
       {FEATURES.map(({ icon: Icon, label }) => (
         <li key={label} className="flex flex-col gap-1.5 px-3.5">
           <Icon aria-hidden className="size-5 text-brand" />
-          <span className="text-[13px] font-medium leading-snug">{label}</span>
+          <span className="text-note font-medium leading-snug">{label}</span>
         </li>
       ))}
     </ul>

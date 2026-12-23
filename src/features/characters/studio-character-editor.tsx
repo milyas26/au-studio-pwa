@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { CharacterDetail, type DetailTab } from "@/features/characters/characters-view";
 import { DEMO_READONLY } from "@/features/story-editor/demo-readonly";
 import type { Character, Project } from "@/types/story";
+import { useStudioOverlays } from "~/features/editor/studio-overlays";
 import { cn } from "~/lib/cn";
 import "~/features/editor/studio-editor.css";
 
@@ -13,6 +14,7 @@ import "~/features/editor/studio-editor.css";
  */
 export default function StudioCharacterEditor({ project, character, readOnly }: { project: Project; character: Character; readOnly: boolean }) {
   const [tab, setTab] = useState<DetailTab>("profile");
+  useStudioOverlays();
   return (
     <TooltipProvider delayDuration={300}>
       {/* CharacterDetail disables its own fields when read-only, so its tabs can still be switched. */}

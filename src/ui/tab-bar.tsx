@@ -21,7 +21,7 @@ export function TabBar<T extends string>({ items, current, onSelect }: { items: 
                 type="button"
                 onClick={() => onSelect(item.id)}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex min-h-12 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium", active ? "text-brand" : "text-muted-foreground active:text-foreground")}
+                className={cn("flex min-h-12 w-full flex-col items-center justify-center gap-0.5 text-caption font-medium", active ? "text-brand" : "text-muted-foreground active:text-foreground")}
               >
                 <span aria-hidden className="[&>svg]:size-6">
                   {item.icon}

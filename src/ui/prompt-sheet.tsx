@@ -12,10 +12,13 @@ interface PromptProps {
   onSubmit: (value: string) => void;
   submitLabel?: string;
   maxLength?: number;
+  /** Saving it empty is an answer too (an optional label). */
+  optional?: boolean;
+  placeholder?: string;
 }
 
 /** Mounted each time the sheet opens, so it starts from `initial`. */
-function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpan"), maxLength = 120 }: Omit<PromptProps, "open" | "title">) {
+function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpan"), maxLength = 120, optional, placeholder }: Omit<PromptProps, "open" | "title">) {
   const [value, setValue] = useState(initial);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -26,7 +29,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpa
   }, []);
   const trimmed = value.trim();
   const submit = () => {
-    if (!trimmed) return;
+    if (!trimmed && !optional) return;
     onSubmit(trimmed);
     onClose();
   };
@@ -38,7 +41,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpa
       }}
       className="pt-1"
     >
-      <label htmlFor={id} className="mb-1.5 block text-[12px] font-medium text-muted-foreground">
+      <label htmlFor={id} className="mb-1.5 block text-caption font-medium text-muted-foreground">
         {label}
       </label>
       <input
@@ -46,13 +49,14 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpa
         id={id}
         value={value}
         maxLength={maxLength}
+        placeholder={placeholder}
         onChange={(e) => setValue(e.target.value)}
         enterKeyHint="done"
         autoComplete="off"
-        className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-[14px] outline-none focus:border-brand"
+        className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand"
       />
       <SheetFooter>
-        <Button size="lg" type="submit" disabled={!trimmed}>
+        <Button size="lg" type="submit" disabled={!trimmed && !optional}>
           {submitLabel}
         </Button>
       </SheetFooter>

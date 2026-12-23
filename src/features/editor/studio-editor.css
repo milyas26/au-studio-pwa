@@ -13,12 +13,13 @@
 @source "../../../../app/src/features/characters";
 @source "./studio-editor.tsx";
 
-/* Phone-sized taps for the Simple/Advanced switch (its text stays the studio's size). */
-.lite-studio-editor [aria-label="Mode editor"] {
-  height: 1.625rem;
+/* Phone-sized taps for the Simple/Advanced switch (its text stays the studio's size). By role: its name is translated. */
+.lite-studio-editor > div > [role="group"] {
+  height: auto;
+  min-height: 26px;
 }
-.lite-studio-editor [aria-label="Mode editor"] button {
-  min-width: 3.5rem;
+.lite-studio-editor > div > [role="group"] button {
+  min-width: 56px;
 }
 
 /*
@@ -36,7 +37,7 @@
   flex-wrap: wrap;
 }
 .lite-studio-editor .group\/item .flex-1:not(button *, [role="combobox"] *) {
-  min-width: min(100%, 9rem);
+  min-width: min(100%, 144px);
 }
 .lite-studio-editor [class*="w-"] {
   max-width: 100%;
@@ -46,7 +47,7 @@
 }
 /* A wrapped list row spans several lines: a rule under each keeps one item apart from the next. */
 .lite-studio-editor li.group\/item:not(.flex-col) {
-  padding-bottom: 0.5rem;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
 /* Move and delete: compact, with an invisible margin that makes them easy to hit (below). */
@@ -54,8 +55,8 @@
   margin-left: auto;
 }
 .lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 28px;
+  height: 28px;
 }
 
 /*
@@ -65,21 +66,28 @@
  * zooming in on the 14px fields.
  */
 .lite-studio-editor .border-input {
-  min-height: 2rem;
+  min-height: 32px;
   height: auto;
 }
 .lite-studio-editor textarea.border-input {
-  min-height: 2.75rem;
+  min-height: 44px;
   padding-block: 6px;
 }
 .lite-studio-editor [data-slot="button"] {
-  min-height: 2rem;
-  min-width: 2rem;
+  min-height: 32px;
+  min-width: 32px;
+}
+
+/* Larger text (the phone's own setting) gets the height it needs. */
+.lite-studio-editor .rounded-full.h-7,
+.lite-studio-editor [role="combobox"].h-6 {
+  height: auto;
+  min-height: 28px;
 }
 
 /* The lists a select opens (drawn outside the editor, at the end of the page). */
 [data-radix-popper-content-wrapper] [role="option"] {
-  min-height: 2rem;
+  min-height: 32px;
 }
 
 /*
@@ -87,47 +95,47 @@
  * are closer, and list cards (a chat message, a comment) have less padding.
  */
 .lite-studio-editor .flex-col.gap-1\.5 {
-  gap: 0.25rem;
+  gap: 4px;
 }
 .lite-studio-editor .gap-3,
 .lite-studio-editor .gap-y-3 {
-  row-gap: 0.5rem;
+  row-gap: 8px;
 }
 .lite-studio-editor .gap-3 {
-  column-gap: 0.5rem;
+  column-gap: 8px;
 }
 .lite-studio-editor .gap-4 {
-  gap: 0.625rem;
+  gap: 10px;
 }
 .lite-studio-editor .gap-5,
 .lite-studio-editor .gap-6 {
-  gap: 0.75rem;
+  gap: 12px;
 }
 .lite-studio-editor .gap-x-5,
 .lite-studio-editor .gap-x-6 {
-  column-gap: 0.75rem;
+  column-gap: 12px;
 }
 .lite-studio-editor .p-3 {
-  padding: 0.5rem;
+  padding: 8px;
 }
 .lite-studio-editor .group\/item.p-2 {
-  padding: 0.375rem;
+  padding: 6px;
 }
 .lite-studio-editor .mb-4 {
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
 }
 .lite-studio-editor .mb-3 {
-  margin-bottom: 0.375rem;
+  margin-bottom: 6px;
 }
 
 /* Switches and the small buttons keep their compact look; an invisible margin makes them easy to hit. */
 .lite-studio-editor [role="switch"],
-.lite-studio-editor button[aria-label^="Hapus"]:not([data-slot="button"]),
+.lite-studio-editor button:is([aria-label^="Hapus"], [aria-label^="Remove"], [aria-label^="Delete"]):not([data-slot="button"]),
 .lite-studio-editor [class*="group-hover/item:opacity-100"] > button {
   position: relative;
 }
 .lite-studio-editor [role="switch"]::after,
-.lite-studio-editor button[aria-label^="Hapus"]:not([data-slot="button"])::after {
+.lite-studio-editor button:is([aria-label^="Hapus"], [aria-label^="Remove"], [aria-label^="Delete"]):not([data-slot="button"])::after {
   content: "";
   position: absolute;
   inset: -12px;
@@ -144,8 +152,8 @@
  * are big enough for a finger.
  */
 .lite-character > div {
-  padding: 0.5rem 0.75rem 1.5rem;
-  gap: 1rem;
+  padding: 8px 12px 24px;
+  gap: 16px;
 }
 .lite-character [role="tablist"] {
   max-width: 100%;
@@ -159,7 +167,11 @@
 .lite-character [role="tab"] {
   flex-shrink: 0;
 }
-.lite-character button[aria-label^="Warna"] {
-  width: 1.5rem;
-  height: 1.5rem;
+.lite-character [data-swatches] [role="radio"] {
+  width: 24px;
+  height: 24px;
+}
+/* Deleting the character: red, so it isn't taken for an ordinary action. */
+.lite-character header .lucide-trash-2 {
+  color: var(--destructive);
 }

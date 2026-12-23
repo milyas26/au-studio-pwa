@@ -7,14 +7,36 @@
 @source "./";
 @source "../../app/src/features/simulator";
 @source "../../app/src/components/app-icon";
+/*
+ * Text sizes, in rem: they follow the phone's own text size (Android: <meta name="text-scale">;
+ * iPhone: platform/followTextSize). Spacing and icons stay in px, so larger text gets the room.
+ */
+@theme {
+  --text-caption: 0.75rem;
+  --text-note: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-lead: 0.9375rem;
+  --text-title: 1.0625rem;
+  --text-head: 1.25rem;
+  --text-display: 1.5rem;
+  --text-hero: 1.875rem;
+}
+
+/* A phone held sideways. */
+@custom-variant sideways (@media (orientation: landscape) and (max-height: 500px));
 
 :root {
+  /* px, not rem: also keeps the simulated phone, and so the downloaded picture, the same at any text size. */
+  --spacing: 4px;
+  --radius: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   /* Height of the on-screen keyboard (lib/keyboard.ts); 0 when it is closed. */
   --keyboard: 0px;
+  /* Where notifications sit: above the tab bar, the toolbar, "Workspace baru" or "Tambah pesan" (up to 76px), and the keyboard. */
+  --toast-bottom: calc(max(var(--safe-bottom), var(--keyboard)) + 84px);
   /*
    * Lite is a phone app: on a tablet or laptop it stays a phone-wide column in the middle.
    * --app-gutter is the empty space on each side (0 on a phone); fixed bars and buttons use it.
@@ -23,8 +45,16 @@
    */
   --app-w: 480px;
   --app-gutter: max(0px, calc((100% - var(--app-w)) / 2));
+  /* Darker than the studio's: red text here also sits on its own pale tint, at 14px (WCAG AA, 4.5:1). */
+  --destructive: oklch(0.53 0.2 27);
+  --coral: #c2322a;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Lihat's bar: the picture's size above Bagikan and Unduh (92px); over it the arrows to the next block (56px) stay free too. */
+:root:has(.lite-export-bar) {
+  --toast-bottom: calc(var(--safe-bottom) + 154px);
 }
 
 .dark {
@@ -59,7 +89,7 @@
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     /* The studio's type scale (body text 14px): compact, the same sizes as on the laptop. */
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.4;
   }
   /* iPhone would zoom in on fields under 16px; main.tsx stops that (lockFieldZoom), so fields keep the studio's sizes. */
@@ -81,6 +111,11 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Something still loading (ui/loading.tsx): shown after a moment, so what loads at once doesn't flash. */
+.late {
+  animation: fade-in 120ms ease-out 200ms backwards;
 }
 
 /* Bottom sheets (ui/sheet.tsx): a native <dialog>, so focus, Escape and the screen reader's modal come for free. */
@@ -105,11 +140,6 @@ dialog.sheet[open] {
 dialog.sheet.sheet-plain {
   background: var(--background);
 }
-/* A sheet that is the screen's first view (Pratinjau of a tapped block): there at once, no slide. */
-dialog.sheet.sheet-instant[open],
-dialog.sheet.sheet-instant::backdrop {
-  animation: none;
-}
 dialog.sheet::backdrop {
   background: oklch(0 0 0 / 0.38);
   animation: fade-in 220ms ease-out;
@@ -123,6 +153,13 @@ dialog.sheet::backdrop {
   from {
     opacity: 0;
   }
+}
+
+/* A notification's button grows with the text (sonner has it at 12px). */
+[data-sonner-toast][data-styled="true"] [data-button] {
+  height: auto;
+  min-height: 24px;
+  font-size: 0.75rem;
 }
 
 .scrollbar-none {
@@ -143,5 +180,5 @@ dialog.sheet::backdrop {
   right: var(--app-gutter);
 }
 .lite-fixed-right {
-  right: calc(var(--app-gutter) + 1rem);
+  right: calc(var(--app-gutter) + 16px);
 }

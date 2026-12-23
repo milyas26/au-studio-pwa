@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type ComponentType } from "react";
+import { SheetLoading } from "./loading";
 
 /**
  * A sheet whose code loads the first time it opens, not with the screen under it (Lite 02 budget).
@@ -12,7 +13,7 @@ export function lazyWhenOpen<P extends { open: boolean }>(load: () => Promise<Co
     if (props.open && !seen) setSeen(true);
     if (!seen) return null;
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={props.open ? <SheetLoading /> : null}>
         <Lazy {...props} />
       </Suspense>
     );

@@ -15,8 +15,8 @@ const variants: Record<Variant, string> = {
 
 const sizes: Record<Size, string> = {
   // iOS button sizes: medium 36pt, large 44pt with 12pt corners.
-  md: "min-h-9 px-3.5 text-[14px] rounded-[10px]",
-  lg: "min-h-11 px-5 text-[15px] rounded-xl w-full",
+  md: "min-h-9 px-3.5 text-body rounded-[10px]",
+  lg: "min-h-11 px-5 text-lead rounded-xl w-full",
   icon: "size-11 rounded-full shrink-0",
 };
 

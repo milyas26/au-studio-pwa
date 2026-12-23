@@ -26,6 +26,26 @@ export function lockFieldZoom() {
   if (meta && !meta.content.includes("maximum-scale")) meta.content += ", maximum-scale=1";
 }
 
+/**
+ * Text as large as the person set it on their iPhone (Settings, Display, Text Size), up to twice
+ * the normal size. Safari only tells through its own font names: the body text is 17px normally.
+ * Android does this by itself (<meta name="text-scale"> in index.html).
+ */
+export function followTextSize() {
+  if (!isIOS() || !CSS.supports("font", "-apple-system-body")) return;
+  const measure = () => {
+    const probe = document.createElement("span");
+    probe.style.cssText = "font:-apple-system-body;position:absolute";
+    document.body.append(probe);
+    const scale = parseFloat(getComputedStyle(probe).fontSize) / 17;
+    probe.remove();
+    document.documentElement.style.fontSize = scale > 1 ? `${16 * Math.min(2, scale)}px` : "";
+  };
+  measure();
+  // Changed in Settings while the app was open.
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && measure());
+}
+
 /* -------------------------------------------------------------------- files */
 
 export type SaveResult = "shared" | "saved" | "cancelled";

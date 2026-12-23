@@ -1,13 +1,13 @@
-import { tr } from "@/lib/ui-language";
+import { tr, uiCount } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
 import type { Project } from "@/types/story";
-import { navigate } from "~/lib/router";
+import { navigate, whenSettled } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
-import { NotFound } from "~/ui/not-found";
+import { WorkspaceNotFound } from "~/ui/not-found";
 import { Loading } from "~/ui/loading";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
-import { UnsavedBar } from "~/features/drafts/drafts";
-import { phoneOwnerId, useWorkspace } from "~/features/workspace/use-workspace";
+import { StatusBar } from "~/features/sync/status-bar";
+import { scenesOwned, useWorkspace } from "~/features/workspace/use-workspace";
 
 // The studio's character editor loads only when a character is opened.
 const StudioCharacterEditor = lazy(() => import("~/features/characters/studio-character-editor"));
@@ -33,22 +33,31 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
 
   // Deleted from its own editor: back to the list instead of "tidak ditemukan".
   useEffect(() => {
-    if (gone) navigate({ name: "workspace", projectId, tab: "karakter" }, { replace: true });
+    if (!gone) return;
+    // Deleted from the studio's dialog: its history entry goes first (studio-overlays).
+    const t = setTimeout(() => whenSettled(() => navigate({ name: "workspace", projectId, tab: "karakter" }, { replace: true })), 0);
+    return () => clearTimeout(t);
   }, [gone, projectId]);
 
-  if (!project || !character) return gone ? null : <NotFound what={tr("Karakter")} />;
+  if (!project) return <WorkspaceNotFound />;
+  if (!character) return null;
 
   const name = character.displayName || character.name;
-  const pov = phoneOwnerId(project) === character.id;
+  const owned = scenesOwned(project, character.id);
   const { chats, messages } = usage(project, character.id);
 
   return (
     <>
-      <TopBar title={name} back={tr("Karakter")} action={readOnly && <ReadOnlyBadge />} bar={<UnsavedBar projectId={projectId} />} />
+      <TopBar
+        title={name}
+        back={tr("Karakter")}
+        action={readOnly && <ReadOnlyBadge />}
+        bar={<StatusBar projectId={projectId} />}
+      />
       <main className="pb-[calc(24px+var(--safe-bottom))]">
-        <p className="mx-3 mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground">
-          {pov && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">{tr("Pemilik HP")}</span>}
-          {tr("Di cerita ini:")} {chats} chat · {messages} {tr("pesan")}
+        <p className="mx-3 mt-1 flex items-center gap-1.5 text-caption text-muted-foreground">
+          {owned > 0 && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">{tr("Pemilik HP")}</span>}
+          {tr("Di cerita ini:")} {uiCount(chats, "chat")} · {uiCount(messages, "pesan")}
         </p>
         <Suspense fallback={<Loading />}>
           <StudioCharacterEditor project={project} character={character} readOnly={readOnly} />

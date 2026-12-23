@@ -45,7 +45,7 @@ export function SignInButton({ onSignedIn, label = tr("Masuk dengan Google"), pr
       onClick={run}
       disabled={working}
       aria-busy={working}
-      className={primary ? "min-h-12 rounded-2xl text-[16px] shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]" : "border bg-surface text-foreground"}
+      className={primary ? "min-h-12 rounded-2xl text-lead shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]" : "border bg-surface text-foreground"}
     >
       {working ? (
         <Loader2 aria-hidden className="size-5 animate-spin" />
@@ -71,12 +71,15 @@ export function SignInSheet({
   title = tr("Masuk untuk membuat workspace"),
   description = tr("Workspace tersimpan di akunmu, jadi bisa dilanjutkan di laptop lewat app.hubbit.city."),
   onSignedIn,
+  note = tr("Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo."),
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
   description?: string;
   onSignedIn?: () => void;
+  /** Under the button; null for none. */
+  note?: string | null;
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={title} description={description}>
@@ -87,7 +90,7 @@ export function SignInSheet({
             onSignedIn?.();
           }}
         />
-        <p className="text-center text-[12px] text-muted-foreground">{tr("Gratis. Tanpa akun, kamu tetap bisa melihat dan mengunduh workspace demo.")}</p>
+        {note && <p className="text-center text-caption text-muted-foreground">{note}</p>}
       </div>
     </Sheet>
   );

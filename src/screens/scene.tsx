@@ -1,6 +1,6 @@
-import { tr } from "@/lib/ui-language";
+import { doneLabel, tr } from "@/lib/ui-language";
 import { lazy, Suspense, useState } from "react";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, ListOrdered, Pencil, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { StoryBlock, StoryBlockType } from "@/types/story";
@@ -9,22 +9,24 @@ import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { haptic } from "~/platform";
 import { TopBar } from "~/ui/top-bar";
-import { Button } from "~/ui/button";
-import { EmptyState } from "~/ui/empty-state";
 import { Segmented } from "~/ui/segmented";
 import { BottomToolbar, TOOLBAR_SPACE, AddButton } from "~/ui/toolbar";
-import { NotFound } from "~/ui/not-found";
+import { PartNotFound, WorkspaceNotFound } from "~/ui/not-found";
 import { ActionSheet } from "~/ui/action-sheet";
+import { PromptSheet } from "~/ui/prompt-sheet";
+import { useGuestGate } from "@/features/account/guest-gate";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { BlockRow } from "~/features/blocks/block-row";
 import { BlockPicker } from "~/features/blocks/block-picker";
 import { noteBlockType } from "~/features/blocks/recent";
 import { isLiteBlock } from "~/features/blocks/supported";
+import { EmptyScene } from "~/features/scene/empty-scene";
+import { PovAvatar } from "~/features/scene/pov-avatar";
+import { SceneInfoSheet } from "~/features/scene/scene-info-sheet";
 import { SceneSwitcher } from "~/features/scene/scene-switcher";
 import { ReorderList } from "~/features/blocks/reorder-list";
-import { openWithPreview } from "~/features/editor/editor-actions";
-import { UnsavedBar } from "~/features/drafts/drafts";
+import { StatusBar } from "~/features/sync/status-bar";
 import { Loading } from "~/ui/loading";
 
 // The phone screens (simulator apps) load only when Lihat is opened.
@@ -64,12 +66,15 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
   const { project, readOnly } = useWorkspace(projectId);
   const found = findScene(project, sceneId);
   const [mode, setMode] = useMode(sceneId);
-  const [sheet, setSheet] = useState<"switch" | "picker" | null>(null);
+  const [sheet, setSheet] = useState<"switch" | "picker" | "owner" | null>(null);
   const [actionsFor, setActionsFor] = useState<StoryBlock | null>(null);
+  /** From that menu: another sheet about the same block. */
+  const [follow, setFollow] = useState<{ sheet: "label" | "position"; block: StoryBlock } | null>(null);
   const [viewFrom, setViewFrom] = useState<string | undefined>();
   const [ordering, setOrdering] = useState(false);
 
-  if (!project || !found) return <NotFound what="Scene" />;
+  if (!project) return <WorkspaceNotFound />;
+  if (!found) return <PartNotFound what="Scene" project={project} to={{ name: "workspace", projectId, tab: "cerita" }} action={tr("Buka workspace")} />;
   const { scene } = found;
   const store = useWorkspaceStore.getState;
 
@@ -78,7 +83,6 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
       setViewFrom(block.id);
       return setMode("lihat");
     }
-    openWithPreview(block.id);
     navigate({ name: "block", projectId, sceneId, blockId: block.id });
   };
 
@@ -93,7 +97,32 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
 
   const duplicate = (block: StoryBlock) => {
     store().duplicateBlock(block.id);
+    // Past the limit of a workspace without an account: LimitGate asks instead.
+    if (useGuestGate.getState().open) return;
     toast.success(tr("Blok diduplikat"));
+  };
+
+  const nameOf = (block: StoryBlock) => block.label || blockRegistry[block.type].label;
+  const indexOf = (block: StoryBlock) => scene.blocks.findIndex((b) => b.id === block.id);
+  const moveTo = (block: StoryBlock, to: number) => {
+    store().moveBlock(sceneId, indexOf(block), to);
+    haptic("light");
+    toast(tr("$0 pindah ke posisi $1", nameOf(block), to + 1), { id: "lite-moved" });
+  };
+
+  /** The "…" menu: everything about a block without opening it or dragging it. */
+  const blockActions = (block: StoryBlock) => {
+    const at = indexOf(block);
+    const count = scene.blocks.length;
+    return [
+      { label: tr("Edit"), icon: <Pencil />, onSelect: () => navigate({ name: "block", projectId, sceneId, blockId: block.id }) },
+      { label: tr("Ganti label"), icon: <Tag />, onSelect: () => setFollow({ sheet: "label", block }) },
+      ...(at > 0 ? [{ label: tr("Pindah ke atas"), icon: <ArrowUp />, onSelect: () => moveTo(block, at - 1) }] : []),
+      ...(at < count - 1 ? [{ label: tr("Pindah ke bawah"), icon: <ArrowDown />, onSelect: () => moveTo(block, at + 1) }] : []),
+      ...(count > 2 ? [{ label: tr("Pindah ke posisi…"), icon: <ListOrdered />, onSelect: () => setFollow({ sheet: "position", block }) }] : []),
+      { label: tr("Duplikat"), icon: <Copy />, onSelect: () => duplicate(block) },
+      { label: tr("Hapus blok"), icon: <Trash2 />, destructive: true, onSelect: () => remove(block), hint: tr("Bisa diurungkan selama 5 detik") },
+    ];
   };
 
   /** Deleted at once, with Urungkan for 5 seconds (puts it back in the same place). */
@@ -101,7 +130,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
     const index = scene.blocks.findIndex((b) => b.id === block.id);
     store().deleteBlock(block.id);
     haptic("warning");
-    toast(tr("$0 dihapus", block.label || blockRegistry[block.type].label), {
+    toast(tr("$0 dihapus", nameOf(block)), {
       duration: 5000,
       action: {
         label: tr("Urungkan"),
@@ -121,10 +150,16 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
         action={
           <>
             {readOnly && <ReadOnlyBadge />}
+            {!readOnly && project.characters.length > 0 && (
+              <button type="button" onClick={() => setSheet("owner")} aria-haspopup="dialog" className="flex size-11 shrink-0 items-center justify-center rounded-full active:opacity-60">
+                <PovAvatar project={project} sceneId={sceneId} size={30} />
+                <span className="sr-only">{tr("Ganti pemilik HP")}</span>
+              </button>
+            )}
             <ModeToggle mode={mode} onChange={setMode} />
           </>
         }
-        bar={<UnsavedBar projectId={projectId} />}
+        bar={<StatusBar projectId={projectId} />}
       />
       {mode === "lihat" ? (
         <Suspense fallback={<Loading />}>
@@ -133,30 +168,19 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
       ) : (
         <main className={cn("pt-1", TOOLBAR_SPACE)}>
           {scene.blocks.length === 0 ? (
-            <EmptyState
-              icon={<Plus className="size-7" />}
-              title={tr("Scene ini masih kosong")}
-              text={tr("Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh.")}
-              action={
-                !readOnly && (
-                  <Button onClick={() => setSheet("picker")}>
-                    {tr("Tambah blok pertama")}
-                  </Button>
-                )
-              }
-            />
+            <EmptyScene onAdd={readOnly ? undefined : () => setSheet("picker")} />
           ) : (
             <>
             {!readOnly && scene.blocks.length > 1 && (
               <div className="flex items-center justify-between pr-2 pl-4">
-                <p className="text-[12px] text-muted-foreground">{ordering ? tr("Tarik pegangan di kanan untuk memindah") : tr("$0 blok", scene.blocks.length)}</p>
+                <p className="text-caption text-muted-foreground">{ordering ? tr("Tarik pegangan di kanan untuk memindah") : tr("$0 blok", scene.blocks.length)}</p>
                 <button
                   type="button"
                   aria-pressed={ordering}
                   onClick={() => setOrdering(!ordering)}
-                  className="min-h-11 rounded-lg px-2 text-[13px] font-semibold text-brand active:opacity-60"
+                  className="min-h-11 rounded-lg px-2 text-note font-semibold text-brand active:opacity-60"
                 >
-                  {ordering ? tr("Selesai") : tr("Atur urutan")}
+                  {ordering ? doneLabel() : tr("Atur urutan")}
                 </button>
               </div>
             )}
@@ -188,17 +212,34 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
         </main>
       )}
       <SceneSwitcher open={sheet === "switch"} onClose={() => setSheet(null)} project={project} sceneId={sceneId} readOnly={readOnly} />
+      <SceneInfoSheet open={sheet === "owner"} onClose={() => setSheet(null)} project={project} scene={scene} atOwner />
       <BlockPicker open={sheet === "picker"} onClose={() => setSheet(null)} onPick={add} />
       <ActionSheet
         open={!!actionsFor}
         onClose={() => setActionsFor(null)}
-        title={actionsFor ? actionsFor.label || blockRegistry[actionsFor.type].label : ""}
+        title={actionsFor ? nameOf(actionsFor) : ""}
+        actions={actionsFor ? blockActions(actionsFor) : []}
+      />
+      <PromptSheet
+        open={follow?.sheet === "label"}
+        onClose={() => setFollow(null)}
+        title={tr("Ganti label")}
+        label={tr("Label blok (opsional)")}
+        initial={follow?.block.label ?? ""}
+        placeholder={follow ? blockRegistry[follow.block.type].label : undefined}
+        optional
+        onSubmit={(label) => follow && store().updateBlock(follow.block.id, (b) => void (b.label = label))}
+      />
+      <ActionSheet
+        open={follow?.sheet === "position"}
+        onClose={() => setFollow(null)}
+        title={tr("Pindah ke posisi…")}
+        description={follow ? tr("$0 mengambil tempat blok yang dipilih.", nameOf(follow.block)) : undefined}
         actions={
-          actionsFor
-            ? [
-                { label: tr("Duplikat"), icon: <Copy />, onSelect: () => duplicate(actionsFor) },
-                { label: tr("Hapus blok"), icon: <Trash2 />, destructive: true, onSelect: () => remove(actionsFor), hint: tr("Bisa diurungkan selama 5 detik") },
-              ]
+          follow
+            ? scene.blocks
+                .map((b, i) => ({ id: b.id, label: `${i + 1}. ${nameOf(b)}`, onSelect: () => moveTo(follow.block, i) }))
+                .filter((a) => a.id !== follow.block.id)
             : []
         }
       />

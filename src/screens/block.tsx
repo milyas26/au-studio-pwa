@@ -1,12 +1,12 @@
 import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
-import { setOpenCharacters } from "@/components/form/open-characters";
 import { blockRegistry } from "@/features/content-blocks/registry";
 import type { StoryBlock } from "@/types/story";
 import { goBack, navigate } from "~/lib/router";
 import { leaveThen } from "~/features/drafts/drafts";
+import { StatusBar } from "~/features/sync/status-bar";
 import { TopBar } from "~/ui/top-bar";
-import { NotFound } from "~/ui/not-found";
+import { PartNotFound, WorkspaceNotFound } from "~/ui/not-found";
 import { Loading } from "~/ui/loading";
 import { findScene, useWorkspace } from "~/features/workspace/use-workspace";
 import { isLiteBlock } from "~/features/blocks/supported";
@@ -15,10 +15,6 @@ import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 
 // The studio's editors load only when a block is opened.
 const StudioEditor = lazy(() => import("~/features/editor/studio-editor"));
-
-// "Tambah karakter baru" in the editor opens tab Karakter. It is a step of writing the block, not
-// leaving it: no question, and the edits stay as an unsaved draft.
-setOpenCharacters((projectId) => navigate({ name: "workspace", projectId, tab: "karakter" }));
 
 /**
  * A block's editor: for every type the studio's own (Simple/Advanced, the same fields as on the
@@ -34,8 +30,9 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
     if (unsupported) navigate({ name: "scene", projectId, sceneId }, { replace: true });
   }, [unsupported, projectId, sceneId]);
 
-  if (!project || !found) return <NotFound what="Scene" />;
-  if (!block) return <NotFound what={tr("Blok")} />;
+  if (!project) return <WorkspaceNotFound />;
+  if (!found) return <PartNotFound what="Scene" project={project} to={{ name: "workspace", projectId, tab: "cerita" }} action={tr("Buka workspace")} />;
+  if (!block) return <PartNotFound what={tr("Blok")} project={project} to={{ name: "scene", projectId, sceneId }} action={tr("Buka scene")} />;
   if (unsupported) return null;
 
   return (
@@ -48,9 +45,10 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
         action={
           <>
             {readOnly && <ReadOnlyBadge />}
-            <EditorActions project={project} scene={found.scene} block={block} />
+            <EditorActions project={project} scene={found.scene} block={block} readOnly={readOnly} />
           </>
         }
+        bar={<StatusBar projectId={projectId} editor />}
       />
       <Suspense fallback={<Loading />}>
         <StudioEditor project={project} block={block} sceneId={sceneId} readOnly={readOnly} />

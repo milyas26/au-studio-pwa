@@ -2,7 +2,7 @@ import { tr, uiCount } from "@/lib/ui-language";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { isDemoProject, useWorkspaceStore } from "@/stores/workspace-store";
-import { unsavedOf, useUnsaved } from "@/features/drafts/unsaved";
+import { unsavedOf } from "@/features/drafts/unsaved";
 import { currentRoute, leaves, navigate, setBackGuard, whenSettled } from "~/lib/router";
 import { Sheet } from "~/ui/sheet";
 import { Button } from "~/ui/button";
@@ -11,7 +11,7 @@ import { countChanges } from "./changes";
 /**
  * Simpan, as in the studio (features/drafts): edits are a draft, kept on this phone, until they
  * are saved; only the saved version goes to the account. While there are any, the workspace, its
- * scenes and characters show UnsavedBar with Simpan; a block's editor has Selesai. "Simpan
+ * scenes and characters show StatusBar (features/sync) with Simpan; a block's editor has Selesai. "Simpan
  * perubahan?" is the safety net: asked when leaving a block's editor (about that block) and when
  * leaving the workspace (about all of it), by Kembali and by the system's back alike.
  */
@@ -78,7 +78,7 @@ function discardWithUndo(projectId: string, blockId?: string) {
         // Edited, deleted or synced meanwhile: putting the old draft back would undo that too.
         if (current() !== after) return toast.error(tr("Tidak bisa diurungkan, workspace sudah berubah."));
         useWorkspaceStore.setState((s) => ({ projects: { ...s.projects, [projectId]: draft } }));
-        // Back to the workspace, where UnsavedBar shows the draft is there again.
+        // Back to the workspace, where StatusBar shows the draft is there again.
         const route = currentRoute();
         if (!("projectId" in route) || route.projectId !== projectId) navigate({ name: "workspace", projectId, tab: "cerita" });
       },
@@ -117,22 +117,6 @@ setBackGuard((from, to) => {
   return (go) => useLeave.setState({ request: { ...left, go } });
 });
 
-/** "Belum disimpan · Simpan" under a screen's header, only while the workspace has unsaved edits. */
-export function UnsavedBar({ projectId }: { projectId: string }) {
-  const { any } = useUnsaved(projectId);
-  if (!any || isDemoProject(projectId)) return null;
-  return (
-    <div className="flex items-center justify-between border-y bg-surface pr-1.5 pl-4">
-      <p role="status" className="text-[13px]">
-        {tr("Belum disimpan")}
-      </p>
-      <button type="button" onClick={() => saveWorkspace(projectId)} className="min-h-11 rounded-lg px-2.5 text-[14px] font-semibold text-brand active:opacity-60">
-        {tr("Simpan")}
-      </button>
-    </div>
-  );
-}
-
 /** The "Simpan perubahan?" sheet; mounted once (main.tsx). */
 export function LeaveHost() {
   const request = useLeave((s) => s.request);
@@ -151,6 +135,7 @@ export function LeaveHost() {
       onClose={() => answer("stay")}
       title={tr("Simpan perubahan?")}
       description={request ? describe(request) : undefined}
+      hideClose
     >
       <div className="flex flex-col gap-2 pt-2">
         <Button size="lg" onClick={() => answer("save")}>

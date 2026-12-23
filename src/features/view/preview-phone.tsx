@@ -28,7 +28,7 @@ function useFitScale() {
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setScale(Math.max(0.3, Math.min(1, (width - 8) / OUTER_W, (height - 8) / OUTER_H)));
+      setScale(Math.max(0.2, Math.min(1, (width - 8) / OUTER_W, (height - 8) / OUTER_H)));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -95,8 +95,9 @@ export function PreviewPhone({
   const story = { project, revealed: built.revealed, owner: project.characters.find((c) => c.id === built.ownerId), storyTime: built.storyTime };
 
   return (
-    <div className="flex h-full flex-col">
-      <div ref={ref} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+    // A phone on its side: the picture on the left, the controls beside it instead of under it.
+    <div className="flex h-full flex-col sideways:flex-row">
+      <div ref={ref} className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
         <div ref={phoneRef} className="relative" style={{ width: OUTER_W * scale, height: OUTER_H * scale }}>
           {/* The block shown here is the one whose story stickers can be moved (the studio uses its editor selection). */}
           <StoryEditTarget.Provider value={capturing ? null : block.id}>
@@ -122,8 +123,10 @@ export function PreviewPhone({
         </div>
       </div>
 
-      {nav}
-      <ExportBar sizeId={sizeId} onSize={setSizeId} capture={capture} />
+      <div className="shrink-0 sideways:flex sideways:w-2/3 sideways:flex-col sideways:justify-center">
+        {nav}
+        <ExportBar sizeId={sizeId} onSize={setSizeId} capture={capture} />
+      </div>
     </div>
   );
 }

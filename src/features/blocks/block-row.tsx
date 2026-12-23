@@ -21,7 +21,7 @@ function safeSummary(block: StoryBlock, project: Project): string {
 
 /**
  * One block in the scene list: app icon, type, a line of its content. Swipe left shows Duplikat
- * and Hapus (the "…" button offers the same, for screen readers and people who don't swipe).
+ * and Hapus (shortcuts: the "…" button has every action, for screen readers and people who don't swipe).
  * A type this Lite build doesn't know (a newer studio) shows "Edit di desktop" and opens in Lihat.
  */
 export function BlockRow({
@@ -90,7 +90,7 @@ export function BlockRow({
               setDx(0);
               onDuplicate();
             }}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-[12px] font-medium"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-secondary text-caption font-medium"
           >
             <Copy aria-hidden className="size-5" />
             {tr("Duplikat")}
@@ -102,7 +102,7 @@ export function BlockRow({
               setDx(0);
               onDelete();
             }}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-[12px] font-medium text-white"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-caption font-medium text-white"
           >
             <Trash2 aria-hidden className="size-5" />
             {tr("Hapus")}
@@ -129,8 +129,8 @@ export function BlockRow({
         >
           <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", !supported && "opacity-50")} />
           <span className="min-w-0 flex-1">
-            <span className={cn("block truncate text-[14px] font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
-            <span className="block truncate text-[12px] text-muted-foreground">{supported ? summary : tr("Edit di desktop · $0", summary)}</span>
+            <span className={cn("block truncate text-body font-medium", !supported && "text-muted-foreground")}>{block.label || def.label}</span>
+            <span className="block truncate text-caption text-muted-foreground">{supported ? summary : tr("Edit di desktop · $0", summary)}</span>
           </span>
         </button>
         {!readOnly && supported && (

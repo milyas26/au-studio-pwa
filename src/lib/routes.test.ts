@@ -19,9 +19,10 @@ test("every route survives a round trip through its URL", () => {
   for (const route of routes) assert.deepEqual(parse(pathOf(route)), route);
 });
 
-test("unknown paths open Beranda", () => {
-  assert.deepEqual(parse("/nope"), { name: "home" });
-  assert.deepEqual(parse("/w"), { name: "home" });
+test("unknown paths are lost, with Beranda one level up", () => {
+  for (const path of ["/nope", "/w", "/ngawur/x", "/w/%E0"]) assert.deepEqual(parse(path), { name: "lost", path });
+  assert.deepEqual(parentOf({ name: "lost", path: "/nope" }), { name: "home" });
+  assert.deepEqual(parse("/index.html"), { name: "home" });
 });
 
 test("ids with odd characters are escaped", () => {

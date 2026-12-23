@@ -1,36 +1,27 @@
 import { uiCount, tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Clock, Info, MapPin, MoreHorizontal, Pencil, Plus, Smartphone, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, MapPin, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { getCharacter, getScenePov } from "@/stores/selectors";
 import type { Chapter, Project, Scene } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { ActionSheet } from "~/ui/action-sheet";
 import { PromptSheet } from "~/ui/prompt-sheet";
-import { AddButton } from "~/ui/toolbar";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
 import { storyTimeLabel } from "~/lib/format";
-import { Avatar } from "~/features/account/avatar";
-import { avatarSrc } from "~/features/characters/avatar-src";
+import { PovAvatar } from "~/features/scene/pov-avatar";
+import { chapterLabel } from "./chapter-label";
 import { SceneInfoSheet } from "~/features/scene/scene-info-sheet";
 
 type Target = { kind: "chapter"; chapter: Chapter } | { kind: "scene"; chapter: Chapter; scene: Scene };
 type Open = { sheet: "actions" | "rename" | "delete" | "info"; target: Target } | null;
 
-/** "Bab 2 · Hujan". A title that already starts with "Bab 2" is shown as it is (no "Bab 2 · Bab 2 · Hujan"). */
-const chapterLabel = (title: string, n: number) => {
-  const t = title.trim();
-  if (!t) return tr("Bab $0", n);
-  return /^bab\s*\d+\b/i.test(t) ? t : tr("Bab $0 · $1", n, t);
-};
-
 /** Where and when, as small labelled bits under the title. */
 function SceneMeta({ scene }: { scene: Scene }) {
   const time = storyTimeLabel(scene.storyTime);
   return (
-    <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted-foreground">
+    <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-muted-foreground">
       {scene.location && (
         <span className="flex min-w-0 items-center gap-1">
           <MapPin aria-hidden className="size-3.5 shrink-0" />
@@ -44,29 +35,6 @@ function SceneMeta({ scene }: { scene: Scene }) {
         </span>
       )}
       <span className="tabular-nums">{uiCount(scene.blocks.length, "blok")}</span>
-    </span>
-  );
-}
-
-/** Whose phone the scene shows, as their picture with a small phone badge. Faded when it follows an earlier scene. */
-function PovAvatar({ project, scene }: { project: Project; scene: Scene }) {
-  const pov = getScenePov(project, scene.id);
-  const c = getCharacter(project, pov.id);
-  if (!c) {
-    return (
-      <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-        <Smartphone className="size-4.5" />
-      </span>
-    );
-  }
-  const name = c.displayName || c.name;
-  return (
-    <span className="relative shrink-0" title={tr("HP $0$1", name, pov.inherited ? " " + tr("(ikut scene sebelumnya)") : "")}>
-      <Avatar name={name} src={avatarSrc(project, c)} color={c.color} size={40} className={cn(pov.inherited && "opacity-55")} />
-      <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-[18px] items-center justify-center rounded-full bg-surface ring-2 ring-surface">
-        <Smartphone className="size-3 text-muted-foreground" />
-      </span>
-      <span className="sr-only">{tr("Sudut pandang: $0$1.", name, pov.inherited ? tr(", ikut scene sebelumnya") : "")}</span>
     </span>
   );
 }
@@ -107,14 +75,12 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
   const actions =
     target?.kind === "chapter"
       ? [
-          { label: tr("Tambah scene"), icon: <Plus />, onSelect: () => addScene(target.chapter.id) },
           { label: tr("Ganti nama bab"), icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
           ...(project.chapters.length > 1 ? [{ label: tr("Hapus bab"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
         ]
       : target?.kind === "scene"
         ? [
-            { label: tr("Info scene"), icon: <Info />, hint: tr("Judul, ringkasan, lokasi, waktu, sudut pandang"), onSelect: () => setOpen({ sheet: "info", target }) },
-            { label: tr("Ganti nama scene"), icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
+            { label: tr("Judul & info scene"), icon: <Pencil />, hint: tr("Ringkasan, lokasi, waktu, pemilik HP"), onSelect: () => setOpen({ sheet: "info", target }) },
             ...(target.chapter.scenes.length > 1 ? [{ label: tr("Hapus scene"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
           ]
         : [];
@@ -135,10 +101,10 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                 className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left active:opacity-60"
               >
                 <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isFolded && "-rotate-90")} />
-                <span id={`${listId}-title`} className="min-w-0 truncate text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span id={`${listId}-title`} className="min-w-0 truncate text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                   {chapterLabel(chapter.title, ci + 1)}
                 </span>
-                <span className="shrink-0 text-[12px] text-muted-foreground/70 tabular-nums">{uiCount(chapter.scenes.length, "scene")}</span>
+                <span className="shrink-0 text-caption text-muted-foreground tabular-nums">{uiCount(chapter.scenes.length, "scene")}</span>
               </button>
               {!readOnly && <MoreButton label={tr("Aksi untuk bab $0", chapter.title)} onClick={() => setOpen({ sheet: "actions", target: { kind: "chapter", chapter } })} />}
             </div>
@@ -151,13 +117,13 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                       onClick={() => navigate({ name: "scene", projectId: project.id, sceneId: scene.id })}
                       className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 text-left active:bg-accent"
                     >
-                      <PovAvatar project={project} scene={scene} />
+                      <PovAvatar project={project} sceneId={scene.id} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="flex min-w-0 items-baseline gap-1.5">
-                          <span className="shrink-0 text-[12px] font-medium text-muted-foreground tabular-nums">{si + 1}.</span>
-                          <span className="truncate text-[15px] font-medium">{scene.title || tr("Scene tanpa judul")}</span>
+                          <span className="shrink-0 text-caption font-medium text-muted-foreground tabular-nums">{si + 1}.</span>
+                          <span className="truncate text-lead font-medium">{scene.title || tr("Scene tanpa judul")}</span>
                         </span>
-                        {scene.summary && <span className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">{scene.summary}</span>}
+                        {scene.summary && <span className="line-clamp-2 text-note leading-snug text-muted-foreground">{scene.summary}</span>}
                         <SceneMeta scene={scene} />
                       </span>
                       {readOnly && <ChevronRight aria-hidden className="mr-3 size-4.5 shrink-0 text-muted-foreground/60" />}
@@ -169,15 +135,26 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
                     )}
                   </li>
                 ))}
+                {!readOnly && (
+                  <li>
+                    <button type="button" onClick={() => addScene(chapter.id)} aria-label={tr("Scene baru di $0", chapterLabel(chapter.title, ci + 1))} className="flex min-h-12 w-full items-center gap-3 pl-3.5 text-left text-lead font-semibold text-brand active:bg-accent">
+                      <span aria-hidden className="flex w-10 justify-center">
+                        <Plus className="size-5" strokeWidth={2.4} />
+                      </span>
+                      {tr("Scene baru")}
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
           </section>
         );
       })}
       {!readOnly && (
-        <div className="px-4">
-          <AddButton onClick={addChapter}>{tr("Bab baru")}</AddButton>
-        </div>
+        <button type="button" onClick={addChapter} className="flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-body font-medium text-muted-foreground active:opacity-60">
+          <Plus aria-hidden className="size-4.5" />
+          {tr("Bab baru")}
+        </button>
       )}
 
       <ActionSheet
@@ -190,12 +167,11 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
       <PromptSheet
         open={open?.sheet === "rename"}
         onClose={close}
-        title={target?.kind === "chapter" ? tr("Ganti nama bab") : tr("Ganti nama scene")}
+        title={tr("Ganti nama bab")}
         label={tr("Nama")}
-        initial={target?.kind === "chapter" ? target.chapter.title : target?.kind === "scene" ? target.scene.title : ""}
+        initial={target?.kind === "chapter" ? target.chapter.title : ""}
         onSubmit={(title) => {
           if (target?.kind === "chapter") store().updateChapter(target.chapter.id, (c) => void (c.title = title));
-          if (target?.kind === "scene") store().updateScene(target.scene.id, (s) => void (s.title = title));
         }}
       />
       <ConfirmSheet

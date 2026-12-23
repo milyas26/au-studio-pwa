@@ -41,7 +41,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
         <ChevronLeft aria-hidden className="size-6" />
       </button>
       <div className="min-w-0 flex-1 text-center">
-        <p className="truncate text-[13px] font-medium">{label}</p>
+        <p className="truncate text-note font-medium">{label}</p>
         {blocks.length > 1 && blocks.length <= 20 ? (
           <div aria-hidden className="mt-1 flex items-center justify-center gap-1.5">
             {blocks.map((b, i) => (
@@ -49,7 +49,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
             ))}
           </div>
         ) : (
-          <p className="text-[12px] text-muted-foreground tabular-nums">
+          <p className="text-caption text-muted-foreground tabular-nums">
             {at + 1} / {blocks.length}
           </p>
         )}

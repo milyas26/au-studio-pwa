@@ -1,5 +1,6 @@
 import { tr } from "@/lib/ui-language";
-import { useId, useState, type ReactNode } from "react";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { getCharacter, getScenePov } from "@/stores/selectors";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -10,11 +11,11 @@ import { cn } from "~/lib/cn";
 import { Avatar } from "~/features/account/avatar";
 import { avatarSrc } from "~/features/characters/avatar-src";
 
-const field = "min-h-11 w-full rounded-xl border bg-background px-3.5 text-[14px] outline-none focus:border-brand";
+const field = "min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand";
 
 function Label({ htmlFor, children }: { htmlFor?: string; children: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block px-1 text-[12px] font-medium text-muted-foreground">
+    <label htmlFor={htmlFor} className="mb-1.5 block px-1 text-caption font-medium text-muted-foreground">
       {children}
     </label>
   );
@@ -29,7 +30,13 @@ function inheritedOwner(project: Project, scene: Scene) {
 }
 
 /** Mounted each time the sheet opens, so it starts from the scene as it is. Nothing changes until Simpan. */
-function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: Scene; onClose: () => void }) {
+function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project; scene: Scene; onClose: () => void; atOwner?: boolean }) {
+  const ownerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!atOwner) return;
+    ownerRef.current?.scrollIntoView({ block: "start" });
+    ownerRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+  }, [atOwner]);
   const [title, setTitle] = useState(scene.title);
   const [summary, setSummary] = useState(scene.summary);
   const [location, setLocation] = useState(scene.location);
@@ -92,12 +99,12 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
         </div>
         <div className="min-w-0">
           <Label htmlFor={ids.time}>{tr("Waktu cerita")}</Label>
-          <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(field, "appearance-none px-3 text-[13px]", !time && "text-muted-foreground")} />
+          <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(field, "appearance-none px-3 text-note", !time && "text-muted-foreground")} />
         </div>
       </div>
-      <div>
-        <p id={ids.pov} className="mb-1.5 px-1 text-[12px] font-medium text-muted-foreground">{tr("Sudut pandang (HP siapa yang tampil)")}</p>
-        <ul role="radiogroup" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-2xl border bg-surface">
+      <div ref={ownerRef}>
+        <p id={ids.pov} className="mb-1.5 px-1 text-caption font-medium text-muted-foreground">{tr("Pemilik HP (HP siapa yang tampil)")}</p>
+        <RadioGroup as="ul" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-2xl border bg-surface">
           {owners.map((o) => {
             const selected = o.id === pov;
             return (
@@ -112,15 +119,15 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
                 >
                   {o.avatar ?? <span aria-hidden className="size-[30px] shrink-0 rounded-full border border-dashed" />}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px]">{o.name}</span>
-                    {o.hint && <span className="block truncate text-[12px] text-muted-foreground">{o.hint}</span>}
+                    <span className="block truncate text-body">{o.name}</span>
+                    {o.hint && <span className="block truncate text-caption text-muted-foreground">{o.hint}</span>}
                   </span>
                   {selected && <Check aria-hidden className="size-5 shrink-0 text-brand" />}
                 </button>
               </li>
             );
           })}
-        </ul>
+        </RadioGroup>
       </div>
       <SheetFooter>
         <Button size="lg" type="submit">
@@ -131,11 +138,11 @@ function SceneInfoForm({ project, scene, onClose }: { project: Project; scene: S
   );
 }
 
-/** A scene's details in one place: title, summary, where and when, and whose phone it shows. */
-export function SceneInfoSheet({ open, onClose, project, scene }: { open: boolean; onClose: () => void; project: Project; scene: Scene | undefined }) {
+/** A scene's details in one place: title, summary, where and when, and whose phone it shows (`atOwner` opens it there). */
+export function SceneInfoSheet({ open, onClose, project, scene, atOwner }: { open: boolean; onClose: () => void; project: Project; scene: Scene | undefined; atOwner?: boolean }) {
   return (
     <Sheet open={open && !!scene} onClose={onClose} title={tr("Info scene")} closeLabel={tr("Batal")}>
-      {scene && <SceneInfoForm project={project} scene={scene} onClose={onClose} />}
+      {scene && <SceneInfoForm project={project} scene={scene} onClose={onClose} atOwner={atOwner} />}
     </Sheet>
   );
 }

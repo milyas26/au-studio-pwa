@@ -1,8 +1,9 @@
 import { tr, uiLanguage } from "@/lib/ui-language";
-import { useMemo, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { blockEditors } from "@/features/content-blocks/editors";
+import { CreateCharacterContext, type CreateCharacterRequest } from "@/components/form/create-character";
 import { blockRegistry, getBlockAppId } from "@/features/content-blocks/registry";
 import { blockAdvancedCount } from "@/features/content-blocks/advanced-registry";
 import { modeAvailability, tutorialUrl } from "@/features/content-blocks/families";
@@ -11,7 +12,9 @@ import { BlockModeProvider, useBlockMode, useBlockModeStore } from "@/features/s
 import { DEMO_READONLY } from "@/features/story-editor/demo-readonly";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Project, StoryBlock } from "@/types/story";
+import { CharacterSheet } from "~/features/characters/character-sheet";
 import { cn } from "~/lib/cn";
+import { useStudioOverlays } from "./studio-overlays";
 import "./studio-editor.css";
 
 type Editor = ComponentType<{ block: StoryBlock; project: Project; update: (recipe: (data: StoryBlock["data"]) => void) => void }>;
@@ -28,7 +31,9 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
   const editorMode = modeAvailability(block.type) === "available" ? mode : "advanced";
   const setMode = useBlockModeStore((s) => s.setMode);
   const modeValue = useMemo(() => ({ mode: editorMode, openAdvanced: () => setMode(block.id, "advanced", { remember: false }) }), [editorMode, setMode, block.id]);
+  const [newCharacter, setNewCharacter] = useState<CreateCharacterRequest | null>(null);
   const updateBlock = useWorkspaceStore.getState().updateBlock;
+  useStudioOverlays();
 
   return (
     // The studio's editors use tooltips (Tip), which need the provider the studio puts in main.tsx.
@@ -50,10 +55,19 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
           className="mb-4"
         />
         <BlockModeProvider value={modeValue}>
-          <Editor block={block} project={project} update={(recipe) => updateBlock(block.id, (b) => recipe(b.data))} />
+          <CreateCharacterContext value={readOnly ? null : setNewCharacter}>
+            <Editor block={block} project={project} update={(recipe) => updateBlock(block.id, (b) => recipe(b.data))} />
+          </CreateCharacterContext>
         </BlockModeProvider>
       </fieldset>
     </div>
+    <CharacterSheet
+      open={!!newCharacter}
+      onClose={() => setNewCharacter(null)}
+      project={project}
+      title={newCharacter?.title}
+      onSaved={newCharacter?.onCreated}
+    />
     </TooltipProvider>
   );
 }

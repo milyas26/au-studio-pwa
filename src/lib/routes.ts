@@ -4,13 +4,15 @@
  *   /                          Beranda: workspaces and account
  *   /w/:p                      workspace, tab Cerita
  *   /w/:p/karakter             workspace, tab Karakter
- *   /w/:p/lainnya              workspace, tab Lainnya
+ *   /w/:p/lainnya              workspace, tab Setelan
  *   /w/:p/k/:c                 one character
  *   /w/:p/s/:s                 a scene (Tulis or Lihat)
  *   /w/:p/s/:s/b/:b            a block's editor
  *   /harga                     plans and prices
  *   /checkout/:plan            buying a plan
  *   /bayar/:id                 a payment's status (the payment page sends the payer back here)
+ *
+ * Any other address is "lost": the page that says so.
  */
 export type WorkspaceTab = "cerita" | "karakter" | "lainnya";
 
@@ -22,14 +24,21 @@ export type Route =
   | { name: "block"; projectId: string; sceneId: string; blockId: string }
   | { name: "plans" }
   | { name: "checkout"; plan: string }
-  | { name: "payment"; paymentId: string };
+  | { name: "payment"; paymentId: string }
+  | { name: "lost"; path: string };
 
 export function parse(pathname: string): Route {
-  const parts = pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  let parts: string[];
+  try {
+    parts = pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return { name: "lost", path: pathname }; // a cut-off "%" in a mistyped link
+  }
+  if (!parts.length || pathname === "/index.html") return { name: "home" };
   if (parts[0] === "harga") return { name: "plans" };
   if (parts[0] === "checkout") return parts[1] ? { name: "checkout", plan: parts[1] } : { name: "plans" };
   if (parts[0] === "bayar") return parts[1] ? { name: "payment", paymentId: parts[1] } : { name: "plans" };
-  if (parts[0] !== "w" || !parts[1]) return { name: "home" };
+  if (parts[0] !== "w" || !parts[1]) return { name: "lost", path: pathname };
   const projectId = parts[1];
   if (parts[2] === "s" && parts[3]) {
     if (parts[4] === "b" && parts[5]) return { name: "block", projectId, sceneId: parts[3], blockId: parts[5] };
@@ -61,6 +70,8 @@ export function pathOf(route: Route): string {
       return `/checkout/${seg(route.plan)}`;
     case "payment":
       return `/bayar/${seg(route.paymentId)}`;
+    case "lost":
+      return route.path;
   }
 }
 
@@ -89,6 +100,7 @@ export function parentOf(route: Route): Route | null {
     case "block":
       return { name: "scene", projectId: route.projectId, sceneId: route.sceneId };
     case "plans":
+    case "lost":
       return { name: "home" };
     case "checkout":
     case "payment":

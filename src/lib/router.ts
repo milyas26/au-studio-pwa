@@ -123,8 +123,15 @@ export function whenSettled(fn: () => void) {
   else settled.push(fn);
 }
 
+/**
+ * On the entry of a sheet that is gone: it closed in the same moment another opened, so its entry
+ * stayed under the other's (or the page was reloaded with it open). Nothing is there to go back to.
+ */
+const onDeadLayer = () => state().layer !== undefined && !layers.some((l) => l.id === state().layer);
+
 window.addEventListener("popstate", () => {
   if (ownPops > 0) {
+    if (onDeadLayer()) return history.back();
     ownPops--;
     held = false;
     if (ownPops === 0) settled.splice(0).forEach((fn) => fn());
@@ -135,6 +142,10 @@ window.addEventListener("popstate", () => {
   if (top && state().layer !== top.id) {
     layers.pop();
     top.close();
+    if (onDeadLayer()) {
+      ownPops++;
+      history.back();
+    }
     return;
   }
   const moved = depth() - shownDepth;

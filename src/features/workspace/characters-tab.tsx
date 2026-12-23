@@ -10,12 +10,15 @@ import { Avatar } from "~/features/account/avatar";
 import { CharacterSheet } from "~/features/characters/character-sheet";
 import { avatarSrc } from "~/features/characters/avatar-src";
 import { AddButton } from "~/ui/toolbar";
-import { phoneOwnerId } from "./use-workspace";
+import { scenesOwned } from "./use-workspace";
 
 /** Tab Karakter: who is in the story. Detail (accounts, relationships) stays in the studio. */
 export function CharactersTab({ project, readOnly }: { project: Project; readOnly: boolean }) {
   const [adding, setAdding] = useState(false);
-  const pov = phoneOwnerId(project);
+  const about = (id: string, username?: string) => {
+    const owned = scenesOwned(project, id);
+    return [owned > 0 && tr("Pemilik HP di $0 scene", owned), username && `@${username}`].filter(Boolean).join(" · ") || undefined;
+  };
   return (
     <div className="space-y-4">
       {project.characters.length === 0 ? (
@@ -39,7 +42,7 @@ export function CharactersTab({ project, readOnly }: { project: Project; readOnl
                 key={c.id}
                 leading={<Avatar name={c.displayName || c.name} src={avatarSrc(project, c)} color={c.color} size={34} />}
                 title={c.displayName || c.name}
-                subtitle={c.id === pov ? tr("Pemilik HP") : c.username ? `@${c.username}` : undefined}
+                subtitle={about(c.id, c.username)}
                 onClick={() => navigate({ name: "character", projectId: project.id, characterId: c.id })}
               />
             ))}

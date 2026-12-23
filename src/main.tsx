@@ -4,9 +4,12 @@ import { createRoot } from "react-dom/client";
 import { toast, Toaster } from "sonner";
 import { startSync } from "@/features/sync/engine";
 import { App } from "~/app";
-import { completeSignIn, isStandalone, lockFieldZoom, watchKeyboard } from "~/platform";
+import { completeSignIn, followTextSize, isStandalone, lockFieldZoom, watchKeyboard } from "~/platform";
 import { watchSession } from "~/features/account/session-watch";
+import { LimitGateHost } from "~/features/account/limit-gate";
+import { SignInAgainHost } from "~/features/account/sign-in-again";
 import { ConflictGate } from "~/features/sync/conflict-gate";
+import { InstallGuideHost } from "~/features/install/install-guide";
 import { LeaveHost } from "~/features/drafts/drafts";
 import "./styles.css";
 
@@ -17,6 +20,7 @@ void completeSignIn();
 watchSession();
 watchKeyboard();
 lockFieldZoom();
+followTextSize();
 // Installed on the home screen: browsers keep its data without asking.
 if (isStandalone()) void import("~/platform/storage").then((m) => m.keepStorage());
 // A new version waits until the person reloads (Lite 21): nothing typed is lost, and an
@@ -42,11 +46,15 @@ function StudioLite() {
       <App />
       <ConflictGate />
       <LeaveHost />
+      <SignInAgainHost />
+      <LimitGateHost />
+      <InstallGuideHost />
       <Toaster
-        position="top-center"
-        offset={{ top: "calc(var(--safe-top) + 8px)" }}
-        mobileOffset={{ top: "calc(var(--safe-top) + 8px)" }}
-        toastOptions={{ style: { fontSize: 13, borderRadius: 12 } }}
+        // Near the thumb, above whatever bar is at the bottom (styles.css); an open sheet shows its own (ui/sheet-notice).
+        position="bottom-center"
+        offset={{ bottom: "var(--toast-bottom)" }}
+        mobileOffset={{ bottom: "var(--toast-bottom)" }}
+        toastOptions={{ style: { fontSize: "0.8125rem", borderRadius: 12 } }}
       />
     </>
   );

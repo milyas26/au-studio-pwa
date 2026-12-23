@@ -11,9 +11,10 @@ import { LEGAL_LINKS as LEGAL } from "@/features/account/legal-links";
 import { deleteAccount, openExternal } from "~/platform";
 import { keepStorage, storageKept } from "~/platform/storage";
 import { ListGroup, ListRow } from "~/ui/list";
-import { PromptSheet } from "~/ui/prompt-sheet";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
 import { Avatar } from "~/features/account/avatar";
+import { deleteQuestion, deleteWorkspace } from "./delete-workspace";
+import { RenameWorkspaceSheet } from "./rename-workspace-sheet";
 import { SyncStatusText } from "~/features/sync/sync-status";
 
 const icon = (node: React.ReactNode) => <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-foreground [&>svg]:size-4.5">{node}</span>;
@@ -32,24 +33,24 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
     <div className="space-y-6">
       <ListGroup title="Workspace" footer={<SyncStatusText projectId={project.id} />}>
         <ListRow leading={icon(<Pencil />)} title={tr("Nama")} trailing={project.title} onClick={readOnly ? undefined : () => setSheet("rename")} chevron={!readOnly} label={tr("Ganti nama workspace, sekarang $0", project.title)} />
-        {!readOnly && <ListRow leading={icon(<Trash2 />)} title={tr("Hapus workspace")} destructive onClick={() => setSheet("delete")} chevron={false} />}
+        {!readOnly && <ListRow leading={icon(<Trash2 className="text-destructive" />)} title={tr("Hapus workspace")} destructive onClick={() => setSheet("delete")} chevron={false} />}
       </ListGroup>
 
       {session && (
         <ListGroup title={tr("Akun")}>
           <ListRow leading={<Avatar name={session.account.name} src={session.account.avatarUrl} size={32} />} title={session.account.name} subtitle={session.account.email} />
-          <ListRow leading={icon(<UserX />)} title={tr("Hapus akun")} destructive onClick={() => setSheet("delete-account")} chevron={false} />
+          <ListRow leading={icon(<UserX className="text-destructive" />)} title={tr("Hapus akun")} destructive onClick={() => setSheet("delete-account")} chevron={false} />
         </ListGroup>
       )}
 
       <ListGroup title={tr("Pengaturan")}>
-        <li className="flex items-center justify-between gap-3 px-4 text-[15px]">
+        <li className="flex items-center justify-between gap-3 px-4 text-lead">
           {tr("Bahasa studio")}
           <LanguageButton />
         </li>
         {!readOnly && (
           <li>
-            <label className="flex min-h-12 items-center justify-between gap-3 px-4 text-[15px]">
+            <label className="flex min-h-12 items-center justify-between gap-3 px-4 text-lead">
               {tr("Bahasa ponsel")}
               <select
                 className="min-h-11 bg-transparent text-brand"
@@ -76,25 +77,15 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
         <ListRow title={tr("Syarat layanan")} chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.terms.href)} />
       </ListGroup>
 
-      <PromptSheet
-        open={sheet === "rename"}
-        onClose={close}
-        title={tr("Ganti nama workspace")}
-        label={tr("Nama workspace")}
-        initial={project.title}
-        onSubmit={(title) => useWorkspaceStore.getState().updateProject(project.id, (p) => void (p.title = title))}
-      />
+      <RenameWorkspaceSheet open={sheet === "rename"} onClose={close} project={project} />
       <ConfirmSheet
         open={sheet === "delete"}
         onClose={close}
-        title={tr("Hapus $0?", project.title)}
-        description={tr("Workspace dihapus dari HP ini dan dari akunmu, beserta semua bab, scene, dan karakternya. Dalam 30 hari masih bisa dipulihkan dari sampah di studio desktop.")}
-        confirmLabel={tr("Hapus workspace")}
+        {...deleteQuestion(project)}
         onConfirm={() => {
           close();
           navigate({ name: "home" }, { replace: true });
-          useWorkspaceStore.getState().deleteProject(project.id);
-          toast(tr("Workspace dihapus"));
+          deleteWorkspace(project.id);
         }}
       />
       <ConfirmSheet

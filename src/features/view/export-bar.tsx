@@ -56,7 +56,7 @@ export function ExportBar({
       type="button"
       onClick={() => run(action)}
       disabled={!!busy}
-      className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-semibold text-brand active:opacity-50 disabled:opacity-40"
+      className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-lead font-semibold text-brand active:opacity-50 disabled:opacity-40"
     >
       {busy === action ? <Loader2 aria-hidden className="size-5 animate-spin" /> : action === "share" ? <Share aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
       {action === "share" ? tr("Bagikan") : tr("Unduh")}
@@ -64,12 +64,12 @@ export function ExportBar({
   );
 
   return (
-    <div className="shrink-0">
+    <div className="lite-export-bar shrink-0">
       <div className="px-4 pt-1 pb-2">
         <Segmented label={tr("Ukuran gambar")} options={liteSizeOptions(sizeId).map((o) => ({ id: o.id, label: o.label, description: o.uses }))} value={sizeId} onChange={onSize} />
       </div>
       {/* An iOS toolbar: a hairline on top, its actions as tinted text at the two ends. */}
-      <div className={cn("flex h-12 items-center border-t px-2", share ? "justify-between" : "justify-end")}>
+      <div className={cn("flex min-h-12 items-center border-t px-2", share ? "justify-between" : "justify-end")}>
         {share && button("share")}
         {button("download")}
       </div>

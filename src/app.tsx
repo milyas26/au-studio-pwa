@@ -5,6 +5,7 @@ import { currentEntitlements, useAccountStore } from "@/features/account/account
 import { PRELAUNCH } from "@/features/account/plans";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { navigate, useRoute, type Route } from "~/lib/router";
+import { ScreenLoading } from "~/ui/loading";
 import { HomeScreen } from "~/screens/home";
 
 // Beranda is the first screen; the workspace, the scene and the editors load after it (Lite 02 budget).
@@ -13,6 +14,7 @@ const WorkspaceScreen = lazy(() => loadWorkspace().then((m) => ({ default: m.Wor
 const SceneScreen = lazy(() => import("~/screens/scene").then((m) => ({ default: m.SceneScreen })));
 const BlockScreen = lazy(() => import("~/screens/block").then((m) => ({ default: m.BlockScreen })));
 const CharacterScreen = lazy(() => import("~/screens/character").then((m) => ({ default: m.CharacterScreen })));
+const LostScreen = lazy(() => import("~/ui/not-found").then((m) => ({ default: m.LostScreen })));
 // Plans and paying: rarely opened, so they stay out of the first load.
 const loadBilling = () => import("~/screens/billing");
 const PlansScreen = lazy(() => loadBilling().then((m) => ({ default: m.PlansScreen })));
@@ -37,6 +39,8 @@ function Screen({ route }: { route: Route }) {
       return <CheckoutScreen plan={route.plan} />;
     case "payment":
       return <PaymentScreen paymentId={route.paymentId} />;
+    case "lost":
+      return <LostScreen />;
   }
 }
 
@@ -83,7 +87,7 @@ export function App() {
   // Until the stored workspaces are read: nothing of our own, the system's launch screen stays.
   if (!hydrated) return null;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ScreenLoading />}>
       <Screen key={key} route={route} />
     </Suspense>
   );

@@ -21,7 +21,7 @@ export function ConfirmSheet({
   busy?: boolean;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={title} description={description}>
+    <Sheet open={open} onClose={onClose} title={title} description={description} hideClose>
       <div className="flex flex-col gap-2 pt-2">
         <Button size="lg" variant="danger" onClick={onConfirm} disabled={busy}>
           {confirmLabel}

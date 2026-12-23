@@ -34,10 +34,10 @@ function compare(here: Project, server: Project): { here: Version; server: Versi
 function VersionCard({ title, version, onPick, busy, primary }: { title: string; version?: Version; onPick: () => void; busy: boolean; primary?: boolean }) {
   return (
     <div className="rounded-2xl border bg-surface p-3.5">
-      <p className="text-[14px] font-semibold">{title}</p>
-      <p className="text-[12px] text-muted-foreground">{!version ? tr("Memuat…") : version.updatedAt ? tr("Diubah $0", timeAgo(version.updatedAt)) : tr("Detail tidak bisa dimuat (offline?)")}</p>
+      <p className="text-body font-semibold">{title}</p>
+      <p className="text-caption text-muted-foreground">{!version ? tr("Memuat…") : version.updatedAt ? tr("Diubah $0", timeAgo(version.updatedAt)) : tr("Detail tidak bisa dimuat (offline?)")}</p>
       {version && version.scenes.length > 0 && (
-        <p className="mt-1 text-[12px]">
+        <p className="mt-1 text-caption">
           {tr("Berbeda di:")} <span className="font-medium">{version.scenes.slice(0, 4).join(", ")}</span>
           {version.scenes.length > 4 && " " + tr("dan $0 lainnya", version.scenes.length - 4)}
         </p>

@@ -3,22 +3,26 @@ import { LanguageButton } from "@/components/language-button";
 import { TutorialButton } from "@/components/tutorial-button";
 import { useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
-import { BookOpen, ChevronRight, CirclePlus, Eye, Plus } from "lucide-react";
+import { AlertTriangle, BookOpen, ChevronRight, CirclePlus, Eye, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
 import { isDemoProject, useWorkspaceStore } from "@/stores/workspace-store";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Project } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { timeAgo } from "~/lib/format";
 import { TopBar } from "~/ui/top-bar";
+import { ActionSheet } from "~/ui/action-sheet";
+import { ConfirmSheet } from "~/ui/confirm-sheet";
 import { Logo } from "~/ui/logo";
 import { Button } from "~/ui/button";
 import { EmptyState } from "~/ui/empty-state";
 import { Avatar } from "~/features/account/avatar";
 import { avatarSrc } from "~/features/characters/avatar-src";
+import { deleteQuestion, deleteWorkspace } from "~/features/workspace/delete-workspace";
 import { FeatureStrip, GuestHero } from "~/features/home/guest-hero";
 import { useFinishingSignIn } from "~/platform";
 import { lazyWhenOpen } from "~/ui/lazy-when-open";
-import { SyncStatusText } from "~/features/sync/sync-status";
+import { useUnsaved } from "@/features/drafts/unsaved";
+import { SyncStatusText, useSyncLabel } from "~/features/sync/sync-status";
 
 // Opened by a tap, so they load then (Lite 02 budget).
 const AccountSheet = lazyWhenOpen(() => import("~/features/account/account-sheet").then((m) => m.AccountSheet));
@@ -31,7 +35,7 @@ const coverOf = (id: string) => COVERS[Math.abs([...id].reduce((h, c) => (h * 33
 
 /** The workspace's cover picture, or its first letter on its colour. */
 function Cover({ project, size = "md" }: { project: Project; size?: "md" | "lg" }) {
-  const box = size === "lg" ? "size-16 rounded-[18px] text-[24px]" : "size-13 rounded-[14px] text-[20px]";
+  const box = size === "lg" ? "size-16 rounded-[18px] text-display" : "size-13 rounded-[14px] text-head";
   const src = project.coverAssetId ? project.assets.find((a) => a.id === project.coverAssetId)?.src : undefined;
   if (src) return <img src={src} alt="" className={cn("shrink-0 object-cover", box)} />;
   const color = coverOf(project.id);
@@ -63,10 +67,23 @@ const sceneCount = (project: Project) => project.chapters.reduce((n, c) => n + c
 const aboutOf = (project: Project) => project.description.trim() || project.genre.trim();
 const open = (project: Project) => navigate({ name: "workspace", projectId: project.id, tab: "cerita" });
 
+/** Edits not saved yet, else where the saved ones are. Trouble in the account goes first, as in StatusBar. */
+function WorkspaceStatus({ projectId }: { projectId: string }) {
+  const { any } = useUnsaved(projectId);
+  const status = useSyncLabel(projectId)?.status;
+  if (!any || status === "conflict" || status === "error" || status === "signed-out") return <SyncStatusText projectId={projectId} />;
+  return (
+    <span className="inline-flex items-center gap-1 font-medium text-foreground">
+      <AlertTriangle aria-hidden className="size-3.5 text-warning" />
+      {tr("Belum disimpan")}
+    </span>
+  );
+}
+
 /** Chapters, scenes and characters, after the cast. */
 function Counts({ project }: { project: Project }) {
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
       <Cast project={project} />
       <span className="truncate">
         {uiCount(project.chapters.length, "bab")} · {uiCount(sceneCount(project), "scene")} · {uiCount(project.characters.length, "karakter")}
@@ -75,66 +92,86 @@ function Counts({ project }: { project: Project }) {
   );
 }
 
+/** "…" of one workspace: what can be done to it without opening it. */
+function MoreButton({ project, onClick, className }: { project: Project; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={tr("Aksi untuk $0", project.title)} aria-haspopup="dialog" className={cn("flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent", className)}>
+      <MoreHorizontal aria-hidden className="size-5" />
+    </button>
+  );
+}
+
 /** The workspace written in last: the one most people open next, so it gets the room. */
-function ContinueCard({ project }: { project: Project }) {
+function ContinueCard({ project, onMore }: { project: Project; onMore: () => void }) {
   const about = aboutOf(project);
   return (
     <section aria-labelledby="ws-continue">
       <SectionTitle id="ws-continue">{tr("Lanjutkan")}</SectionTitle>
+      <div className="relative">
       <button type="button" onClick={() => open(project)} className="flex w-full flex-col gap-3 rounded-2xl bg-surface p-4 text-left shadow-soft active:bg-accent">
-        <span className="flex w-full items-center gap-3.5">
+        <span className="flex w-full items-center gap-3.5 pr-7">
           <Cover project={project} size="lg" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-[17px] font-semibold leading-snug">{project.title}</span>
-            <span className="text-[12px] text-muted-foreground">
+            <span className="line-clamp-2 text-title font-semibold leading-snug">{project.title}</span>
+            <span className="text-caption text-muted-foreground">
               {tr("Diubah")} {timeAgo(project.updatedAt)}
               <span className="empty:hidden before:content-['_·_']">
-                <SyncStatusText projectId={project.id} />
+                <WorkspaceStatus projectId={project.id} />
               </span>
             </span>
           </span>
         </span>
-        {about && <span className="line-clamp-2 text-[13px] text-foreground/80">{about}</span>}
+        {about && <span className="line-clamp-2 text-note text-foreground/80">{about}</span>}
         <span className="flex items-center justify-between gap-3 border-t pt-3">
           <Counts project={project} />
-          <span className="flex shrink-0 items-center gap-0.5 text-[14px] font-semibold text-brand">
+          <span className="flex shrink-0 items-center gap-0.5 text-body font-semibold text-brand">
             {tr("Buka")}
             <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />
           </span>
         </span>
       </button>
+      <MoreButton project={project} onClick={onMore} className="absolute top-1.5 right-1.5" />
+      </div>
     </section>
   );
 }
 
-function WorkspaceRow({ project, demo }: { project: Project; demo?: boolean }) {
+function WorkspaceRow({ project, demo, onMore }: { project: Project; demo?: boolean; onMore?: () => void }) {
   const about = aboutOf(project);
   return (
-    <li>
-      <button type="button" onClick={() => open(project)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-accent">
+    <li className="flex items-center">
+      <button type="button" onClick={() => open(project)} className={cn("flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 text-left active:bg-accent", demo && "pr-3.5")}>
         <Cover project={project} size={demo ? "lg" : "md"} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{project.title}</span>
-            {demo ? (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
+            <span className={cn("min-w-0 flex-1 text-lead font-semibold", demo ? "truncate" : "line-clamp-2 leading-snug")}>{project.title}</span>
+            {demo && (
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-caption font-semibold text-brand">
                 <Eye aria-hidden className="size-3" />
                 {tr("Hanya lihat")}
               </span>
-            ) : (
-              <span className="shrink-0 text-[12px] text-muted-foreground">{timeAgo(project.updatedAt)}</span>
             )}
           </span>
-          {about && <span className={cn("text-[13px] text-foreground/75", demo ? "line-clamp-2" : "truncate")}>{about}</span>}
-          <Counts project={project} />
+          {about && <span className={cn("text-note text-foreground/75", demo ? "line-clamp-2" : "truncate")}>{about}</span>}
+          {demo ? (
+            <Counts project={project} />
+          ) : (
+            <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
+              <Cast project={project} />
+              <span className="truncate">
+                {timeAgo(project.updatedAt)} · {uiCount(sceneCount(project), "scene")}
+              </span>
+            </span>
+          )}
           {!demo && (
-            <span className="text-[12px] text-muted-foreground empty:hidden">
-              <SyncStatusText projectId={project.id} />
+            <span className="text-caption text-muted-foreground empty:hidden">
+              <WorkspaceStatus projectId={project.id} />
             </span>
           )}
         </span>
-        <ChevronRight aria-hidden className="size-4.5 shrink-0 text-muted-foreground/60" />
+        {demo && <ChevronRight aria-hidden className="size-4.5 shrink-0 text-muted-foreground/60" />}
       </button>
+      {onMore && <MoreButton project={project} onClick={onMore} className="mr-1.5" />}
     </li>
   );
 }
@@ -142,10 +179,10 @@ function WorkspaceRow({ project, demo }: { project: Project; demo?: boolean }) {
 function SectionTitle({ id, children, hint }: { id: string; children: ReactNode; hint?: string }) {
   return (
     <div className="px-1 pb-2">
-      <h2 id={id} className="text-[17px] font-semibold tracking-tight">
+      <h2 id={id} className="text-title font-semibold tracking-tight">
         {children}
       </h2>
-      {hint && <p className="text-[13px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-note text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -170,8 +207,8 @@ function FirstWorkspace({ onNew }: { onNew: () => void }) {
         <Plus className="size-6" strokeWidth={2.4} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-semibold">{tr("Buat workspace pertamamu")}</span>
-        <span className="block text-[13px] text-foreground/70">{tr("Mulai dari template yang sudah berisi chat, atau dari kosong.")}</span>
+        <span className="block text-lead font-semibold">{tr("Buat workspace pertamamu")}</span>
+        <span className="block text-note text-foreground/70">{tr("Mulai dari template yang sudah berisi chat, atau dari kosong.")}</span>
       </span>
     </button>
   );
@@ -187,6 +224,7 @@ export function HomeScreen() {
   const accountLoading = useAccountStore((s) => s.status === "loading");
   const finishing = useFinishingSignIn();
   const [sheet, setSheet] = useState<"new" | "sign-in" | "account" | null>(null);
+  const [more, setMore] = useState<{ project: Project; sheet: "actions" | "delete" } | null>(null);
   const list = order.map((id) => projects[id]).filter(Boolean);
   const mine = list.filter((p) => !isDemoProject(p.id));
   const demos = list.filter((p) => isDemoProject(p.id));
@@ -199,20 +237,25 @@ export function HomeScreen() {
     <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={tr("Akun $0", session.account.name)}>
       <Avatar name={session.account.name} src={session.account.avatarUrl} size={30} />
     </button>
-  ) : null; // Guests sign in from the hero.
+  ) : showGuest && !finishing ? (
+    // Guests sign in from the hero; the app's settings and legal pages are here.
+    <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full text-muted-foreground active:opacity-70" aria-label={tr("Setelan aplikasi")}>
+      <Settings aria-hidden className="size-5" />
+    </button>
+  ) : null;
 
   return (
     <>
-      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton /><LanguageButton />{accountButton}</>} />
+      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton labelClassName="@max-[19.5rem]:hidden" /><LanguageButton />{accountButton}</>} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
-        {session && !finishing && <p className="-mt-1 px-1 text-[14px] text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
+        {session && !finishing && <p className="-mt-1 px-1 text-body text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}
         {session && !finishing && mine.length === 0 && <FirstWorkspace onNew={startNew} />}
-        {latest && <ContinueCard project={latest} />}
+        {latest && <ContinueCard project={latest} onMore={() => setMore({ project: latest, sheet: "actions" })} />}
         {others.length > 0 && (
           <WorkspaceGroup id="ws-mine" title={tr("Workspace lainnya")}>
             {others.map((p) => (
-              <WorkspaceRow key={p.id} project={p} />
+              <WorkspaceRow key={p.id} project={p} onMore={() => setMore({ project: p, sheet: "actions" })} />
             ))}
           </WorkspaceGroup>
         )}
@@ -230,12 +273,27 @@ export function HomeScreen() {
       </main>
       {list.length > 0 && !showGuest && (
         <div className="fixed lite-fixed-x bottom-0 z-10 bg-gradient-to-t from-background from-60% to-transparent px-4 pt-4 pb-[calc(12px+var(--safe-bottom))]">
-          <Button size="lg" onClick={startNew} className="min-h-12 rounded-2xl text-[16px] shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]">
+          <Button size="lg" onClick={startNew} className="min-h-12 rounded-2xl text-lead shadow-[0_6px_20px_color-mix(in_oklch,var(--brand),transparent_70%)]">
             <CirclePlus aria-hidden className="size-5.5" />
             {tr("Workspace baru")}
           </Button>
         </div>
       )}
+      <ActionSheet
+        open={more?.sheet === "actions"}
+        onClose={() => setMore(null)}
+        title={more?.project.title ?? ""}
+        actions={more ? [{ label: tr("Hapus workspace"), icon: <Trash2 />, destructive: true, onSelect: () => setMore({ project: more.project, sheet: "delete" }) }] : []}
+      />
+      <ConfirmSheet
+        open={more?.sheet === "delete"}
+        onClose={() => setMore(null)}
+        {...deleteQuestion(more?.project)}
+        onConfirm={() => {
+          setMore(null);
+          if (more) deleteWorkspace(more.project.id);
+        }}
+      />
       <NewWorkspaceSheet open={sheet === "new"} onClose={close} />
       <SignInSheet open={sheet === "sign-in"} onClose={close} onSignedIn={() => setSheet("new")} />
       <AccountSheet open={sheet === "account"} onClose={close} />
