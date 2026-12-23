@@ -16,6 +16,7 @@ export function TopBar({
   brand,
   titleButton,
   compactBack,
+  bar,
 }: {
   title: ReactNode;
   /** Label of the back button; none on top-level screens. */
@@ -28,6 +29,8 @@ export function TopBar({
   titleButton?: { onClick: () => void; label: string };
   /** Only the arrow shows (the label is still read out): for headers with a title button and an action. */
   compactBack?: boolean;
+  /** A row under the header that stays with it (UnsavedBar). */
+  bar?: ReactNode;
 }) {
   const titleEl = titleButton ? (
     <h1 className="flex min-w-0">
@@ -67,6 +70,7 @@ export function TopBar({
         <div className={cn("flex min-w-0 text-[15px]", compactBack ? "flex-1" : "max-w-[60%] justify-center")}>{titleEl}</div>
         <div className={cn("flex min-w-0 items-center justify-end", compactBack ? "shrink-0" : "flex-1 basis-0")}>{action}</div>
       </div>
+      {bar}
     </header>
   );
 }

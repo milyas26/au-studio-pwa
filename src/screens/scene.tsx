@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { StoryBlock, StoryBlockType } from "@/types/story";
 import { blockRegistry } from "@/features/content-blocks/registry";
-import { goBack, navigate } from "~/lib/router";
+import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { haptic } from "~/platform";
 import { TopBar } from "~/ui/top-bar";
@@ -24,7 +24,7 @@ import { isLiteBlock } from "~/features/blocks/supported";
 import { SceneSwitcher } from "~/features/scene/scene-switcher";
 import { ReorderList } from "~/features/blocks/reorder-list";
 import { openWithPreview } from "~/features/editor/editor-actions";
-import { leaveThen } from "~/features/drafts/drafts";
+import { UnsavedBar } from "~/features/drafts/drafts";
 import { Loading } from "~/ui/loading";
 
 // The phone screens (simulator apps) load only when Lihat is opened.
@@ -116,7 +116,6 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
       <TopBar
         title={scene.title || tr("Scene tanpa judul")}
         back={project.title}
-        onBack={() => leaveThen(goBack, projectId)}
         compactBack
         titleButton={{ onClick: () => setSheet("switch"), label: tr("Scene $0. Ketuk untuk pindah scene", scene.title) }}
         action={
@@ -125,6 +124,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <ModeToggle mode={mode} onChange={setMode} />
           </>
         }
+        bar={<UnsavedBar projectId={projectId} />}
       />
       {mode === "lihat" ? (
         <Suspense fallback={<Loading />}>

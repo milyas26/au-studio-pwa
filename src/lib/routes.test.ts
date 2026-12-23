@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parentOf, parse, pathOf, type Route } from "./routes.ts";
+import { leaves, parentOf, parse, pathOf, type Route } from "./routes.ts";
 
 const routes: Route[] = [
   { name: "home" },
@@ -35,4 +35,18 @@ test("Kembali goes one level up", () => {
   assert.deepEqual(parentOf({ name: "scene", projectId: "p", sceneId: "s" }), { name: "workspace", projectId: "p", tab: "cerita" });
   assert.deepEqual(parentOf({ name: "character", projectId: "p", characterId: "c" }), { name: "workspace", projectId: "p", tab: "karakter" });
   assert.deepEqual(parentOf({ name: "workspace", projectId: "p", tab: "lainnya" }), { name: "workspace", projectId: "p", tab: "cerita" });
+});
+
+test("leaving a block's editor or the workspace is told apart from moving inside it", () => {
+  const scene: Route = { name: "scene", projectId: "p", sceneId: "s" };
+  const block: Route = { name: "block", projectId: "p", sceneId: "s", blockId: "b" };
+  const tab: Route = { name: "workspace", projectId: "p", tab: "cerita" };
+  assert.equal(leaves(scene, tab), null);
+  assert.equal(leaves(scene, block), null);
+  assert.equal(leaves(block, block), null);
+  assert.deepEqual(leaves(block, scene), { projectId: "p", blockId: "b" });
+  assert.deepEqual(leaves(tab, { name: "home" }), { projectId: "p" });
+  assert.deepEqual(leaves(block, { name: "plans" }), { projectId: "p" });
+  assert.deepEqual(leaves(scene, { ...scene, projectId: "other" }), { projectId: "p" });
+  assert.equal(leaves({ name: "home" }, tab), null);
 });

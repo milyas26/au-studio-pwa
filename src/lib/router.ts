@@ -23,8 +23,10 @@ const subscribe = (l: () => void) => {
 };
 
 let snapshot = { path: location.pathname, route: parse(location.pathname) };
+/** True while a back press is being undone (see setBackGuard): the address is briefly another page's. */
+let held = false;
 const read = () => {
-  if (snapshot.path !== location.pathname) snapshot = { path: location.pathname, route: parse(location.pathname) };
+  if (!held && snapshot.path !== location.pathname) snapshot = { path: location.pathname, route: parse(location.pathname) };
   return snapshot.route;
 };
 
@@ -42,10 +44,12 @@ export function navigate(to: Route, { replace = false }: { replace?: boolean } =
   if (state().layer && !replace) {
     layers.length = 0;
     history.replaceState({ depth: depth() + 1 } satisfies HistoryState, "", path);
+    shownDepth = depth();
     return emit();
   }
   if (replace) history.replaceState({ depth: depth() } satisfies HistoryState, "", path);
   else history.pushState({ depth: depth() + 1 } satisfies HistoryState, "", path);
+  shownDepth = depth();
   emit();
 }
 
@@ -56,6 +60,20 @@ export function goBack() {
   const parent = parentOf(read());
   if (parent) navigate(parent, { replace: true });
 }
+
+/* -------------------------------------------------------------------- guard */
+
+/**
+ * Asked when history moves to another page (the system's back, a back swipe, or Kembali): return
+ * null to let it through, or what to do instead. The page then stays as it was, and that function
+ * gets `go`, which repeats the move.
+ */
+type BackGuard = (from: Route, to: Route) => ((go: () => void) => void) | null;
+let guard: BackGuard = () => null;
+export const setBackGuard = (fn: BackGuard) => void (guard = fn);
+
+/** The depth of the page on screen, to know how far a popstate moved. */
+let shownDepth = depth();
 
 /* ------------------------------------------------------------------- layers */
 
@@ -108,6 +126,7 @@ export function whenSettled(fn: () => void) {
 window.addEventListener("popstate", () => {
   if (ownPops > 0) {
     ownPops--;
+    held = false;
     if (ownPops === 0) settled.splice(0).forEach((fn) => fn());
     return;
   }
@@ -118,6 +137,17 @@ window.addEventListener("popstate", () => {
     top.close();
     return;
   }
+  const moved = depth() - shownDepth;
+  const ask = moved !== 0 && guard(snapshot.route, parse(location.pathname));
+  if (ask) {
+    // A popstate can't be cancelled: go back to the page still on screen, then ask.
+    held = true;
+    ownPops++;
+    settled.push(() => ask(() => history.go(moved)));
+    history.go(-moved);
+    return;
+  }
+  shownDepth = depth();
   emit();
 });
 

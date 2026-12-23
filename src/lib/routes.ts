@@ -64,6 +64,17 @@ export function pathOf(route: Route): string {
   }
 }
 
+/**
+ * What going from one screen to another walks away from: the whole workspace, one block's editor,
+ * or nothing that needs a question (moving between the screens of one workspace).
+ */
+export function leaves(from: Route, to: Route): { projectId: string; blockId?: string } | null {
+  if (!("projectId" in from)) return null;
+  if (!("projectId" in to) || to.projectId !== from.projectId) return { projectId: from.projectId };
+  if (from.name === "block" && !(to.name === "block" && to.blockId === from.blockId)) return { projectId: from.projectId, blockId: from.blockId };
+  return null;
+}
+
 /** One level up: where Kembali goes when there is no earlier page in this app to go back to. */
 export function parentOf(route: Route): Route | null {
   switch (route.name) {

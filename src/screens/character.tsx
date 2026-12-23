@@ -1,12 +1,12 @@
 import { tr } from "@/lib/ui-language";
 import { lazy, Suspense, useEffect } from "react";
 import type { Project } from "@/types/story";
-import { goBack, navigate } from "~/lib/router";
+import { navigate } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
 import { NotFound } from "~/ui/not-found";
 import { Loading } from "~/ui/loading";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
-import { leaveThen } from "~/features/drafts/drafts";
+import { UnsavedBar } from "~/features/drafts/drafts";
 import { phoneOwnerId, useWorkspace } from "~/features/workspace/use-workspace";
 
 // The studio's character editor loads only when a character is opened.
@@ -44,7 +44,7 @@ export function CharacterScreen({ projectId, characterId }: { projectId: string;
 
   return (
     <>
-      <TopBar title={name} back={tr("Karakter")} onBack={() => leaveThen(goBack, projectId)} action={readOnly && <ReadOnlyBadge />} />
+      <TopBar title={name} back={tr("Karakter")} action={readOnly && <ReadOnlyBadge />} bar={<UnsavedBar projectId={projectId} />} />
       <main className="pb-[calc(24px+var(--safe-bottom))]">
         <p className="mx-3 mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground">
           {pov && <span className="rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-brand">{tr("Pemilik HP")}</span>}

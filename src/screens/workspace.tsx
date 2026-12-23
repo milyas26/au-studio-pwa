@@ -8,7 +8,7 @@ import { useWorkspace } from "~/features/workspace/use-workspace";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { StoryTab } from "~/features/workspace/story-tab";
 import { CharactersTab } from "~/features/workspace/characters-tab";
-import { leaveThen } from "~/features/drafts/drafts";
+import { leaveThen, UnsavedBar } from "~/features/drafts/drafts";
 import { MoreTab } from "~/features/workspace/more-tab";
 
 const TABS = [
@@ -23,7 +23,7 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
   if (!project) return <NotFound />;
   return (
     <>
-      <TopBar title={project.title} back={tr("Beranda")} onBack={() => leaveThen(() => navigate({ name: "home" }), projectId)} action={readOnly && <ReadOnlyBadge />} />
+      <TopBar title={project.title} back={tr("Beranda")} onBack={() => leaveThen(() => navigate({ name: "home" }), projectId)} action={readOnly && <ReadOnlyBadge />} bar={<UnsavedBar projectId={projectId} />} />
       <main className="pt-2 pb-[calc(88px+var(--safe-bottom))]">
         {tab === "cerita" && <StoryTab project={project} readOnly={readOnly} />}
         {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} />}
