@@ -45,8 +45,27 @@
 .lite-studio-editor [class*="group-hover"][class*="opacity-100"] {
   opacity: 1;
 }
+/*
+ * Rows marked `data-row` (a line of dialogue: who, what, move and delete): the name and the
+ * controls share the first line, the text gets a full line of its own under it ("above": over it).
+ */
+.lite-studio-editor [data-row] > :is(input:not(.w-24), .flex-1) {
+  order: 2;
+  flex: 1 0 100%;
+}
+.lite-studio-editor [data-row="above"] > input:not(.w-24) {
+  order: -1;
+}
+.lite-studio-editor [data-row] > [class*="group-hover/item:opacity-100"] {
+  order: 1;
+}
+.lite-studio-editor [data-row] > div:not(.flex-1):has(> [role="combobox"]) {
+  flex: 1 1 100px;
+  min-width: 0;
+}
 /* A wrapped list row spans several lines: a rule under each keeps one item apart from the next. */
-.lite-studio-editor li.group\/item:not(.flex-col) {
+.lite-studio-editor li.group\/item:not(.flex-col),
+.lite-studio-editor [data-row] {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
