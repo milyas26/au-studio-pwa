@@ -37,10 +37,10 @@ function goToPaymentPage(paymentId: string, url: string) {
   window.location.assign(url);
 }
 
-function Screen({ title, back, children }: { title: string; back: string; children: ReactNode }) {
+function Screen({ title, back, onBack, children }: { title: string; back: string; onBack?: () => void; children: ReactNode }) {
   return (
     <div className="hubbit">
-      <TopBar title={title} back={back} />
+      <TopBar title={title} back={back} onBack={onBack} />
       <main className="space-y-5 px-4 pt-1 pb-[calc(32px+var(--safe-bottom))]">{children}</main>
     </div>
   );
@@ -193,7 +193,8 @@ export function PlansScreen() {
   const planName = ent.tier === "free" ? "Free" : (PLANS[ent.pass?.plan as PlanId]?.name ?? "Pro");
 
   return (
-    <Screen title={tr("Paket")} back={tr("Beranda")}>
+    // Beranda, as the button says, also when Paket was opened from a scene or a block.
+    <Screen title={tr("Paket")} back={tr("Beranda")} onBack={() => navigate({ name: "home" }, { replace: true })}>
       <header className="px-1 pt-2">
         {PRELAUNCH && !buyer ? (
           <>
