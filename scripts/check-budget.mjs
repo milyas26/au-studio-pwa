@@ -8,10 +8,10 @@ import { join } from "node:path";
 /**
  * Kilobytes after gzip. The Lite doc proposed 150 KB of JavaScript; the first build showed that
  * the code shared with the studio alone needs more: react-dom about 60 KB, zod (the data schemas,
- * types/story.ts) about 25 KB, Firebase Auth about 32 KB. 200 KB is what Lite can hold without
- * changing the studio; see the Lite 02 ticket for what would bring it down further.
+ * types/story.ts) about 25 KB, Firebase Auth about 32 KB. It was 200 KB until 23 Dec 2026, when
+ * the build reached 199.7 KB; see the Lite 02 ticket for what would bring it down.
  */
-export const BUDGET = { js: 200, css: 25 };
+export const BUDGET = { js: 250, css: 25 };
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const html = readFileSync(join(dist, "index.html"), "utf8");

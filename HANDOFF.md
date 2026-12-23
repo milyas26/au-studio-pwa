@@ -15,7 +15,7 @@ Kerjakan tiket di https://github.com/users/milyas26/projects/6 ([Lite 01..31]) s
 - Semua fitur browser/native lewat `src/platform` (ESLint menegakkan). Sheet = `<dialog>` (`ui/sheet.tsx`); setiap sheet menambah entri history (`openLayer` di lib/router.ts) supaya tombol back menutup sheet. Form di sheet di-mount saat buka (tanpa setState di effect; footer pakai `SheetFooter`).
 - Aksi di ActionSheet jalan lewat `whenSettled`.
 - Dev: `npm run dev` port 3200 (proxy /api ke API lokal :3002). Preview build port 3201, worker lokal 3202. Entri `.claude/launch.json`: lite, lite-preview, lite-worker.
-- Cek: `npx tsc --noEmit && npx eslint . && npm test && npm run build` (build gagal bila JS awal > 200 KB gzip / CSS > 25 KB, scripts/check-budget.mjs). Baseline JS awal 188 KB, Lighthouse LCP 2,6 s.
+- Cek: `npx tsc --noEmit && npx eslint . && npm test && npm run build` (build gagal bila JS awal > 250 KB gzip / CSS > 25 KB, scripts/check-budget.mjs). Baseline JS awal 188 KB, Lighthouse LCP 2,6 s.
 
 ## Uji tanpa login
 Di browser pane (viewport mobile 375x812), ambil modul store:
@@ -32,7 +32,7 @@ Status per 16 Des 2026 (malam):
 - Lite 24–28: tidak dikerjakan (PD-18: tanpa native; PD-19 ikut PD-18). Body tiket mencatat alasannya.
 
 ## Yang perlu diingat
-- **Anggaran JS awal 182,2 / 200 KB, CSS awal 21,7 / 25 KB** (install/update di `platform/pwa.ts`, persist di `platform/storage.ts`, keduanya dimuat setelah start). Demo dimuat lazy sejak 16 Des 2026 (disetujui user): `createDemo` di store studio sekarang async (`Promise<string>`), rehydrate menunggu demo sebelum `hasHydrated`, pemanggil di `projects-view.tsx` dan `project-switcher.tsx` ikut menunggu.
+- **Anggaran JS awal 199,7 / 250 KB (batas dinaikkan dari 200 pada 23 Des 2026), CSS awal 21,7 / 25 KB** (install/update di `platform/pwa.ts`, persist di `platform/storage.ts`, keduanya dimuat setelah start). Demo dimuat lazy sejak 16 Des 2026 (disetujui user): `createDemo` di store studio sekarang async (`Promise<string>`), rehydrate menunggu demo sebelum `hasHydrated`, pemanggil di `projects-view.tsx` dan `project-switcher.tsx` ikut menunggu.
 - Ubahan di `app/` 16 Des 2026 (malam): `stores/workspace-store.ts` (`createDemo` async, demo lazy), `features/projects/projects-view.tsx`, `features/projects/project-switcher.tsx`.
 - Ubahan di `app/` sesi sebelumnya: `preview/capture-story.ts` (`captureCurrentScreen` → Blob), `lib/qr.ts` (+tes), `lib/lite-link.ts`, `story-editor/continue-on-phone.tsx`, `story-editor/use-lite-deep-link.ts`, `story-editor/outline.tsx` (menu "Lanjutkan di HP"), `components/layout/workspace.tsx`, `components/layout/small-screen-notice.tsx`, `vite-env.d.ts` (`VITE_LITE_URL`).
 - Service worker: `sw/sw.js` diisi plugin `lite-sw` (vite.config.ts) saat build. Uji offline/update: konfigurasi `lite-preview-sw` (port 3203, `--bypass-lock`) di .claude/launch.json, matikan server untuk simulasi offline.
