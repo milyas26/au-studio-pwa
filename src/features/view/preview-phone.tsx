@@ -7,7 +7,7 @@ import { buildSimulatorData } from "@/features/simulator/adapters/workspace-adap
 import { useFollowSelection } from "@/features/simulator/adapters/use-follow-selection";
 import { setInteractionProject } from "@/features/simulator/core/interaction-memory";
 import { useCropY, useSimulatorStore } from "@/features/simulator/core/simulator-store";
-import { DEVICE } from "@/features/simulator/core/tokens";
+import { useBezel } from "@/features/simulator/core/use-bezel";
 import { getOutputSize, PHONE_SIZE, rememberCustomSize, startCropY } from "@/features/simulator/preview/output-sizes";
 import { CropBox } from "@/features/simulator/preview/CropBox";
 import { blockFileName } from "@/features/simulator/preview/file-names";
@@ -16,11 +16,8 @@ import { useLiteSize } from "./sizes";
 import { ExportBar } from "./export-bar";
 import { capturePhone } from "./capture-phone";
 
-const OUTER_W = DEVICE.width + DEVICE.bezel * 2;
-const OUTER_H = DEVICE.height + DEVICE.bezel * 2;
-
 /** The phone's scale that fits the element (the studio panel's useFitScale). */
-function useFitScale() {
+function useFitScale(outerW: number, outerH: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.6);
   useLayoutEffect(() => {
@@ -28,11 +25,11 @@ function useFitScale() {
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setScale(Math.max(0.2, Math.min(1, (width - 8) / OUTER_W, (height - 8) / OUTER_H)));
+      setScale(Math.max(0.2, Math.min(1, (width - 8) / outerW, (height - 8) / outerH)));
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [outerW, outerH]);
   return { ref, scale };
 }
 
@@ -75,7 +72,8 @@ export function PreviewPhone({
   const size = getOutputSize(sizeId);
   const cropStart = startCropY(block.type, size);
   const cropY = useCropY(block.id, cropStart);
-  const { ref, scale } = useFitScale();
+  const { outerW, outerH } = useBezel();
+  const { ref, scale } = useFitScale(outerW, outerH);
   const phoneRef = useRef<HTMLDivElement>(null);
   // While the picture is taken the story can't be arranged, so no selection frame ends up in it.
   const [capturing, setCapturing] = useState(false);
@@ -98,7 +96,7 @@ export function PreviewPhone({
     // A phone on its side: the picture on the left, the controls beside it instead of under it.
     <div className="flex h-full flex-col sideways:flex-row">
       <div ref={ref} className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
-        <div ref={phoneRef} className="relative" style={{ width: OUTER_W * scale, height: OUTER_H * scale }}>
+        <div ref={phoneRef} className="relative" style={{ width: outerW * scale, height: outerH * scale }}>
           {/* The block shown here is the one whose story stickers can be moved (the studio uses its editor selection). */}
           <StoryEditTarget.Provider value={capturing ? null : block.id}>
             <SimulatorStoryProvider value={story}>

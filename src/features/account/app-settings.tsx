@@ -12,7 +12,7 @@ import { ListGroup, ListRow } from "~/ui/list";
 const external = <ExternalLink aria-hidden className="size-4" />;
 
 /** What belongs to the app on this phone, not to one workspace: for the account and for guests alike. */
-export function AppSettings({ signedIn, leave }: { signedIn: boolean; /** Closes the sheet this is in, then runs what comes next. */ leave: (then: () => void) => void }) {
+export function AppSettings({ signedIn, onTheme, leave }: { signedIn: boolean; onTheme: () => void; /** Closes the sheet this is in, then runs what comes next. */ leave: (then: () => void) => void }) {
   const [install, setInstall] = useState(installKind);
   return (
     <div className="space-y-4">
@@ -32,6 +32,7 @@ export function AppSettings({ signedIn, leave }: { signedIn: boolean; /** Closes
             </select>
           </label>
         </li>
+        <ListRow title={tr("Tema tampilan")} subtitle={tr("Atur warna dan motif sendiri")} onClick={onTheme} />
         {install && (
           <ListRow
             title={tr("Pasang di layar utama")}

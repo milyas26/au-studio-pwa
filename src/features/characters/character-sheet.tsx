@@ -98,7 +98,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
             disabled={busy}
           >
             <Avatar name={trimmed || "?"} src={src} color={color} size={60} />
-            <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-white">
+            <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-surface bg-brand text-brand-foreground">
               <Camera className="size-3.5" />
             </span>
           </button>

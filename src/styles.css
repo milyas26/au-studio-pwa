@@ -7,6 +7,7 @@
 @source "./";
 @source "../../app/src/features/simulator";
 @source "../../app/src/components/app-icon";
+@source "../../app/src/components/theme-editor.tsx";
 /*
  * Text sizes, in rem: they follow the phone's own text size (Android: <meta name="text-scale">;
  * iPhone: platform/followTextSize). Spacing and icons stay in px, so larger text gets the room.
@@ -74,15 +75,16 @@
   /* On a wide screen: grey beside the column, a hairline at its edges, the whole height of the page. */
   @media (min-width: 481px) {
     body {
-      background: linear-gradient(
+      background-attachment: fixed;
+      background-size: var(--pattern-size, 80px), auto;
+      background-image: var(--pattern, none), linear-gradient(
           to right,
           var(--secondary) calc(var(--app-gutter) - 1px),
           var(--border) calc(var(--app-gutter) - 1px) var(--app-gutter),
           var(--background) var(--app-gutter) calc(100% - var(--app-gutter)),
           var(--border) calc(100% - var(--app-gutter)) calc(100% - var(--app-gutter) + 1px),
           var(--secondary) calc(100% - var(--app-gutter) + 1px)
-        )
-        fixed;
+        );
     }
   }
   body {

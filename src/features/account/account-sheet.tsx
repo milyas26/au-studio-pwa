@@ -1,6 +1,7 @@
 import { tr } from "@/lib/ui-language";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ThemeEditor } from "@/components/theme-editor";
 import { useAccountStore, useEntitlements } from "@/features/account/account-store";
 import { formatDate } from "@/features/account/clock";
 import { PLANS, PRELAUNCH, type PlanId } from "@/features/account/plans";
@@ -21,6 +22,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   const session = useAccountStore((s) => s.session);
   const offline = useAccountStore((s) => s.offline);
   const [busy, setBusy] = useState(false);
+  const [theming, setTheming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const ent = useEntitlements();
   const planName = ent.tier === "free" ? "Free" : (PLANS[ent.pass?.plan as PlanId]?.name ?? "Pro");
@@ -58,7 +60,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
             </ListGroup>
           </>
         )}
-        <AppSettings signedIn={!!account} leave={leave} />
+        <AppSettings signedIn={!!account} onTheme={() => leave(() => setTheming(true))} leave={leave} />
         {account && (
           <>
             <Button
@@ -83,6 +85,9 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
             </button>
           </>
         )}
+      </Sheet>
+      <Sheet open={theming} onClose={() => setTheming(false)} title={tr("Tema tampilan")}>
+        <ThemeEditor />
       </Sheet>
       <ConfirmSheet
         open={deleting}

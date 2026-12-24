@@ -1,4 +1,6 @@
 import { tr, restoreUiLanguage, subscribeLanguage, uiLanguage } from "@/lib/ui-language";
+import { restoreTheme } from "@/lib/theme";
+import { startThemeSync } from "@/features/account/theme-sync";
 import { useSyncExternalStore, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { toast, Toaster } from "sonner";
@@ -13,9 +15,11 @@ import { InstallGuideHost } from "~/features/install/install-guide";
 import { LeaveHost } from "~/features/drafts/drafts";
 import "./styles.css";
 
+restoreTheme();
 await restoreUiLanguage();
 
 startSync();
+startThemeSync();
 void completeSignIn();
 watchSession();
 watchKeyboard();

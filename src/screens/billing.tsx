@@ -146,7 +146,7 @@ function PlanCard({ id, onBuy }: { id: PlanId; onBuy: (id: PaidPlanId) => void }
       <header>
         <h2 className="flex items-center gap-2 text-title font-semibold">
           {plan.name}
-          {id === "annual" && <span className="rounded-full bg-coral px-2 py-0.5 text-caption font-semibold text-white">{tr("Paling hemat")}</span>}
+          {id === "annual" && <span className="rounded-full bg-coral px-2 py-0.5 text-caption font-semibold text-coral-foreground">{tr("Paling hemat")}</span>}
         </h2>
         <p className="text-note text-muted-foreground">{PLAN_FOR[id]}</p>
       </header>
@@ -154,7 +154,7 @@ function PlanCard({ id, onBuy }: { id: PlanId; onBuy: (id: PaidPlanId) => void }
         {full && (
           <p className="mb-0.5 flex items-center gap-2 text-note">
             <s className="text-muted-foreground tabular-nums">{rupiah(full)}</s>
-            <span className="rounded-full bg-coral px-2 py-0.5 text-caption font-semibold text-white">{id === "annual" ? tr("Diskon kode kreator") : tr("Diskon bulan pertama")}</span>
+            <span className="rounded-full bg-coral px-2 py-0.5 text-caption font-semibold text-coral-foreground">{id === "annual" ? tr("Diskon kode kreator") : tr("Diskon bulan pertama")}</span>
           </p>
         )}
         <p className="flex flex-wrap items-baseline gap-x-1.5">

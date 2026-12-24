@@ -102,7 +102,7 @@ export function BlockRow({
               setDx(0);
               onDelete();
             }}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-caption font-medium text-white"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-destructive text-caption font-medium text-destructive-foreground"
           >
             <Trash2 aria-hidden className="size-5" />
             {tr("Hapus")}

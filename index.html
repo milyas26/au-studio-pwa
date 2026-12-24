@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <!-- Text follows the text size set on the phone (Android; iPhone: platform/followTextSize). -->
     <meta name="text-scale" content="scale" />
-    <!-- One colour: the app has no dark mode yet, also on a phone that is in it. -->
+    <!-- The default theme's colour, also on a phone in dark mode; lib/theme.ts changes it with the picked theme. -->
     <meta name="theme-color" content="#fbfaf7" />
     <meta name="description" content="AU Studio: tulis chat dan narasi AU dari HP, lalu unduh jadi gambar siap posting." />
     <meta name="robots" content="noindex, follow" />
@@ -19,6 +19,7 @@
     <title>AU Studio</title>
     <!-- Not on a phone (laptop, tablet): the full studio at app.hubbit.city. -->
     <script src="/desktop-redirect.js"></script>
+    <script src="/theme.js"></script>
     <!-- Visit statistics: Umami, self-hosted at analytics.bikin.site, no cookies. data-domains keeps
          localhost out. Not part of the JS budget: it loads from another site, after the page. -->
     <script defer src="https://analytics.bikin.site/script.js" data-website-id="47d666b6-5d1f-4937-a464-3406b76f3aed" data-domains="go.hubbit.city"></script>
