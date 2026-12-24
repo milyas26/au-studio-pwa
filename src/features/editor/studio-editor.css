@@ -17,8 +17,11 @@
 .lite-studio-editor > div > [role="group"] {
   height: auto;
   min-height: 26px;
+  align-items: stretch;
 }
+/* As tall as the switch (100% of an automatic height would be only the text), so the grey edge is even all round. */
 .lite-studio-editor > div > [role="group"] button {
+  height: auto;
   min-width: 56px;
 }
 
