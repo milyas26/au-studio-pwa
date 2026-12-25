@@ -31,7 +31,8 @@ function openFirstScene(projectId: string) {
 /** Each template with the apps its blocks use, so they can be told apart at a glance. */
 const TEMPLATES = STARTER_TEMPLATES.map((t) => {
   const p = t.create();
-  return { ...t, apps: [...new Set(p.chapters.flatMap((c) => c.scenes.flatMap((s) => s.blocks.map((b) => getBlockAppId(b, p)))))] };
+  // Not spread: a template's title is read when shown, in the language chosen by then.
+  return { template: t, apps: [...new Set(p.chapters.flatMap((c) => c.scenes.flatMap((s) => s.blocks.map((b) => getBlockAppId(b, p)))))] };
 });
 
 const heading = "mb-1.5 text-caption font-medium uppercase tracking-wide text-muted-foreground";
@@ -50,11 +51,11 @@ function Choices() {
     <>
       <h3 className={`mt-2 ${heading}`}>{tr("Dari template")}</h3>
       <ul className="divide-y overflow-hidden rounded-xl bg-surface">
-        {TEMPLATES.map((t) => (
+        {TEMPLATES.map(({ template: t, apps }) => (
           <li key={t.id}>
             <button type="button" onClick={() => fromTemplate(t.id)} className="flex min-h-13 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-accent">
               <span aria-hidden className="flex shrink-0">
-                <AppIconStack apps={t.apps} size={40} />
+                <AppIconStack apps={apps} size={40} />
               </span>
               <span className="min-w-0">
                 <span className="block text-body font-semibold">{t.title}</span>
