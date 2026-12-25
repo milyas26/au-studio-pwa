@@ -1,8 +1,8 @@
 import { tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { signIn, useFinishingSignIn } from "~/platform";
+import { copyPageLink, inAppBrowser, openInBrowser, signIn, useFinishingSignIn } from "~/platform";
 import { Button } from "~/ui/button";
 import { Sheet } from "~/ui/sheet";
 
@@ -17,8 +17,56 @@ export function GoogleMark() {
   );
 }
 
-/** "Masuk dengan Google": popup in a browser tab, redirect on go.hubbit.city and from the home screen. */
-export function SignInButton({ onSignedIn, label = tr("Masuk dengan Google"), primary }: { onSignedIn?: () => void; label?: string; /** Filled brand blue, the screen's main action. */ primary?: boolean }) {
+type SignInButtonProps = { onSignedIn?: () => void; label?: string; /** Filled brand blue, the screen's main action. */ primary?: boolean };
+
+/**
+ * "Masuk dengan Google". In another app's browser (Instagram, X…) the phone's own browser comes
+ * first, since the Google account is already there; signing in here stays possible.
+ */
+export function SignInButton(props: SignInButtonProps) {
+  const [inApp] = useState(inAppBrowser);
+  const finishing = useFinishingSignIn();
+  return inApp && !finishing ? <InAppSignIn {...props} /> : <GoogleSignInButton {...props} />;
+}
+
+function InAppSignIn({ onSignedIn }: SignInButtonProps) {
+  const [tried, setTried] = useState(false);
+  const copy = async () => {
+    if (await copyPageLink()) toast.success(tr("Tautan disalin"));
+    else toast.error(tr("Tautan tidak bisa disalin di sini."));
+  };
+  return (
+    <div className="space-y-2.5">
+      <Button
+        size="lg"
+        className="min-h-12 rounded-2xl"
+        onClick={() => {
+          setTried(true);
+          openInBrowser();
+        }}
+      >
+        <ExternalLink aria-hidden className="size-5" />
+        {tr("Buka di browser untuk masuk")}
+      </Button>
+      <div role="status" className="text-center text-note text-muted-foreground">
+        {tried ? (
+          <>
+            {tr("Belum terbuka? Buka menu aplikasi ini (⋯ atau ⋮), lalu pilih buka di browser.")}
+            <button type="button" onClick={() => void copy()} className="mx-auto block min-h-11 px-2 font-semibold text-brand active:opacity-60">
+              {tr("Salin tautan")}
+            </button>
+          </>
+        ) : (
+          tr("Kamu membuka ini dari dalam aplikasi lain. Di browser HP, akun Google-mu biasanya sudah siap dipakai.")
+        )}
+      </div>
+      <GoogleSignInButton onSignedIn={onSignedIn} label={tr("Masuk di sini saja")} />
+    </div>
+  );
+}
+
+/** Popup in a browser tab, redirect on go.hubbit.city and from the home screen. */
+function GoogleSignInButton({ onSignedIn, label = tr("Masuk dengan Google"), primary }: SignInButtonProps) {
   const [busy, setBusy] = useState(false);
   // Back from Google's redirect: the sign-in is still being finished.
   const finishing = useFinishingSignIn();

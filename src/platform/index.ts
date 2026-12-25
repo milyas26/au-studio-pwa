@@ -3,7 +3,9 @@
  * (Lite 03). Screens call these and never the browser or a native plugin directly (ESLint
  * enforces it). Lite is a PWA only (PD-18), so this web version is the only one.
  */
+import { track } from "@/lib/analytics";
 import { closeTopLayer, goBack } from "~/lib/router";
+import { browserLink, inAppOs } from "./in-app";
 
 export type { SignInResult } from "./auth";
 export { signIn, signOut, completeSignIn, deleteAccount, useFinishingSignIn } from "./auth";
@@ -102,6 +104,27 @@ export function back() {
 /** Opens a page outside Lite (tutorial, privacy policy) in the browser. */
 export function openExternal(url: string) {
   window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/** Inside another app's browser (Instagram, X, TikTok…): which system's, else null. */
+export const inAppBrowser = () => inAppOs(navigator.userAgent, isStandalone());
+
+/** Leaves the app's own browser for the phone's, on the same page. Some apps ignore it: keep another way in sight. */
+export function openInBrowser() {
+  const os = inAppBrowser();
+  if (!os) return;
+  track("open_in_browser", { os });
+  location.href = browserLink(os, location.href);
+}
+
+/** Copies this page's address; false where the browser refuses. */
+export async function copyPageLink(): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /* ------------------------------------------------------------------ haptics */

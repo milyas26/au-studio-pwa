@@ -21,6 +21,7 @@ import { track } from "@/lib/analytics";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Session } from "@/features/account/types";
 import { firebaseAuth, googleProvider, LITE_HOST } from "./firebase";
+import { inAppOs } from "./in-app";
 
 export type SignInResult = "signed-in" | "redirecting" | "cancelled";
 
@@ -31,6 +32,10 @@ type Pending = "sign-in" | "reauth-delete";
 const isStandaloneApp = () =>
   matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const viaRedirect = () => location.hostname === LITE_HOST || isStandaloneApp();
+
+const inApp = () => inAppOs(navigator.userAgent, isStandaloneApp()) !== null;
+/** Where sign-ins are lost: only Firebase's error code (or "other"), and whether it was in an app's own browser. */
+const trackFailure = (e: unknown) => track("sign_in_error", { code: (e as { code?: string }).code ?? "other", in_app: inApp() });
 
 const cancelled = (e: unknown) => {
   const code = (e as { code?: string }).code ?? "";
@@ -82,6 +87,7 @@ async function finishSignIn() {
 }
 
 export async function signIn(): Promise<SignInResult> {
+  track("sign_in_start", { in_app: inApp() });
   try {
     if (viaRedirect()) {
       sessionStorage.setItem(PENDING_KEY, "sign-in" satisfies Pending);
@@ -91,6 +97,7 @@ export async function signIn(): Promise<SignInResult> {
     await signInWithPopup(firebaseAuth, googleProvider, browserPopupRedirectResolver);
   } catch (e) {
     sessionStorage.removeItem(PENDING_KEY);
+    trackFailure(e);
     if (cancelled(e)) return "cancelled";
     throw friendly(e);
   }
@@ -122,7 +129,11 @@ export async function completeSignIn(): Promise<void> {
   setFinishing(true);
   try {
     const result = await getRedirectResult(firebaseAuth, browserPopupRedirectResolver);
-    if (!result?.user) return;
+    if (!result?.user) {
+      // Came back from Google without an account: closed, refused, or the result was lost.
+      if (pending === "sign-in") trackFailure({ code: "no-result" });
+      return;
+    }
     if (pending === "reauth-delete") {
       toast(tr("Sudah masuk ulang"), { description: tr("Ketuk Hapus akun sekali lagi dalam 5 menit untuk menghapusnya.") });
       return;
@@ -130,6 +141,7 @@ export async function completeSignIn(): Promise<void> {
     await finishSignIn();
     toast.success(tr("Berhasil masuk"));
   } catch (e) {
+    if (pending === "sign-in") trackFailure(e);
     if (!cancelled(e)) toast.error(friendly(e).message);
   } finally {
     setFinishing(false);
