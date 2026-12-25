@@ -8,6 +8,8 @@
 @source "../../app/src/features/simulator";
 @source "../../app/src/components/app-icon";
 @source "../../app/src/components/theme-editor.tsx";
+@source "../../app/src/components/language-{face,menu}.tsx";
+@source "../../app/src/components/ui/dropdown-menu.tsx";
 /*
  * Text sizes, in rem: they follow the phone's own text size (Android: <meta name="text-scale">;
  * iPhone: platform/followTextSize). Spacing and icons stay in px, so larger text gets the room.

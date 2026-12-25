@@ -1,5 +1,5 @@
 import { uiCount, tr } from "@/lib/ui-language";
-import { LanguageButton } from "@/components/language-button";
+import { LanguageMenu } from "~/ui/language-menu";
 import { TutorialButton } from "@/components/tutorial-button";
 import { useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
@@ -246,7 +246,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton labelClassName="@max-[19.5rem]:hidden" /><LanguageButton />{accountButton}</>} />
+      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton labelClassName="@max-[19.5rem]:hidden" /><LanguageMenu />{accountButton}</>} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
         {session && !finishing && <p className="-mt-1 px-1 text-body text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}

@@ -1,4 +1,4 @@
-import { LanguageButton } from "@/components/language-button";
+import { LanguageMenu } from "~/ui/language-menu";
 import { tr } from "@/lib/ui-language";
 import { useEffect, useState } from "react";
 import { ExternalLink, HardDrive, Laptop, Pencil, Trash2, UserX } from "lucide-react";
@@ -46,7 +46,7 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
       <ListGroup title={tr("Pengaturan")}>
         <li className="flex items-center justify-between gap-3 px-4 text-lead">
           {tr("Bahasa studio")}
-          <LanguageButton />
+          <LanguageMenu full />
         </li>
         {!readOnly && (
           <li>

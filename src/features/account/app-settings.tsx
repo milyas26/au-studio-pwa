@@ -1,4 +1,5 @@
-import { tr, setUiLanguage, uiLanguage } from "@/lib/ui-language";
+import { LanguageMenu } from "~/ui/language-menu";
+import { tr } from "@/lib/ui-language";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -18,19 +19,10 @@ export function AppSettings({ signedIn, onTheme, leave }: { signedIn: boolean; o
     <div className="space-y-4">
       <ListGroup className="-mx-4">
         <li>
-          <label className="flex min-h-12 items-center justify-between gap-3 px-4 text-body">
+          <div className="flex min-h-12 items-center justify-between gap-3 px-4 text-body">
             {tr("Bahasa aplikasi")}
-            <select
-              className="min-h-11 bg-transparent text-brand"
-              value={uiLanguage()}
-              onChange={(e) =>
-                void setUiLanguage(e.target.value === "en" ? "en" : "id").catch(() => toast.error(tr("Bahasa Inggris belum bisa dimuat. Periksa koneksimu dan coba lagi.")))
-              }
-            >
-              <option value="id">Indonesia</option>
-              <option value="en">English</option>
-            </select>
-          </label>
+            <LanguageMenu full />
+          </div>
         </li>
         <ListRow title={tr("Tema tampilan")} subtitle={tr("Atur warna dan motif sendiri")} onClick={onTheme} />
         {install && (
