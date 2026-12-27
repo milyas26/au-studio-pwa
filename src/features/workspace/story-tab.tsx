@@ -1,11 +1,12 @@
 import { uiCount, tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Clock, MapPin, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Clock, Copy, FolderInput, MapPin, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Chapter, Project, Scene } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
+import { haptic } from "~/platform";
 import { ActionSheet } from "~/ui/action-sheet";
 import { PromptSheet } from "~/ui/prompt-sheet";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
@@ -15,7 +16,7 @@ import { chapterLabel } from "./chapter-label";
 import { SceneInfoSheet } from "~/features/scene/scene-info-sheet";
 
 type Target = { kind: "chapter"; chapter: Chapter } | { kind: "scene"; chapter: Chapter; scene: Scene };
-type Open = { sheet: "actions" | "rename" | "delete" | "info"; target: Target } | null;
+type Open = { sheet: "actions" | "rename" | "delete" | "info" | "chapter"; target: Target } | null;
 
 /** Where and when, as small labelled bits under the title. */
 function SceneMeta({ scene }: { scene: Scene }) {
@@ -71,16 +72,46 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
     if (chapterId) toast.success(tr("Bab baru ditambahkan"), { description: tr("Lengkap dengan Scene 1.") });
   };
 
+  const movedTo = (title: string, index: number) => {
+    haptic("light");
+    toast(tr("$0 pindah ke posisi $1", title, index + 1), { id: "lite-moved" });
+  };
+  const moveChapter = (chapter: Chapter, to: number) => {
+    store().moveChapter(project.chapters.indexOf(chapter), to);
+    movedTo(chapter.title || tr("Bab"), to);
+  };
+  const moveScene = (chapter: Chapter, scene: Scene, to: number) => {
+    store().moveScene(scene.id, chapter.id, to);
+    movedTo(scene.title || tr("Scene tanpa judul"), to);
+  };
+  const sceneCount = () => store().projects[project.id]?.chapters.reduce((n, c) => n + c.scenes.length, 0);
+  const duplicateScene = (scene: Scene) => {
+    const before = sceneCount();
+    store().duplicateScene(scene.id);
+    // Nothing copied: past a limit, and its own sheet or page says so.
+    if (sceneCount() === before) return;
+    haptic("light");
+    toast.success(tr("Scene diduplikat"));
+  };
+
   const target = open?.target;
+  const chapterAt = target ? project.chapters.findIndex((c) => c.id === target.chapter.id) : -1;
+  const sceneAt = target?.kind === "scene" ? target.chapter.scenes.findIndex((s) => s.id === target.scene.id) : -1;
   const actions =
     target?.kind === "chapter"
       ? [
           { label: tr("Ganti nama bab"), icon: <Pencil />, onSelect: () => setOpen({ sheet: "rename", target }) },
+          ...(chapterAt > 0 ? [{ label: tr("Naikkan bab"), icon: <ArrowUp />, onSelect: () => moveChapter(target.chapter, chapterAt - 1) }] : []),
+          ...(chapterAt < project.chapters.length - 1 ? [{ label: tr("Turunkan bab"), icon: <ArrowDown />, onSelect: () => moveChapter(target.chapter, chapterAt + 1) }] : []),
           ...(project.chapters.length > 1 ? [{ label: tr("Hapus bab"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
         ]
       : target?.kind === "scene"
         ? [
-            { label: tr("Judul & info scene"), icon: <Pencil />, hint: tr("Ringkasan, lokasi, waktu, pemilik HP"), onSelect: () => setOpen({ sheet: "info", target }) },
+            { label: tr("Judul & info scene"), icon: <Pencil />, hint: tr("Ringkasan, lokasi, waktu, cuaca, pemilik HP"), onSelect: () => setOpen({ sheet: "info", target }) },
+            { label: tr("Duplikat scene"), icon: <Copy />, onSelect: () => duplicateScene(target.scene) },
+            ...(sceneAt > 0 ? [{ label: tr("Pindah ke atas"), icon: <ArrowUp />, onSelect: () => moveScene(target.chapter, target.scene, sceneAt - 1) }] : []),
+            ...(sceneAt < target.chapter.scenes.length - 1 ? [{ label: tr("Pindah ke bawah"), icon: <ArrowDown />, onSelect: () => moveScene(target.chapter, target.scene, sceneAt + 1) }] : []),
+            ...(project.chapters.length > 1 ? [{ label: tr("Pindah ke bab lain…"), icon: <FolderInput />, onSelect: () => setOpen({ sheet: "chapter", target }) }] : []),
             ...(target.chapter.scenes.length > 1 ? [{ label: tr("Hapus scene"), icon: <Trash2 />, destructive: true, onSelect: () => setOpen({ sheet: "delete", target }) }] : []),
           ]
         : [];
@@ -162,6 +193,27 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
         onClose={close}
         title={target?.kind === "chapter" ? target.chapter.title : target?.kind === "scene" ? target.scene.title : ""}
         actions={actions}
+      />
+      <ActionSheet
+        open={open?.sheet === "chapter"}
+        onClose={close}
+        title={tr("Pindah ke bab")}
+        description={target?.kind === "scene" ? target.scene.title : undefined}
+        actions={
+          target?.kind === "scene"
+            ? project.chapters
+                .map((c, i) => ({ id: c.id, label: chapterLabel(c.title, i + 1), hint: uiCount(c.scenes.length, "scene"), count: c.scenes.length }))
+                .filter((c) => c.id !== target.chapter.id)
+                .map((c) => ({
+                  ...c,
+                  onSelect: () => {
+                    store().moveScene(target.scene.id, c.id, c.count);
+                    haptic("light");
+                    toast(tr("$0 pindah ke $1", target.scene.title || tr("Scene tanpa judul"), c.label), { id: "lite-moved" });
+                  },
+                }))
+            : []
+        }
       />
       <SceneInfoSheet open={open?.sheet === "info"} onClose={close} project={project} scene={target?.kind === "scene" ? target.scene : undefined} />
       <PromptSheet

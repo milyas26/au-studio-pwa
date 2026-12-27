@@ -7,9 +7,11 @@ const routes: Route[] = [
   { name: "workspace", projectId: "prj_1", tab: "cerita" },
   { name: "workspace", projectId: "prj_1", tab: "karakter" },
   { name: "workspace", projectId: "prj_1", tab: "lainnya" },
+  { name: "settings", projectId: "prj_1", section: "discord" },
   { name: "character", projectId: "prj_1", characterId: "chr_2" },
   { name: "scene", projectId: "prj_1", sceneId: "scn_3" },
   { name: "block", projectId: "prj_1", sceneId: "scn_3", blockId: "blk_4" },
+  { name: "profile" },
   { name: "plans" },
   { name: "checkout", plan: "pro" },
   { name: "payment", paymentId: "6f1c2a9e-0000-4000-8000-000000000001" },
@@ -25,6 +27,11 @@ test("unknown paths are lost, with Beranda one level up", () => {
   assert.deepEqual(parse("/index.html"), { name: "home" });
 });
 
+test("an unknown settings page opens tab Lainnya", () => {
+  assert.deepEqual(parse("/w/p/atur/nope"), { name: "workspace", projectId: "p", tab: "lainnya" });
+  assert.deepEqual(parentOf({ name: "settings", projectId: "p", section: "chat" }), { name: "workspace", projectId: "p", tab: "lainnya" });
+});
+
 test("ids with odd characters are escaped", () => {
   const route: Route = { name: "scene", projectId: "a/b c", sceneId: "é?" };
   assert.deepEqual(parse(pathOf(route)), route);
@@ -32,6 +39,7 @@ test("ids with odd characters are escaped", () => {
 
 test("Kembali goes one level up", () => {
   assert.equal(parentOf({ name: "home" }), null);
+  assert.deepEqual(parentOf({ name: "profile" }), { name: "home" });
   assert.deepEqual(parentOf({ name: "block", projectId: "p", sceneId: "s", blockId: "b" }), { name: "scene", projectId: "p", sceneId: "s" });
   assert.deepEqual(parentOf({ name: "scene", projectId: "p", sceneId: "s" }), { name: "workspace", projectId: "p", tab: "cerita" });
   assert.deepEqual(parentOf({ name: "character", projectId: "p", characterId: "c" }), { name: "workspace", projectId: "p", tab: "karakter" });

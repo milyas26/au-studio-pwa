@@ -1,13 +1,15 @@
 /**
  * Lite's screens, one URL each, so a link (or the QR code from the studio) opens the same place:
  *
- *   /                          Beranda: workspaces and account
+ *   /                          Beranda: workspaces
  *   /w/:p                      workspace, tab Cerita
  *   /w/:p/karakter             workspace, tab Karakter
  *   /w/:p/lainnya              workspace, tab Setelan
+ *   /w/:p/atur/:section       one group of the workspace's settings (SETTINGS)
  *   /w/:p/k/:c                 one character
  *   /w/:p/s/:s                 a scene (Tulis or Lihat)
  *   /w/:p/s/:s/b/:b            a block's editor
+ *   /profil                    the account, the app's settings, links out
  *   /harga                     plans and prices
  *   /checkout/:plan            buying a plan
  *   /bayar/:id                 a payment's status (the payment page sends the payer back here)
@@ -16,12 +18,18 @@
  */
 export type WorkspaceTab = "cerita" | "karakter" | "lainnya";
 
+/** Groups of a workspace's settings, by their address. */
+export const SETTINGS = ["cerita", "ponsel", "chat", "discord", "facebook"] as const;
+export type SettingsSection = (typeof SETTINGS)[number];
+
 export type Route =
   | { name: "home" }
   | { name: "workspace"; projectId: string; tab: WorkspaceTab }
+  | { name: "settings"; projectId: string; section: SettingsSection }
   | { name: "character"; projectId: string; characterId: string }
   | { name: "scene"; projectId: string; sceneId: string }
   | { name: "block"; projectId: string; sceneId: string; blockId: string }
+  | { name: "profile" }
   | { name: "plans" }
   | { name: "checkout"; plan: string }
   | { name: "payment"; paymentId: string }
@@ -35,6 +43,7 @@ export function parse(pathname: string): Route {
     return { name: "lost", path: pathname }; // a cut-off "%" in a mistyped link
   }
   if (!parts.length || pathname === "/index.html") return { name: "home" };
+  if (parts[0] === "profil") return { name: "profile" };
   if (parts[0] === "harga") return { name: "plans" };
   if (parts[0] === "checkout") return parts[1] ? { name: "checkout", plan: parts[1] } : { name: "plans" };
   if (parts[0] === "bayar") return parts[1] ? { name: "payment", paymentId: parts[1] } : { name: "plans" };
@@ -45,6 +54,10 @@ export function parse(pathname: string): Route {
     return { name: "scene", projectId, sceneId: parts[3] };
   }
   if (parts[2] === "k" && parts[3]) return { name: "character", projectId, characterId: parts[3] };
+  if (parts[2] === "atur") {
+    const section = SETTINGS.find((s) => s === parts[3]);
+    return section ? { name: "settings", projectId, section } : { name: "workspace", projectId, tab: "lainnya" };
+  }
   if (parts[2] === "karakter") return { name: "workspace", projectId, tab: "karakter" };
   if (parts[2] === "lainnya") return { name: "workspace", projectId, tab: "lainnya" };
   return { name: "workspace", projectId, tab: "cerita" };
@@ -58,12 +71,16 @@ export function pathOf(route: Route): string {
       return "/";
     case "workspace":
       return route.tab === "cerita" ? `/w/${seg(route.projectId)}` : `/w/${seg(route.projectId)}/${route.tab}`;
+    case "settings":
+      return `/w/${seg(route.projectId)}/atur/${route.section}`;
     case "character":
       return `/w/${seg(route.projectId)}/k/${seg(route.characterId)}`;
     case "scene":
       return `/w/${seg(route.projectId)}/s/${seg(route.sceneId)}`;
     case "block":
       return `/w/${seg(route.projectId)}/s/${seg(route.sceneId)}/b/${seg(route.blockId)}`;
+    case "profile":
+      return "/profil";
     case "plans":
       return "/harga";
     case "checkout":
@@ -93,12 +110,15 @@ export function parentOf(route: Route): Route | null {
       return null;
     case "workspace":
       return route.tab === "cerita" ? { name: "home" } : { name: "workspace", projectId: route.projectId, tab: "cerita" };
+    case "settings":
+      return { name: "workspace", projectId: route.projectId, tab: "lainnya" };
     case "character":
       return { name: "workspace", projectId: route.projectId, tab: "karakter" };
     case "scene":
       return { name: "workspace", projectId: route.projectId, tab: "cerita" };
     case "block":
       return { name: "scene", projectId: route.projectId, sceneId: route.sceneId };
+    case "profile":
     case "plans":
     case "lost":
       return { name: "home" };

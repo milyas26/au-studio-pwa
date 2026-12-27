@@ -1,5 +1,5 @@
 import { tr } from "@/lib/ui-language";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Eye } from "lucide-react";
 import type { Project, Scene, StoryBlock } from "@/types/story";
 import { DoneButton } from "./done-button";
@@ -12,6 +12,12 @@ const icon = "flex size-11 shrink-0 items-center justify-center rounded-lg text-
 /** The right side of a block editor's header: Pratinjau (the phone, as it downloads) and Selesai. */
 export function EditorActions({ project, scene, block, readOnly }: { project: Project; scene: Scene; block: StoryBlock; readOnly: boolean }) {
   const [preview, setPreview] = useState(false);
+  // The story skips a hidden block, but its own preview is asked for by name: shown there as if it weren't hidden.
+  const shown = useMemo<Project>(() => {
+    if (!preview || !block.hidden) return project;
+    const show = (b: StoryBlock) => (b.id === block.id ? { ...b, hidden: false } : b);
+    return { ...project, chapters: project.chapters.map((c) => ({ ...c, scenes: c.scenes.map((s) => (s.id === scene.id ? { ...s, blocks: s.blocks.map(show) } : s)) })) };
+  }, [preview, project, scene.id, block]);
   return (
     <>
       <button
@@ -27,7 +33,7 @@ export function EditorActions({ project, scene, block, readOnly }: { project: Pr
       <PreviewSheet
         open={preview}
         onClose={() => setPreview(false)}
-        project={project}
+        project={shown}
         scene={scene}
         block={block}
       />

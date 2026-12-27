@@ -1,6 +1,6 @@
 import { doneLabel, tr } from "@/lib/ui-language";
 import { lazy, Suspense, useState } from "react";
-import { ArrowDown, ArrowUp, Copy, ListOrdered, Pencil, Tag, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, ListOrdered, Pencil, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { StoryBlock, StoryBlockType } from "@/types/story";
@@ -110,6 +110,12 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
     toast(tr("$0 pindah ke posisi $1", nameOf(block), to + 1), { id: "lite-moved" });
   };
 
+  const setHidden = (block: StoryBlock, hidden: boolean) => {
+    store().updateBlock(block.id, (b) => void (b.hidden = hidden));
+    haptic("light");
+    toast(hidden ? tr("$0 disembunyikan dari Lihat", nameOf(block)) : tr("$0 tampil lagi di Lihat", nameOf(block)), { id: "lite-hidden" });
+  };
+
   /** The "…" menu: everything about a block without opening it or dragging it. */
   const blockActions = (block: StoryBlock) => {
     const at = indexOf(block);
@@ -121,6 +127,9 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
       ...(at < count - 1 ? [{ label: tr("Pindah ke bawah"), icon: <ArrowDown />, onSelect: () => moveTo(block, at + 1) }] : []),
       ...(count > 2 ? [{ label: tr("Pindah ke posisi…"), icon: <ListOrdered />, onSelect: () => setFollow({ sheet: "position", block }) }] : []),
       { label: tr("Duplikat"), icon: <Copy />, onSelect: () => duplicate(block) },
+      block.hidden
+        ? { label: tr("Tampilkan di Lihat"), icon: <Eye />, onSelect: () => setHidden(block, false) }
+        : { label: tr("Sembunyikan dari Lihat"), icon: <EyeOff />, onSelect: () => setHidden(block, true), hint: tr("Bloknya tetap ada di Tulis") },
       { label: tr("Hapus blok"), icon: <Trash2 />, destructive: true, onSelect: () => remove(block), hint: tr("Bisa diurungkan selama 5 detik") },
     ];
   };

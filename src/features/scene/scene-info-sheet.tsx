@@ -10,6 +10,7 @@ import { Button } from "~/ui/button";
 import { cn } from "~/lib/cn";
 import { Avatar } from "~/features/account/avatar";
 import { avatarSrc } from "~/features/characters/avatar-src";
+import { WeatherFields, weatherDraft, weatherOf } from "./weather-fields";
 
 const field = "min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand";
 
@@ -41,6 +42,7 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
   const [summary, setSummary] = useState(scene.summary);
   const [location, setLocation] = useState(scene.location);
   const [time, setTime] = useState(scene.storyTime ?? "");
+  const [weather, setWeather] = useState(() => weatherDraft(scene.weather));
   const [pov, setPov] = useState(scene.povCharacterId && project.characters.some((c) => c.id === scene.povCharacterId) ? scene.povCharacterId : undefined);
   const ids = { title: useId(), summary: useId(), location: useId(), time: useId(), pov: useId() };
   const inherited = inheritedOwner(project, scene);
@@ -51,6 +53,7 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
       s.summary = summary.trim();
       s.location = location.trim();
       s.storyTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time) ? time : undefined;
+      s.weather = weatherOf(weather);
       s.povCharacterId = pov;
     });
     onClose();
@@ -102,6 +105,7 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
           <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(field, "appearance-none px-3 text-note", !time && "text-muted-foreground")} />
         </div>
       </div>
+      <WeatherFields value={weather} onChange={setWeather} location={location} />
       <div ref={ownerRef}>
         <p id={ids.pov} className="mb-1.5 px-1 text-caption font-medium text-muted-foreground">{tr("Pemilik HP (HP siapa yang tampil)")}</p>
         <RadioGroup as="ul" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-2xl border bg-surface">
@@ -138,7 +142,7 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
   );
 }
 
-/** A scene's details in one place: title, summary, where and when, and whose phone it shows (`atOwner` opens it there). */
+/** A scene's details in one place: title, summary, where and when, its weather, and whose phone it shows (`atOwner` opens it there). */
 export function SceneInfoSheet({ open, onClose, project, scene, atOwner }: { open: boolean; onClose: () => void; project: Project; scene: Scene | undefined; atOwner?: boolean }) {
   return (
     <Sheet open={open && !!scene} onClose={onClose} title={tr("Info scene")} closeLabel={tr("Batal")}>

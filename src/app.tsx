@@ -14,6 +14,8 @@ const WorkspaceScreen = lazy(() => loadWorkspace().then((m) => ({ default: m.Wor
 const SceneScreen = lazy(() => import("~/screens/scene").then((m) => ({ default: m.SceneScreen })));
 const BlockScreen = lazy(() => import("~/screens/block").then((m) => ({ default: m.BlockScreen })));
 const CharacterScreen = lazy(() => import("~/screens/character").then((m) => ({ default: m.CharacterScreen })));
+const SettingsScreen = lazy(() => import("~/screens/settings").then((m) => ({ default: m.SettingsScreen })));
+const ProfileScreen = lazy(() => import("~/screens/profile").then((m) => ({ default: m.ProfileScreen })));
 const LostScreen = lazy(() => import("~/ui/not-found").then((m) => ({ default: m.LostScreen })));
 // Plans and paying: rarely opened, so they stay out of the first load.
 const loadBilling = () => import("~/screens/billing");
@@ -33,6 +35,10 @@ function Screen({ route }: { route: Route }) {
       return <BlockScreen projectId={route.projectId} sceneId={route.sceneId} blockId={route.blockId} />;
     case "character":
       return <CharacterScreen projectId={route.projectId} characterId={route.characterId} />;
+    case "settings":
+      return <SettingsScreen projectId={route.projectId} section={route.section} />;
+    case "profile":
+      return <ProfileScreen />;
     case "plans":
       return <PlansScreen />;
     case "checkout":

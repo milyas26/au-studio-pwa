@@ -3,7 +3,8 @@ import { LanguageMenu } from "~/ui/language-menu";
 import { TutorialButton } from "@/components/tutorial-button";
 import { useState, type ReactNode } from "react";
 import { cn } from "~/lib/cn";
-import { AlertTriangle, BookOpen, ChevronRight, CirclePlus, Eye, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
+import { AlertTriangle, Archive, ArchiveRestore, BookOpen, ChevronRight, CirclePlus, Copy, Eye, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { isDemoProject, useWorkspaceStore } from "@/stores/workspace-store";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Project } from "@/types/story";
@@ -25,7 +26,6 @@ import { useUnsaved } from "@/features/drafts/unsaved";
 import { SyncStatusText, useSyncLabel } from "~/features/sync/sync-status";
 
 // Opened by a tap, so they load then (Lite 02 budget).
-const AccountSheet = lazyWhenOpen(() => import("~/features/account/account-sheet").then((m) => m.AccountSheet));
 const SignInSheet = lazyWhenOpen(() => import("~/features/account/sign-in").then((m) => m.SignInSheet));
 const NewWorkspaceSheet = lazyWhenOpen(() => import("~/features/workspace/new-workspace-sheet").then((m) => m.NewWorkspaceSheet));
 
@@ -223,23 +223,34 @@ export function HomeScreen() {
   const session = useAccountStore((s) => s.session);
   const accountLoading = useAccountStore((s) => s.status === "loading");
   const finishing = useFinishingSignIn();
-  const [sheet, setSheet] = useState<"new" | "sign-in" | "account" | null>(null);
+  const [sheet, setSheet] = useState<"new" | "sign-in" | null>(null);
   const [more, setMore] = useState<{ project: Project; sheet: "actions" | "delete" } | null>(null);
   const list = order.map((id) => projects[id]).filter(Boolean);
   const mine = list.filter((p) => !isDemoProject(p.id));
   const demos = list.filter((p) => isDemoProject(p.id));
-  const [latest, ...others] = [...mine].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const byLatest = [...mine].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [latest, ...others] = byLatest.filter((p) => p.status !== "archived");
+  // Put away on either device: at the end, out of "Lanjutkan" (the studio keeps them under Arsip).
+  const archived = byLatest.filter((p) => p.status === "archived");
   const close = () => setSheet(null);
   const startNew = () => setSheet(session ? "new" : "sign-in");
+  const duplicate = (id: string) => {
+    // None: no room for one more, and the limit's own message says so.
+    if (useWorkspaceStore.getState().duplicateProject(id)) toast.success(tr("Workspace diduplikasi"));
+  };
+  const setArchived = (id: string, archive: boolean) => {
+    useWorkspaceStore.getState().setProjectStatus(id, archive ? "archived" : "draft");
+    toast.success(archive ? tr("Workspace diarsipkan") : tr("Dikeluarkan dari arsip"));
+  };
   const showGuest = finishing || (!session && !accountLoading);
 
   const accountButton = session ? (
-    <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={tr("Akun $0", session.account.name)}>
+    <button type="button" onClick={() => navigate({ name: "profile" })} className="flex size-11 items-center justify-center rounded-full active:opacity-70" aria-label={tr("Akun $0", session.account.name)}>
       <Avatar name={session.account.name} src={session.account.avatarUrl} size={30} />
     </button>
   ) : showGuest && !finishing ? (
-    // Guests sign in from the hero; the app's settings and legal pages are here.
-    <button type="button" onClick={() => setSheet("account")} className="flex size-11 items-center justify-center rounded-full text-muted-foreground active:opacity-70" aria-label={tr("Setelan aplikasi")}>
+    // Guests sign in from the hero; the app's settings and legal pages are on this one.
+    <button type="button" onClick={() => navigate({ name: "profile" })} className="flex size-11 items-center justify-center rounded-full text-muted-foreground active:opacity-70" aria-label={tr("Setelan aplikasi")}>
       <Settings aria-hidden className="size-5" />
     </button>
   ) : null;
@@ -255,6 +266,13 @@ export function HomeScreen() {
         {others.length > 0 && (
           <WorkspaceGroup id="ws-mine" title={tr("Workspace lainnya")}>
             {others.map((p) => (
+              <WorkspaceRow key={p.id} project={p} onMore={() => setMore({ project: p, sheet: "actions" })} />
+            ))}
+          </WorkspaceGroup>
+        )}
+        {archived.length > 0 && (
+          <WorkspaceGroup id="ws-archive" title={tr("Arsip")}>
+            {archived.map((p) => (
               <WorkspaceRow key={p.id} project={p} onMore={() => setMore({ project: p, sheet: "actions" })} />
             ))}
           </WorkspaceGroup>
@@ -283,7 +301,12 @@ export function HomeScreen() {
         open={more?.sheet === "actions"}
         onClose={() => setMore(null)}
         title={more?.project.title ?? ""}
-        actions={more ? [{ label: tr("Hapus workspace"), icon: <Trash2 />, destructive: true, onSelect: () => setMore({ project: more.project, sheet: "delete" }) }] : []}
+        actions={more ? [
+          { label: tr("Duplikat"), icon: <Copy />, onSelect: () => duplicate(more.project.id) },
+          more.project.status === "archived"
+            ? { label: tr("Keluarkan dari arsip"), icon: <ArchiveRestore />, onSelect: () => setArchived(more.project.id, false) }
+            : { label: tr("Arsipkan"), icon: <Archive />, hint: tr("Pindah ke bagian Arsip di Beranda"), onSelect: () => setArchived(more.project.id, true) },
+          { label: tr("Hapus workspace"), icon: <Trash2 />, destructive: true, onSelect: () => setMore({ project: more.project, sheet: "delete" }) }] : []}
       />
       <ConfirmSheet
         open={more?.sheet === "delete"}
@@ -296,7 +319,6 @@ export function HomeScreen() {
       />
       <NewWorkspaceSheet open={sheet === "new"} onClose={close} />
       <SignInSheet open={sheet === "sign-in"} onClose={close} onSignedIn={() => setSheet("new")} />
-      <AccountSheet open={sheet === "account"} onClose={close} />
     </>
   );
 }

@@ -4,6 +4,8 @@ import { cn } from "~/lib/cn";
 import { whenSettled } from "~/lib/router";
 
 export interface Action {
+  /** When two actions can have the same label (chapters). */
+  id?: string;
   label: string;
   icon?: ReactNode;
   onSelect: () => void;
@@ -17,7 +19,7 @@ export function ActionSheet({ open, onClose, title, description, actions }: { op
     <Sheet open={open} onClose={onClose} title={title} description={description}>
       <ul className="divide-y overflow-hidden rounded-2xl border bg-surface">
         {actions.map((a) => (
-          <li key={a.label}>
+          <li key={a.id ?? a.label}>
             <button
               type="button"
               onClick={() => {

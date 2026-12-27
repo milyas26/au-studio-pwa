@@ -36,6 +36,12 @@ function moved(before: Item[], after: Item[]): boolean {
   return order(before, after) !== order(after, before);
 }
 
+/** A scene that is in another chapter now, even when the reading order stayed the same. */
+function changedChapter(before: Project, after: Project): boolean {
+  const home = new Map(before.chapters.flatMap((c) => c.scenes.map((s) => [s.id, c.id] as const)));
+  return after.chapters.some((c) => c.scenes.some((s) => home.has(s.id) && home.get(s.id) !== c.id));
+}
+
 const parts = (p: Project) => {
   const { chapters, characters, conversations, ...settings } = p;
   const scenes = chapters.flatMap((c) => c.scenes);
@@ -62,7 +68,7 @@ export function countChanges(saved: Project, draft: Project): ChangeCount {
     blocks: differing(a.blocks, b.blocks),
     characters,
     chats: !same(a.conversations, b.conversations),
-    order: moved(a.chapters, b.chapters) || moved(a.scenes, b.scenes) || moved(a.blocks, b.blocks),
+    order: moved(a.chapters, b.chapters) || moved(a.scenes, b.scenes) || moved(a.blocks, b.blocks) || changedChapter(saved, draft),
     settings: !same(a.settings, b.settings),
   };
 }

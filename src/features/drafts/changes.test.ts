@@ -29,6 +29,12 @@ test("a move is told apart from an edit", () => {
   assert.deepEqual(countChanges(project(), withBlocks(block("b2"), block("b1"))), { ...none, order: true });
 });
 
+test("a scene moved to the next chapter counts, even at the same place in the reading order", () => {
+  const chapters = (first: string[], second: string[]) =>
+    project({ chapters: [first, second].map((ids, i) => ({ id: `ch${i}`, title: "", scenes: ids.map((id) => ({ id, title: id, blocks: [] })) })) });
+  assert.deepEqual(countChanges(chapters(["s1", "s2"], ["s3"]), chapters(["s1"], ["s2", "s3"])), { ...none, order: true });
+});
+
 test("a new character, a renamed workspace and a new scene", () => {
   const draft = project({ title: "Lain", characters: [{ id: "c1", name: "Raka" }, { id: "c2", name: "Dara" }] });
   draft.chapters[0].scenes.push({ id: "s2", title: "Scene 2", blocks: [] } as never);

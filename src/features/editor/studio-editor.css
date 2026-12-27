@@ -11,7 +11,11 @@
 @source "../../../../app/src/features/story-editor";
 @source "../../../../app/src/features/account";
 @source "../../../../app/src/features/characters";
+@source "../../../../app/src/features/projects/workspace-settings.tsx";
+@source "../../../../app/src/features/projects/discord-servers.tsx";
+@source "../../../../app/src/features/projects/facebook-groups.tsx";
 @source "./studio-editor.tsx";
+@source "../workspace/studio-settings.tsx";
 
 /* Phone-sized taps for the Simple/Advanced switch (its text stays the studio's size). By role: its name is translated. */
 .lite-studio-editor > div > [role="group"] {
@@ -196,4 +200,16 @@
 /* Deleting the character: red, so it isn't taken for an ordinary action. */
 .lite-character header .lucide-trash-2 {
   color: var(--destructive);
+}
+
+/* A workspace settings page (studio-settings.tsx): its name is already in the header above it. */
+.lite-settings > section > header h3 {
+  display: none;
+}
+.lite-settings .lucide-trash-2 {
+  color: var(--destructive);
+}
+/* Beside the wallpaper there is room for one column of fields. */
+.lite-settings .flex > .grid-cols-2.flex-1 {
+  grid-template-columns: minmax(0, 1fr);
 }

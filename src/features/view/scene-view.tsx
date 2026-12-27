@@ -22,7 +22,7 @@ export default function SceneView({ project, scene, startBlockId }: { project: P
   if (!block) {
     return (
       <main>
-        <EmptyState icon={<Eye className="size-7" />} title={tr("Belum ada yang bisa dilihat")} text={tr("Tambah chat atau narasi di mode Tulis. Setiap blok tampil di sini seperti gambar yang akan diunduh.")} />
+        <EmptyState icon={<Eye className="size-7" />} title={tr("Belum ada yang bisa dilihat")} text={scene.blocks.length > 0 ? tr("Semua blok di scene ini disembunyikan. Tampilkan lagi lewat menu ⋯ di mode Tulis.") : tr("Tambah chat atau narasi di mode Tulis. Setiap blok tampil di sini seperti gambar yang akan diunduh.")} />
       </main>
     );
   }

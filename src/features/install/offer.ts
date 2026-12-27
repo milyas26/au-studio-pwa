@@ -8,7 +8,7 @@ const KEY = "au-lite:install-offered";
 /**
  * Ajakan instal (Lite 21): once, after the first picture is saved, never on arrival. Shown at most
  * once per phone, whether it was taken or closed. Android gets its install dialog; iOS has none,
- * so its button opens the steps (install-guide). Later: the Akun sheet on Beranda. Already installed (standalone): `installKind` is null and nothing shows.
+ * so its button opens the steps (install-guide). Later: Profil, from Beranda. Already installed (standalone): `installKind` is null and nothing shows.
  */
 export function offerInstallOnce() {
   const kind = installKind();

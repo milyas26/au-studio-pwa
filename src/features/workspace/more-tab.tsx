@@ -1,33 +1,35 @@
-import { LanguageMenu } from "~/ui/language-menu";
 import { tr } from "@/lib/ui-language";
-import { useEffect, useState } from "react";
-import { ExternalLink, HardDrive, Laptop, Pencil, Trash2, UserX } from "lucide-react";
-import { toast } from "sonner";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useEffect, useState, type ReactNode } from "react";
+import { HardDrive, MessageCircle, NotebookPen, Pencil, Server, Smartphone, Trash2, Users } from "lucide-react";
 import { useAccountStore } from "@/features/account/account-store";
 import type { Project } from "@/types/story";
 import { navigate } from "~/lib/router";
-import { LEGAL_LINKS as LEGAL } from "@/features/account/legal-links";
-import { deleteAccount, openExternal } from "~/platform";
+import type { SettingsSection } from "~/lib/routes";
 import { keepStorage, storageKept } from "~/platform/storage";
-import { ListGroup, ListRow } from "~/ui/list";
+import { ListGroup, ListRow, RowIcon } from "~/ui/list";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
-import { Avatar } from "~/features/account/avatar";
 import { deleteQuestion, deleteWorkspace } from "./delete-workspace";
+import { settingsTitle } from "./settings-pages";
 import { RenameWorkspaceSheet } from "./rename-workspace-sheet";
 import { SyncStatusText } from "~/features/sync/sync-status";
 
-const icon = (node: React.ReactNode) => <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-foreground [&>svg]:size-4.5">{node}</span>;
+const icon = (node: ReactNode) => <RowIcon>{node}</RowIcon>;
 
 /**
- * Tab Lainnya: the workspace's name, deleting it, the account, and links out. No plans, prices
- * or upgrade prompts here (PD-17: crucial features only). Plans and paying are on /harga, from the Akun sheet.
+ * Tab Lainnya: the workspace's name, deleting it, its settings (a page each), and this phone's storage.
+ * The account, its plan and links out are on Profil, from Beranda.
  */
 export function MoreTab({ project, readOnly }: { project: Project; readOnly: boolean }) {
-  const session = useAccountStore((s) => s.session);
-  const [sheet, setSheet] = useState<"rename" | "delete" | "delete-account" | null>(null);
-  const [busy, setBusy] = useState(false);
+  const signedIn = useAccountStore((s) => !!s.session);
+  const [sheet, setSheet] = useState<"rename" | "delete" | null>(null);
   const close = () => setSheet(null);
+  const settings: { section: SettingsSection; node: ReactNode; about: string }[] = [
+    { section: "cerita", node: <NotebookPen />, about: tr("Genre, deskripsi, catatan plot") },
+    { section: "ponsel", node: <Smartphone />, about: tr("Wallpaper, baterai, jam, bahasa ponsel") },
+    { section: "chat", node: <MessageCircle />, about: tr("Ukuran teks, status baca, tanggal") },
+    { section: "discord", node: <Server />, about: tr("$0 server", project.discordServers?.length ?? 0) },
+    { section: "facebook", node: <Users />, about: tr("$0 grup", project.facebookGroups?.length ?? 0) },
+  ];
 
   return (
     <div className="space-y-6">
@@ -36,46 +38,15 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
         {!readOnly && <ListRow leading={icon(<Trash2 className="text-destructive" />)} title={tr("Hapus workspace")} destructive onClick={() => setSheet("delete")} chevron={false} />}
       </ListGroup>
 
-      {session && (
-        <ListGroup title={tr("Akun")}>
-          <ListRow leading={<Avatar name={session.account.name} src={session.account.avatarUrl} size={32} />} title={session.account.name} subtitle={session.account.email} />
-          <ListRow leading={icon(<UserX className="text-destructive" />)} title={tr("Hapus akun")} destructive onClick={() => setSheet("delete-account")} chevron={false} />
+      {!readOnly && (
+        <ListGroup title={tr("Pengaturan")}>
+          {settings.map(({ section, node, about }) => (
+            <ListRow key={section} leading={icon(node)} title={settingsTitle(section)} subtitle={about} onClick={() => navigate({ name: "settings", projectId: project.id, section })} />
+          ))}
         </ListGroup>
       )}
 
-      <ListGroup title={tr("Pengaturan")}>
-        <li className="flex items-center justify-between gap-3 px-4 text-lead">
-          {tr("Bahasa studio")}
-          <LanguageMenu full />
-        </li>
-        {!readOnly && (
-          <li>
-            <label className="flex min-h-12 items-center justify-between gap-3 px-4 text-lead">
-              {tr("Bahasa ponsel")}
-              <select
-                className="min-h-11 bg-transparent text-brand"
-                value={project.settings.language}
-                onChange={(event) => {
-                  const language = event.target.value;
-                  if (language === "id" || language === "en") {
-                    useWorkspaceStore.getState().updateProject(project.id, (p) => void (p.settings.language = language));
-                  }
-                }}
-              >
-                <option value="id">Bahasa Indonesia</option>
-                <option value="en">English</option>
-              </select>
-            </label>
-          </li>
-        )}
-      </ListGroup>
-
-      <StorageRow signedIn={!!session} />
-      <ListGroup title={tr("Lainnya")} footer={tr("Karakter detail, aset, field lanjutan, dan ekspor banyak blok ada di studio desktop.")}>
-        <ListRow leading={icon(<Laptop />)} title={tr("Buka studio di laptop")} subtitle="app.hubbit.city" trailing={<ExternalLink aria-hidden className="size-4" />} chevron={false} onClick={() => openExternal("https://app.hubbit.city")} />
-        <ListRow title={tr("Kebijakan privasi")} chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.privacy.href)} />
-        <ListRow title={tr("Syarat layanan")} chevron={false} trailing={<ExternalLink aria-hidden className="size-4" />} onClick={() => openExternal(LEGAL.terms.href)} />
-      </ListGroup>
+      <StorageRow signedIn={signedIn} />
 
       <RenameWorkspaceSheet open={sheet === "rename"} onClose={close} project={project} />
       <ConfirmSheet
@@ -86,29 +57,6 @@ export function MoreTab({ project, readOnly }: { project: Project; readOnly: boo
           close();
           navigate({ name: "home" }, { replace: true });
           deleteWorkspace(project.id);
-        }}
-      />
-      <ConfirmSheet
-        open={sheet === "delete-account"}
-        onClose={() => !busy && close()}
-        busy={busy}
-        title={tr("Hapus akun?")}
-        description={tr("Akun dan semua workspace-nya dihapus. Dalam 30 hari kamu masih bisa memulihkannya dengan masuk lagi. Kamu mungkin diminta masuk dengan Google sekali lagi.")}
-        confirmLabel={busy ? tr("Menghapus…") : tr("Hapus akun")}
-        onConfirm={async () => {
-          setBusy(true);
-          try {
-            const result = await deleteAccount();
-            if (result === "deleted") {
-              close();
-              navigate({ name: "home" }, { replace: true });
-              toast(tr("Akun dihapus"), { description: tr("Masuk lagi dalam 30 hari untuk memulihkannya.") });
-            }
-          } catch (e) {
-            toast.error(e instanceof Error ? e.message : tr("Gagal menghapus akun."));
-          } finally {
-            setBusy(false);
-          }
         }}
       />
     </div>

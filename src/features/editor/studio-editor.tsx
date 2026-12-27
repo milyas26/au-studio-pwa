@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { blockEditors } from "@/features/content-blocks/editors";
 import { CreateCharacterContext, type CreateCharacterRequest } from "@/components/form/create-character";
+import { ManageInWorkspaceContext } from "@/features/content-blocks/editors/manage-in-workspace";
 import { blockRegistry, getBlockAppId } from "@/features/content-blocks/registry";
 import { blockAdvancedCount } from "@/features/content-blocks/advanced-registry";
 import { modeAvailability, tutorialUrl } from "@/features/content-blocks/families";
@@ -14,6 +15,7 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Project, StoryBlock } from "@/types/story";
 import { CharacterSheet } from "~/features/characters/character-sheet";
 import { cn } from "~/lib/cn";
+import { navigate } from "~/lib/router";
 import { useStudioOverlays } from "./studio-overlays";
 import "./studio-editor.css";
 
@@ -56,7 +58,10 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
         />
         <BlockModeProvider value={modeValue}>
           <CreateCharacterContext value={readOnly ? null : setNewCharacter}>
-            <Editor block={block} project={project} update={(recipe) => updateBlock(block.id, (b) => recipe(b.data))} />
+            {/* No question on the way: the draft stays, and Kembali leads back to this block. */}
+            <ManageInWorkspaceContext value={readOnly ? null : (section) => navigate({ name: "settings", projectId: project.id, section })}>
+              <Editor block={block} project={project} update={(recipe) => updateBlock(block.id, (b) => recipe(b.data))} />
+            </ManageInWorkspaceContext>
           </CreateCharacterContext>
         </BlockModeProvider>
       </fieldset>

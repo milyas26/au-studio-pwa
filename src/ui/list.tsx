@@ -13,6 +13,11 @@ export function ListGroup({ title, children, footer, className }: { title?: stri
   );
 }
 
+/** A row's leading icon on a small rounded square. */
+export const RowIcon = ({ children }: { children: ReactNode }) => (
+  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground [&>svg]:size-4.5">{children}</span>
+);
+
 /** One row: a leading visual, a title with an optional second line, a trailing detail. The whole row is one tap target. */
 export function ListRow({
   leading,

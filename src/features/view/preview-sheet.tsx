@@ -22,7 +22,7 @@ export default function PreviewSheet({
   block: StoryBlock;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={tr("Pratinjau")} description={block.hidden ? tr("Blok ini disembunyikan, jadi tidak ikut diunduh.") : undefined} className={"sheet-plain h-[94%]"} closeLabel="Edit" centered>
+    <Sheet open={open} onClose={onClose} title={tr("Pratinjau")} description={block.hidden ? tr("Blok ini disembunyikan dari Lihat.") : undefined} className={"sheet-plain h-[94%]"} closeLabel="Edit" centered>
       <div className="-mx-4 -mb-4 h-full">
         <PreviewPhone project={project} sceneId={scene.id} block={block} />
       </div>
