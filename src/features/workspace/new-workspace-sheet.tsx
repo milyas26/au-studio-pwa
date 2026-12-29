@@ -1,5 +1,5 @@
 import { tr } from "@/lib/ui-language";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FilePlus2, Trash2 } from "lucide-react";
 import { AppIconStack } from "@/components/app-icon/AppIconStack";
 import { useEntitlements } from "@/features/account/account-store";
@@ -7,13 +7,13 @@ import { isLocalOnly } from "@/features/account/guest-gate";
 import { PRELAUNCH } from "@/features/account/plans";
 import { getBlockAppId } from "@/features/content-blocks/registry";
 import { isDemoProject, ownProjectCount, useWorkspaceStore } from "@/stores/workspace-store";
-import { STARTER_TEMPLATES, type StarterTemplateId } from "@/lib/templates/starter-templates";
+import { STARTER_TEMPLATES } from "@/lib/templates/starter-templates";
 import type { Project } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { timeAgo } from "~/lib/format";
 import { haptic } from "~/platform";
 import { Button } from "~/ui/button";
-import { Sheet } from "~/ui/sheet";
+import { Sheet, SheetFooter } from "~/ui/sheet";
 import { deleteQuestion, deleteWorkspace } from "./delete-workspace";
 
 /**
@@ -37,36 +37,35 @@ const TEMPLATES = STARTER_TEMPLATES.map((t) => {
 
 const heading = "mb-1.5 text-caption font-medium uppercase tracking-wide text-muted-foreground";
 
-/** From a starter template (characters and blocks ready to edit) or empty. */
-function Choices() {
-  const fromTemplate = (id: StarterTemplateId) => {
-    const projectId = useWorkspaceStore.getState().createFromTemplate(id);
-    if (projectId) openFirstScene(projectId);
-  };
-  const empty = () => {
-    const projectId = useWorkspaceStore.getState().createProject();
-    if (projectId) openFirstScene(projectId);
-  };
+type Template = (typeof TEMPLATES)[number];
+/** What the new workspace starts from, picked in the list but not made yet. */
+type Pick = Template | "empty";
+
+/** From a starter template (characters and blocks ready to edit) or empty. Picking makes nothing yet. */
+function Choices({ onPick }: { onPick: (pick: Pick) => void }) {
   return (
     <>
       <h3 className={`mt-2 ${heading}`}>{tr("Dari template")}</h3>
       <ul className="divide-y overflow-hidden rounded-xl bg-surface">
-        {TEMPLATES.map(({ template: t, apps }) => (
-          <li key={t.id}>
-            <button type="button" onClick={() => fromTemplate(t.id)} className="flex min-h-13 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-accent">
-              <span aria-hidden className="flex shrink-0">
-                <AppIconStack apps={apps} size={40} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-body font-semibold">{t.title}</span>
-                <span className="block text-caption text-muted-foreground">{tr(t.summary)}</span>
-              </span>
-            </button>
-          </li>
-        ))}
+        {TEMPLATES.map((pick) => {
+          const { template: t, apps } = pick;
+          return (
+            <li key={t.id}>
+              <button type="button" onClick={() => onPick(pick)} className="flex min-h-13 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-accent">
+                <span aria-hidden className="flex shrink-0">
+                  <AppIconStack apps={apps} size={40} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-body font-semibold">{t.title}</span>
+                  <span className="block text-caption text-muted-foreground">{tr(t.summary)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <h3 className={`mt-5 ${heading}`}>{tr("Atau")}</h3>
-      <button type="button" onClick={empty} className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-left active:bg-accent">
+      <button type="button" onClick={() => onPick("empty")} className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-left active:bg-accent">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-[24%] bg-secondary">
           <FilePlus2 aria-hidden className="size-5" />
         </span>
@@ -76,6 +75,59 @@ function Choices() {
         </span>
       </button>
     </>
+  );
+}
+
+/** The last step: the title, which every workspace needs (a template suggests its own), then it is made. */
+function TitleForm({ pick, onBack }: { pick: Pick; onBack: () => void }) {
+  const template = pick === "empty" ? undefined : pick.template;
+  const [title, setTitle] = useState(template?.title ?? "");
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  // An empty one needs typing; a template can be confirmed as it is, so no keyboard over it.
+  useEffect(() => {
+    if (!template) input.current?.focus();
+  }, [template]);
+  const trimmed = title.trim();
+  const create = () => {
+    if (!trimmed) return;
+    const store = useWorkspaceStore.getState();
+    const projectId = template ? store.createFromTemplate(template.id, { title: trimmed }) : store.createProject({ title: trimmed });
+    if (projectId) openFirstScene(projectId);
+  };
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        create();
+      }}
+      className="pt-1"
+    >
+      <label htmlFor={id} className="mb-1.5 block text-caption font-medium text-muted-foreground">
+        {tr("Judul AU (wajib)")}
+      </label>
+      <input
+        ref={input}
+        id={id}
+        value={title}
+        required
+        maxLength={80}
+        onChange={(e) => setTitle(e.target.value)}
+        enterKeyHint="done"
+        autoComplete="off"
+        className="mb-4 min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand"
+      />
+      <SheetFooter>
+        <div className="flex flex-col gap-2">
+          <Button size="lg" type="submit" disabled={!trimmed}>
+            {tr("Buat workspace")}
+          </Button>
+          <Button size="lg" variant="secondary" onClick={onBack}>
+            {tr("Kembali")}
+          </Button>
+        </div>
+      </SheetFooter>
+    </form>
   );
 }
 
@@ -122,8 +174,10 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
   // The question replaces the list in the same sheet: sheets never stack.
   const [deleting, setDeleting] = useState<string | null>(null);
   const project: Project | undefined = useWorkspaceStore((s) => (deleting ? s.projects[deleting] : undefined));
+  const [pick, setPick] = useState<Pick | null>(null);
   const close = () => {
     setDeleting(null);
+    setPick(null);
     onClose();
   };
 
@@ -150,6 +204,19 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
     );
   }
 
+  if (pick && !full) {
+    return (
+      <Sheet
+        open={open}
+        onClose={close}
+        title={pick === "empty" ? tr("Workspace kosong") : tr("Pakai template \"$0\"?", pick.template.title)}
+        description={pick === "empty" ? tr("Bab 1 dan Scene 1, siap diisi.") : tr("Karakter dan chat contohnya disalin ke workspace baru. Semuanya bisa kamu ganti.")}
+      >
+        <TitleForm pick={pick} onBack={() => setPick(null)} />
+      </Sheet>
+    );
+  }
+
   const count = Number.isFinite(projectLimit) ? " " + tr("$0 dari $1 workspace terpakai.", used, projectLimit) : "";
   return (
     <Sheet
@@ -162,7 +229,7 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
           : tr("Mulai dari template yang sudah berisi karakter dan chat, atau dari kosong.") + count
       }
     >
-      {full ? <Full onDelete={setDeleting} onPlans={PRELAUNCH || tier === "pro" ? undefined : () => navigate({ name: "plans" })} /> : <Choices />}
+      {full ? <Full onDelete={setDeleting} onPlans={PRELAUNCH || tier === "pro" ? undefined : () => navigate({ name: "plans" })} /> : <Choices onPick={setPick} />}
     </Sheet>
   );
 }
