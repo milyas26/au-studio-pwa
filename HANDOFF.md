@@ -46,6 +46,7 @@ Status per 16 Des 2026 (malam):
 - **Revamp scene dan editor, 30 Des 2026**: `screens/scene.tsx`, `features/blocks/*`, `features/editor/studio-editor.css` (tampilan editor studio khusus Lite). Salinan sebelum: `brand/figcraft-lite/build/lite-src-sebelum-scene`.
 - **Akun, Paket, dan Pembayaran, 30 Des 2026**: `screens/profile.tsx`, `screens/billing.tsx` (pilih paket, daftar aplikasi dari `appsAddedBy`, status pembayaran). Beranda sengaja tidak diubah (keputusan user).
 - **Getaran (haptic), 30 Des 2026**: `src/platform/haptics.ts`. Satu pendengar klik untuk semua yang bisa diketuk, termasuk card dan baris yang membuka halaman (keputusan user); `data-haptic` untuk kekuatan lain; pesan berhasil/gagal lewat `ToastHaptics` di `main.tsx`; bisa dimatikan di Akun. iPhone: hanya iOS 17.4 sampai 26.4 (trik saklar tersembunyi, ditutup Apple di 26.5 menurut laporan pengembang).
+- **Card & daftar workspace di Beranda, 30 Des 2026** (`src/screens/home.tsx`, FigCraft halaman 02h, `brand/figcraft-lite/revamp7.py`): hanya gayanya yang berubah (sampul tegak, baris tanpa kotak, status menggantikan waktu). Contoh cerita memakai baris yang sama di semua keadaan. Pilihan bahasa di header hanya untuk tamu; setelah masuk ada di Akun. Susunan Beranda dan hero tamu sengaja tetap, atas permintaan user.
 
 ## Langkah berikutnya
 1. Lite 23 bersama user (lihat checklist di tiket). Sebelumnya: go.hubbit.city di Firebase Authorized domains dan CORS API produksi; deploy hanya bila diminta.

@@ -33,9 +33,13 @@ const COVERS = ["#4059d9", "#d84038", "#3fae8c", "#9b6bdf", "#e8a33c", "#d9578f"
 /** A steady colour per workspace (djb2 over the id, so neighbours rarely share one). */
 const coverOf = (id: string) => COVERS[Math.abs([...id].reduce((h, c) => (h * 33) ^ c.charCodeAt(0), 5381)) % COVERS.length];
 
-/** The workspace's cover picture, or its first letter on its colour. */
-function Cover({ project, size = "md" }: { project: Project; size?: "md" | "lg" }) {
-  const box = size === "lg" ? "size-16 rounded-[18px] text-display" : "size-13 rounded-[14px] text-head";
+/** The workspace's cover picture, or its first letter on its colour. Upright like a book's. */
+function Cover({ project, size = "row" }: { project: Project; size?: "row" | "card" }) {
+  const box = {
+    row: "h-18 w-13.5 rounded-lg text-head",
+    // Smaller on a narrow phone, so the title keeps its room.
+    card: "h-[min(7.75rem,30vw)] w-[min(5.75rem,22.5vw)] rounded-[10px] text-hero",
+  }[size];
   const src = project.coverAssetId ? project.assets.find((a) => a.id === project.coverAssetId)?.src : undefined;
   if (src) return <img src={src} alt="" className={cn("shrink-0 object-cover", box)} />;
   const color = coverOf(project.id);
@@ -81,9 +85,9 @@ function WorkspaceStatus({ projectId }: { projectId: string }) {
 }
 
 /** Chapters, scenes and characters, after the cast. */
-function Counts({ project }: { project: Project }) {
+function Counts({ project, className }: { project: Project; className?: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
+    <span className={cn("flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground", className)}>
       <Cast project={project} />
       <span className="truncate">
         {uiCount(project.chapters.length, "bab")} · {uiCount(sceneCount(project), "scene")} · {uiCount(project.characters.length, "karakter")}
@@ -101,6 +105,18 @@ function MoreButton({ project, onClick, className }: { project: Project; onClick
   );
 }
 
+/** What is wrong with a workspace's saving; when nothing is, `children`: when it was written in. */
+function StatusOr({ projectId, children }: { projectId: string; children: ReactNode }) {
+  return (
+    <span className="min-w-0 truncate text-caption text-muted-foreground">
+      <span className="peer empty:hidden">
+        <WorkspaceStatus projectId={projectId} />
+      </span>
+      <span className="hidden peer-empty:inline">{children}</span>
+    </span>
+  );
+}
+
 /** The workspace written in last: the one most people open next, so it gets the room. */
 function ContinueCard({ project, onMore }: { project: Project; onMore: () => void }) {
   const about = aboutOf(project);
@@ -108,77 +124,72 @@ function ContinueCard({ project, onMore }: { project: Project; onMore: () => voi
     <section aria-labelledby="ws-continue">
       <SectionTitle id="ws-continue">{tr("Lanjutkan")}</SectionTitle>
       <div className="relative">
-      <button type="button" onClick={() => open(project)} className="flex w-full flex-col gap-3 rounded-2xl bg-surface p-4 text-left shadow-soft active:bg-accent">
-        <span className="flex w-full items-center gap-3.5 pr-7">
-          <Cover project={project} size="lg" />
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="line-clamp-2 text-title font-semibold leading-snug">{project.title}</span>
-            <span className="text-caption text-muted-foreground">
-              {tr("Diubah")} {timeAgo(project.updatedAt)}
-              <span className="empty:hidden before:content-['_·_']">
-                <WorkspaceStatus projectId={project.id} />
-              </span>
+        <button type="button" onClick={() => open(project)} className="flex w-full flex-col gap-3 rounded-2xl border bg-surface p-3 text-left active:bg-accent">
+          <span className="flex w-full gap-3.5">
+            <Cover project={project} size="card" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
+              <span className="line-clamp-2 pr-8 text-title leading-snug font-bold">{project.title}</span>
+              <StatusOr projectId={project.id}>
+                {tr("Diubah")} {timeAgo(project.updatedAt)}
+              </StatusOr>
+              {about && <span className="line-clamp-2 text-body leading-snug">{about}</span>}
             </span>
           </span>
-        </span>
-        {about && <span className="line-clamp-2 text-note text-foreground/80">{about}</span>}
-        <span className="flex items-center justify-between gap-3 border-t pt-3">
-          <Counts project={project} />
-          <span className="flex shrink-0 items-center gap-0.5 text-body font-semibold text-brand">
-            {tr("Buka")}
-            <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />
+          <span className="flex w-full items-center justify-between gap-2">
+            {/* On a narrow phone the numbers need the faces' room. */}
+            <Counts project={project} className="max-[350px]:[&>[aria-hidden]]:hidden" />
+            <span className="flex min-h-8 shrink-0 items-center gap-0.5 rounded-full bg-brand-soft pr-2 pl-3.5 text-body font-semibold text-brand dark:text-foreground">
+              {tr("Buka")}
+              <ChevronRight aria-hidden className="size-4" strokeWidth={2.4} />
+            </span>
           </span>
-        </span>
-      </button>
-      <MoreButton project={project} onClick={onMore} className="absolute top-1.5 right-1.5" />
+        </button>
+        <MoreButton project={project} onClick={onMore} className="absolute top-1 right-1" />
       </div>
     </section>
   );
 }
 
-function WorkspaceRow({ project, demo, onMore }: { project: Project; demo?: boolean; onMore?: () => void }) {
+/** A workspace straight on the page: cover, title, what it is about, and who is in it. Without `onMore` it is the example, to read only. */
+function WorkspaceRow({ project, onMore }: { project: Project; onMore?: () => void }) {
   const about = aboutOf(project);
   return (
     <li className="flex items-center">
-      <button type="button" onClick={() => open(project)} className={cn("flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 text-left active:bg-accent", demo && "pr-3.5")}>
-        <Cover project={project} size={demo ? "lg" : "md"} />
+      <button type="button" onClick={() => open(project)} className="flex min-w-0 flex-1 items-center gap-3.5 py-2.5 pl-4 text-left active:bg-accent">
+        <Cover project={project} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2">
-            <span className={cn("min-w-0 flex-1 text-lead font-semibold", demo ? "truncate" : "line-clamp-2 leading-snug")}>{project.title}</span>
-            {demo && (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-caption font-semibold text-brand">
-                <Eye aria-hidden className="size-3" />
-                {tr("Hanya lihat")}
-              </span>
+          <span className="truncate text-lead font-semibold">{project.title}</span>
+          {about && <span className="truncate text-body">{about}</span>}
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Cast project={project} />
+            {onMore ? (
+              <StatusOr projectId={project.id}>
+                {timeAgo(project.updatedAt)} · {uiCount(sceneCount(project), "scene")}
+              </StatusOr>
+            ) : (
+              <ReadOnly />
             )}
           </span>
-          {about && <span className={cn("text-note text-foreground/75", demo ? "line-clamp-2" : "truncate")}>{about}</span>}
-          {demo ? (
-            <Counts project={project} />
-          ) : (
-            <span className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
-              <Cast project={project} />
-              <span className="truncate">
-                {timeAgo(project.updatedAt)} · {uiCount(sceneCount(project), "scene")}
-              </span>
-            </span>
-          )}
-          {!demo && (
-            <span className="text-caption text-muted-foreground empty:hidden">
-              <WorkspaceStatus projectId={project.id} />
-            </span>
-          )}
         </span>
-        {demo && <ChevronRight aria-hidden className="size-4.5 shrink-0 text-muted-foreground/60" />}
+        {!onMore && <ChevronRight aria-hidden className="mr-4 size-5 shrink-0 text-muted-foreground" />}
       </button>
       {onMore && <MoreButton project={project} onClick={onMore} className="mr-1.5" />}
     </li>
   );
 }
 
+function ReadOnly() {
+  return (
+    <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-caption font-semibold text-brand dark:text-foreground">
+      <Eye aria-hidden className="size-3" />
+      {tr("Hanya lihat")}
+    </span>
+  );
+}
+
 function SectionTitle({ id, children, hint }: { id: string; children: ReactNode; hint?: string }) {
   return (
-    <div className="px-1 pb-2">
+    <div className="pb-2">
       <h2 id={id} className="text-title font-semibold tracking-tight">
         {children}
       </h2>
@@ -187,14 +198,14 @@ function SectionTitle({ id, children, hint }: { id: string; children: ReactNode;
   );
 }
 
-/** One titled group of workspaces: one rounded card, hairline separators. */
+/** One titled group of workspaces: rows the full width of the screen, no card around them. */
 function WorkspaceGroup({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
       <SectionTitle id={id} hint={hint}>
         {title}
       </SectionTitle>
-      <ul className="divide-y overflow-hidden rounded-2xl bg-surface shadow-soft">{children}</ul>
+      <ul className="-mx-4">{children}</ul>
     </section>
   );
 }
@@ -257,7 +268,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton labelClassName="@max-[19.5rem]:hidden" /><LanguageMenu />{accountButton}</>} />
+      <TopBar title="AU Studio" brand={<Logo />} action={<><TutorialButton labelClassName="@max-[19.5rem]:hidden" />{/* Signed in, it is in Akun. */}{showGuest && <LanguageMenu />}{accountButton}</>} />
       <main className={cn("space-y-7 px-4 pt-1", showGuest ? "pb-[calc(24px+var(--safe-bottom))]" : "pb-[calc(88px+var(--safe-bottom))]")}>
         {session && !finishing && <p className="-mt-1 px-1 text-body text-muted-foreground">{tr("Halo,")} {firstName(session.account.name)}</p>}
         {showGuest && <GuestHero demo={demos[0]} finishing={finishing} />}
@@ -280,7 +291,7 @@ export function HomeScreen() {
         {demos.length > 0 && (
           <WorkspaceGroup id="ws-demo" title={tr("Contoh cerita")} hint={tr("Hasil jadi dari AU Studio, untuk dilihat.")}>
             {demos.map((p) => (
-              <WorkspaceRow key={p.id} project={p} demo />
+              <WorkspaceRow key={p.id} project={p} />
             ))}
           </WorkspaceGroup>
         )}
