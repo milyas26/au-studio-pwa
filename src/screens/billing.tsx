@@ -149,12 +149,12 @@ function PlanContents({ id, note }: { id: PlanId; note?: string | null }) {
 }
 
 /** "Rp34.900 / 30 hari". */
-const priceLine = (id: PlanId, price: number) => (id === "free" ? "Rp0" : `${rupiah(price)} / ${uiCount(PLANS[id].days, "hari")}`);
-const perMonth = (price: number) => tr("Setara $0 per bulan", rupiah(Math.round(price / 12 / 100) * 100));
+const priceLine = (id: PlanId, price: string) => (id === "free" ? price : `${price} / ${uiCount(PLANS[id].days, "hari")}`);
 
 /** Prelaunch: nothing to buy yet, so a plan is one row (name, for whom, price) that opens to what it offers. */
 function PlanRow({ id }: { id: PlanId }) {
-  const { price } = usePlanPrice()(id);
+  const { price, full, monthly } = usePlanPrice()(id);
+  const next = full ? ` ${tr("Berikutnya $0.", full)}` : "";
   const [open, setOpen] = useState(false);
   return (
     <li className="ml-4 border-b last:border-b-0">
@@ -163,7 +163,16 @@ function PlanRow({ id }: { id: PlanId }) {
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="text-lead font-semibold">{PLANS[id].name}</span>
-              <span className="text-body font-semibold tabular-nums">{priceLine(id, price)}</span>
+              <span className="text-body font-semibold tabular-nums">
+                {full && (
+                  <>
+                    <span className="sr-only">{tr("Harga normal")} </span>
+                    <s className="mr-1.5 font-normal text-muted-foreground">{full}</s>
+                    <span className="sr-only">{tr("Harga promo")} </span>
+                  </>
+                )}
+                {priceLine(id, price)}
+              </span>
             </span>
             <span className="mt-0.5 block text-body text-muted-foreground">{PLAN_FOR[id]}</span>
           </span>
@@ -173,7 +182,7 @@ function PlanRow({ id }: { id: PlanId }) {
           <div className="pt-1 pr-4 pb-5">
             <PlanContents
               id={id}
-              note={id === "free" ? tr("Gratis selamanya") : id === "annual" ? `${perMonth(price)}. ${tr("Hemat $0", rupiah(ANNUAL_SAVING))}.` : tr("Sekali bayar, tanpa perpanjang otomatis")}
+              note={id === "free" ? tr("Gratis selamanya") : id === "annual" ? `${tr("Setara $0 per bulan", monthly)}.${next}` : `${tr("Sekali bayar, tanpa perpanjang otomatis.")}${next}`}
             />
           </div>
         )}
@@ -209,9 +218,9 @@ function PlanOption({ id, checked, onPick }: { id: PlanId; checked: boolean; onP
         </span>
       </span>
       <span className="shrink-0 text-right tabular-nums">
-        <span className="block text-lead font-bold">{rupiah(price)}</span>
+        <span className="block text-lead font-bold">{price}</span>
         {full ? (
-          <s className="block text-note text-muted-foreground">{rupiah(full)}</s>
+          <s className="block text-note text-muted-foreground">{full}</s>
         ) : (
           id === "annual" && <span className="block text-note font-semibold text-destructive">{tr("Hemat $0", rupiah(ANNUAL_SAVING))}</span>
         )}
@@ -244,7 +253,7 @@ export function PlansScreen() {
         <Headline title={tr("Semuanya gratis selama prelaunch")}>
           <p>{tr("Pakai semua aplikasi tanpa bayar sampai AU Studio resmi diluncurkan.")}</p>
         </Headline>
-        <FlatList title={tr("Harga setelah peluncuran")}>
+        <FlatList title={tr("Harga setelah peluncuran")} footer={<p className="pt-2 text-body">{tr("Harga promo untuk pembelian pertama tiap paket. Berikutnya harga normal.")}</p>}>
           {ORDER.map((id) => (
             <PlanRow key={id} id={id} />
           ))}
@@ -253,7 +262,7 @@ export function PlansScreen() {
     );
 
   const plan = PLANS[picked];
-  const { price, full } = priceOf(picked);
+  const { price, full, why, monthly } = priceOf(picked);
   const { current, included } = stateOf(picked);
   const action = included
     ? tr("Sudah termasuk di $0", planName)
@@ -261,7 +270,7 @@ export function PlansScreen() {
       ? tr("Free tidak perlu dibeli")
       : !ent.signedIn
         ? tr("Masuk lalu pilih $0", plan.name)
-        : tr(current && !ent.trial ? "Perpanjang $0, $1" : "Beli $0, $1", plan.name, rupiah(price));
+        : tr(current && !ent.trial ? "Perpanjang $0, $1" : "Beli $0, $1", plan.name, price);
   const oneTime = tr("Sekali bayar, tanpa perpanjang otomatis.");
   const status =
     !ent.signedIn || (PRELAUNCH && !ent.pass)
@@ -275,9 +284,9 @@ export function PlansScreen() {
     picked === "free"
       ? tr("Tetap gratis setelah peluncuran")
       : picked === "annual"
-        ? `${full ? `${tr("Diskon kode kreator")}. ` : ""}${perMonth(price)}.`
+        ? `${full ? `${why}. ` : ""}${tr("Setara $0 per bulan", monthly)}.${full ? ` ${tr("Berikutnya $0.", full)}` : ""}`
         : full
-          ? `${tr("Diskon bulan pertama")}. ${tr("Berikutnya $0.", rupiah(full))}`
+          ? `${why}. ${tr("Berikutnya $0.", full)}`
           : status
             ? oneTime
             : null;
