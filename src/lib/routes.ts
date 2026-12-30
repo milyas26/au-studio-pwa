@@ -4,6 +4,7 @@
  *   /                          Beranda: workspaces
  *   /w/:p                      workspace, tab Cerita
  *   /w/:p/karakter             workspace, tab Karakter
+ *   /w/:p/aset                 workspace, tab Aset
  *   /w/:p/lainnya              workspace, tab Setelan
  *   /w/:p/atur/:section       one group of the workspace's settings (SETTINGS)
  *   /w/:p/k/:c                 one character
@@ -17,7 +18,7 @@
  *
  * Any other address is "lost": the page that says so.
  */
-export type WorkspaceTab = "cerita" | "karakter" | "lainnya";
+export type WorkspaceTab = "cerita" | "karakter" | "aset" | "lainnya";
 
 /** Groups of a workspace's settings, by their address. */
 export const SETTINGS = ["cerita", "ponsel", "chat", "discord", "facebook"] as const;
@@ -67,6 +68,7 @@ export function parse(pathname: string): Route {
     return section ? { name: "settings", projectId, section } : { name: "workspace", projectId, tab: "lainnya" };
   }
   if (parts[2] === "karakter") return { name: "workspace", projectId, tab: "karakter" };
+  if (parts[2] === "aset") return { name: "workspace", projectId, tab: "aset" };
   if (parts[2] === "lainnya") return { name: "workspace", projectId, tab: "lainnya" };
   return { name: "workspace", projectId, tab: "cerita" };
 }

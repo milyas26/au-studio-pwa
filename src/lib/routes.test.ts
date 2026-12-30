@@ -6,6 +6,7 @@ const routes: Route[] = [
   { name: "home" },
   { name: "workspace", projectId: "prj_1", tab: "cerita" },
   { name: "workspace", projectId: "prj_1", tab: "karakter" },
+  { name: "workspace", projectId: "prj_1", tab: "aset" },
   { name: "workspace", projectId: "prj_1", tab: "lainnya" },
   { name: "settings", projectId: "prj_1", section: "discord" },
   { name: "character", projectId: "prj_1", characterId: "chr_2" },

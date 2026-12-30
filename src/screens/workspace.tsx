@@ -1,6 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { BookText, MoreHorizontal, Users } from "lucide-react";
+import { BookText, Images, MoreHorizontal, Users } from "lucide-react";
 import { navigate, type WorkspaceTab } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
 import { TabBar } from "~/ui/tab-bar";
@@ -9,6 +9,7 @@ import { WorkspaceNotFound } from "~/ui/not-found";
 import { useWorkspace } from "~/features/workspace/use-workspace";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
 import { StoryTab } from "~/features/workspace/story-tab";
+import { AssetsTab } from "~/features/workspace/assets-tab";
 import { CharactersTab } from "~/features/workspace/characters-tab";
 import { leaveThen } from "~/features/drafts/drafts";
 import { StatusBar } from "~/features/sync/status-bar";
@@ -18,6 +19,7 @@ import { MoreTab } from "~/features/workspace/more-tab";
 const TABS = [
   { id: "cerita" as const, get label() { return tr("Cerita"); }, icon: <BookText /> },
   { id: "karakter" as const, get label() { return tr("Karakter"); }, icon: <Users /> },
+  { id: "aset" as const, get label() { return tr("Aset"); }, icon: <Images /> },
   { id: "lainnya" as const, get label() { return tr("Lainnya"); }, icon: <MoreHorizontal /> },
 ];
 
@@ -49,6 +51,7 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
       <RenameWorkspaceSheet open={renaming} onClose={() => setRenaming(false)} project={project} />
       {story && <StoryTab project={project} readOnly={readOnly} />}
       {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} />}
+      {tab === "aset" && <AssetsTab project={project} readOnly={readOnly} />}
       {tab === "lainnya" && <MoreTab project={project} readOnly={readOnly} />}
     </Page>
   );
