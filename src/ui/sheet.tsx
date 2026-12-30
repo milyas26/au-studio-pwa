@@ -164,8 +164,8 @@ export function Sheet({
             )}
             <div className="h-2" />
           </div>
-          <SheetNotice />
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+          <SheetNotice />
           {footer && <div className="shrink-0 border-t px-4 pt-3 pb-[calc(12px+var(--safe-bottom))]">{footer}</div>}
           {!footer && <div className="shrink-0 pb-[var(--safe-bottom)]" />}
         </>
@@ -176,5 +176,5 @@ export function Sheet({
 
 /** A sheet's bottom action that belongs to a form inside it: stays visible while the form scrolls. */
 export function SheetFooter({ children }: { children: ReactNode }) {
-  return <div className="sticky -bottom-4 -mx-4 mt-4 -mb-4 border-t bg-surface px-4 pt-3 pb-3">{children}</div>;
+  return <div data-sheet-footer className="sticky -bottom-4 -mx-4 mt-4 -mb-4 border-t bg-surface px-4 pt-3 pb-3">{children}</div>;
 }

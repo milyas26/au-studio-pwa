@@ -54,8 +54,6 @@ export function SizeSheet({ open, onClose, sizeId, onSize }: { open: boolean; on
   );
 }
 
-const PILL = "min-h-11 rounded-full px-4 [&>svg]:size-5 [&>svg]:shrink-0";
-
 /**
  * Every button of Pratinjau in the sheet's header row, so the phone gets the rest of the sheet:
  * close, the picture's size (opens SizeSheet), Bagikan (the phone's share sheet) and Unduh
@@ -99,11 +97,11 @@ export function ExportBar({
   };
 
   return (
-    <div className="flex items-center gap-1.5 pt-1 pr-3 pl-1 min-[360px]:gap-2">
+    <div className="flex items-center gap-2 pr-4 pl-1">
       <Button size="icon" variant="ghost" onClick={onClose} aria-label={tr("Tutup")} className="-mr-1">
         <X aria-hidden className="size-6" />
       </Button>
-      <Button variant="neutral" onClick={onPickSize} aria-haspopup="dialog" aria-label={tr("Ukuran gambar: $0", current?.label ?? "")} className={cn(PILL, "min-w-0 gap-1.5 px-3.5")}>
+      <Button size="pill" variant="neutral" onClick={onPickSize} aria-haspopup="dialog" aria-label={tr("Ukuran gambar: $0", current?.label ?? "")} className="min-w-0">
         {/* "Atur sendiri" needs the icon's room; the crop box then shows the size. */}
         {!isCustomSize(getOutputSize(sizeId)) && <Crop aria-hidden className="max-[359px]:hidden" />}
         <span className="truncate">{current?.label}</span>
@@ -111,11 +109,11 @@ export function ExportBar({
       </Button>
       <span className="flex-1" />
       {share && (
-        <Button size="icon" variant="neutral" onClick={() => run("share")} disabled={!!busy} aria-label={tr("Bagikan")}>
-          {busy === "share" ? <Loader2 aria-hidden className="size-5 animate-spin" /> : <Share aria-hidden className="size-5" />}
+        <Button size="round" variant="neutral" onClick={() => run("share")} disabled={!!busy} aria-label={tr("Bagikan")}>
+          {busy === "share" ? <Loader2 aria-hidden className="animate-spin" /> : <Share aria-hidden />}
         </Button>
       )}
-      <Button onClick={() => run("download")} disabled={!!busy} className={cn(PILL, "shrink-0 text-lead max-[359px]:text-body")}>
+      <Button size="pill" onClick={() => run("download")} disabled={!!busy} className="shrink-0">
         {busy === "download" ? <Loader2 aria-hidden className="animate-spin" /> : <Download aria-hidden />}
         {tr("Unduh")}
       </Button>

@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "~/lib/cn";
 
 type Variant = "primary" | "secondary" | "neutral" | "ghost" | "danger" | "destructive" | "plain";
-type Size = "md" | "lg" | "bar" | "fit" | "icon";
+type Size = "md" | "lg" | "bar" | "fit" | "icon" | "pill" | "round";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-brand-foreground active:brightness-95 disabled:opacity-50",
@@ -26,6 +26,9 @@ const sizes: Record<Size, string> = {
   // As tall as lg, as wide as its label: beside text (the save bar).
   fit: "min-h-11 px-5 text-lead rounded-xl shrink-0",
   icon: "size-11 rounded-full shrink-0",
+  // Several in one row (Pratinjau): drawn 36pt, tapped at 44, the touch area reaching 4pt past each edge.
+  pill: "relative min-h-9 px-3 text-body rounded-full after:absolute after:-inset-1 [&>svg]:size-4 [&>svg]:shrink-0",
+  round: "relative size-9 rounded-full shrink-0 after:absolute after:-inset-1 [&>svg]:size-4",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

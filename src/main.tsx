@@ -1,5 +1,5 @@
 import { tr, restoreUiLanguage, subscribeLanguage, uiLanguage } from "@/lib/ui-language";
-import { restoreTheme } from "@/lib/theme";
+import { BEZEL, restoreTheme } from "@/lib/theme";
 import { startThemeSync } from "@/features/account/theme-sync";
 import { useEffect, useRef, useSyncExternalStore, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -15,6 +15,8 @@ import { InstallGuideHost } from "~/features/install/install-guide";
 import { LeaveHost } from "~/features/drafts/drafts";
 import "./styles.css";
 
+// On a phone's screen the simulated iPhone comes with the thinnest frame, so its screen is larger; Akun > Tema still sets another.
+BEZEL.usual = BEZEL.min;
 restoreTheme();
 await restoreUiLanguage();
 
