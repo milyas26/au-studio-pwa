@@ -8,6 +8,10 @@
  * - /__/auth/* goes to Firebase's own sign-in pages. Lite's Firebase config uses go.hubbit.city
  *   as authDomain (src/platform/firebase.ts), so the Google redirect comes back to this origin
  *   and Safari's storage partitioning can't lose the result.
+ * - A file under /assets/ that isn't there is a 404 nobody keeps. The app's page, the answer for
+ *   every other unknown path (a refresh on /w/<id>), would be kept for a year as that file, and
+ *   right after a deploy a page can ask for files this server doesn't have yet: a blank Lite.
+ *   public/recover.js and sw/sw.js then ask again.
  * - /.well-known/* is served as JSON (App Links and Universal Links, Lite 26).
  */
 const FIREBASE_AUTH_HOST = "au-studio-adeb9.firebaseapp.com";
@@ -38,6 +42,9 @@ async function serve(request, env, url) {
     return fetch(new Request(target, request));
   }
   const asset = await env.ASSETS.fetch(request);
+  if (url.pathname.startsWith("/assets/") && (asset.headers.get("Content-Type") ?? "").includes("text/html")) {
+    return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
+  }
   if (url.pathname.startsWith("/.well-known/") && asset.ok) {
     const headers = new Headers(asset.headers);
     headers.set("Content-Type", "application/json");

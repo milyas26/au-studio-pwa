@@ -21,8 +21,32 @@ const OTHER = "other";
 /** Module scripts are requested with an Origin header and the server answers `Vary: Origin`: match on the URL alone. */
 const MATCH = { ignoreVary: true };
 
+/** A page where a script or style belongs: the server didn't have the file (right after a deploy). Never kept. */
+const isPage = (res) => (res.headers.get("Content-Type") ?? "").includes("text/html");
+
+/** One file of the shell, from the server when the browser's own copy is wrong. */
+async function shellFile(path) {
+  const good = (res) => res.ok && (path === "/index.html" || !isPage(res));
+  let res = await fetch(path, { cache: path.startsWith("/assets/") ? "default" : "no-cache" });
+  if (!good(res)) res = await fetch(path, { cache: "reload" });
+  if (!good(res)) throw new Error(`Not there: ${path}`);
+  // The page of another version asks for files this shell doesn't have.
+  if (path !== "/index.html") return res;
+  const html = await res.text();
+  for (const [file] of html.matchAll(/\/assets\/[\w.-]+/g)) if (!KNOWN.has(file)) throw new Error(`Another version: ${file}`);
+  // The server sends /index.html on to /, and a browser refuses a redirected answer for a page: keep a plain one.
+  return new Response(html, { headers: res.headers });
+}
+
+// All or nothing: when a file is missing the install fails, and the browser tries again on a later visit.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)));
+  event.waitUntil(
+    (async () => {
+      const files = await Promise.all(PRECACHE.map(async (path) => [path, await shellFile(path)]));
+      const cache = await caches.open(SHELL);
+      await Promise.all(files.map(([path, res]) => cache.put(path, res)));
+    })(),
+  );
 });
 
 self.addEventListener("activate", (event) => {
@@ -58,8 +82,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const hit = (await caches.match(req, { ...MATCH, cacheName: SHELL })) ?? (await caches.match(req, { ...MATCH, cacheName: ASSETS }));
-        if (hit) return hit;
-        const res = await fetch(req);
+        if (hit && !isPage(hit)) return hit;
+        let res = await fetch(req);
+        if (isPage(res)) res = await fetch(req, { cache: "reload" });
+        if (isPage(res)) return Response.error();
         if (res.ok) (await caches.open(ASSETS)).put(req, res.clone());
         return res;
       })(),
@@ -74,7 +100,7 @@ self.addEventListener("fetch", (event) => {
       const hit = (await caches.match(req, { ...MATCH, cacheName: SHELL })) ?? (await cache.match(req, MATCH));
       const fresh = fetch(req)
         .then((res) => {
-          if (res.ok) cache.put(req, res.clone());
+          if (res.ok && !isPage(res)) cache.put(req, res.clone());
           return res;
         })
         .catch(() => hit ?? Response.error());
