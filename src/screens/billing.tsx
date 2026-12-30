@@ -10,7 +10,7 @@ import { isApiError } from "@/lib/api";
 import { addDays, formatDate, now } from "@/features/account/clock";
 import { nextPassStart } from "@/features/account/entitlements";
 import { CheckoutLegalNote } from "@/features/account/legal";
-import { ANNUAL_SAVING, PLAN_FOR, usePlanPrice } from "@/features/account/plan-pricing";
+import { ANNUAL_SAVING, PLAN_FOR, planPer, planSlash, usePlanPrice } from "@/features/account/plan-pricing";
 import { appsAddedBy, canBuy, PAID_PLANS, PLANS, PRELAUNCH, PROJECT_LIMITS, rupiah, tierAtLeast, type PaidPlanId, type PlanId, type Tier } from "@/features/account/plans";
 import type { Payment } from "@/features/account/types";
 import { navigate } from "~/lib/router";
@@ -148,8 +148,8 @@ function PlanContents({ id, note }: { id: PlanId; note?: string | null }) {
   );
 }
 
-/** "Rp34.900 / 30 hari". */
-const priceLine = (id: PlanId, price: string) => (id === "free" ? price : `${price} / ${uiCount(PLANS[id].days, "hari")}`);
+/** "Rp34.900 / bulan". */
+const priceLine = (id: PlanId, price: string) => (id === "free" ? price : `${price} ${planSlash(id)}`);
 
 /** Prelaunch: nothing to buy yet, so a plan is one row (name, for whom, price) that opens to what it offers. */
 function PlanRow({ id }: { id: PlanId }) {
@@ -214,7 +214,7 @@ function PlanOption({ id, checked, onPick }: { id: PlanId; checked: boolean; onP
       <span className="min-w-0 flex-1">
         <span className="block text-lead font-semibold">{PLANS[id].name}</span>
         <span className={cn("block text-body", current ? "font-semibold" : "text-muted-foreground")}>
-          {current ? (ent.trial ? tr("Sedang kamu coba") : tr("Paketmu sekarang")) : id === "free" ? tr("Selamanya") : uiCount(PLANS[id].days, "hari")}
+          {current ? (ent.trial ? tr("Sedang kamu coba") : tr("Paketmu sekarang")) : id === "free" ? tr("Selamanya") : planPer(id)}
         </span>
       </span>
       <span className="shrink-0 text-right tabular-nums">
