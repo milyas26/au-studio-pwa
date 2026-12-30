@@ -2,6 +2,7 @@ import { tr } from "@/lib/ui-language";
 import { useEffect, useId, useRef, useState } from "react";
 import { Sheet, SheetFooter } from "./sheet";
 import { Button } from "./button";
+import { fieldClass, labelClass } from "./field";
 
 interface PromptProps {
   open: boolean;
@@ -41,7 +42,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpa
       }}
       className="pt-1"
     >
-      <label htmlFor={id} className="mb-1.5 block text-caption font-medium text-muted-foreground">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       <input
@@ -53,7 +54,7 @@ function PromptForm({ onClose, label, initial, onSubmit, submitLabel = tr("Simpa
         onChange={(e) => setValue(e.target.value)}
         enterKeyHint="done"
         autoComplete="off"
-        className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand"
+        className={fieldClass}
       />
       <SheetFooter>
         <Button size="lg" type="submit" disabled={!trimmed && !optional}>

@@ -2,6 +2,7 @@ import { tr } from "@/lib/ui-language";
 import { lazy, Suspense } from "react";
 import type { SettingsSection } from "~/lib/routes";
 import { TopBar } from "~/ui/top-bar";
+import { Page } from "~/ui/page";
 import { WorkspaceNotFound } from "~/ui/not-found";
 import { Loading } from "~/ui/loading";
 import { ReadOnlyBadge } from "~/features/workspace/read-only-note";
@@ -17,13 +18,13 @@ export function SettingsScreen({ projectId, section }: { projectId: string; sect
   const { project, readOnly } = useWorkspace(projectId);
   if (!project) return <WorkspaceNotFound />;
   return (
-    <>
-      <TopBar title={settingsTitle(section)} back={tr("Kembali")} action={readOnly && <ReadOnlyBadge />} bar={<StatusBar projectId={projectId} />} />
-      <main className="pb-[calc(24px+var(--safe-bottom))]">
-        <Suspense fallback={<Loading />}>
-          <StudioSettings project={project} section={section} readOnly={readOnly} />
-        </Suspense>
-      </main>
-    </>
+    <Page
+      header={<TopBar large title={settingsTitle(section)} back={tr("Lainnya")} action={readOnly && <ReadOnlyBadge />} />}
+      bottom={<StatusBar projectId={projectId} dock="last" />}
+    >
+      <Suspense fallback={<Loading />}>
+        <StudioSettings project={project} section={section} readOnly={readOnly} />
+      </Suspense>
+    </Page>
   );
 }

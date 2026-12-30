@@ -2,7 +2,7 @@ import { tr } from "@/lib/ui-language";
 import { LoaderCircle } from "lucide-react";
 import { TopBar } from "./top-bar";
 
-/** A part of a screen still loading (the phone in Lihat, an editor): a small spinner in its place, only once it takes a moment (`late`, styles.css). */
+/** A part of a screen still loading (an editor): a small spinner in its place, only once it takes a moment (`late`, styles.css). */
 export function Loading() {
   return (
     <div className="late flex h-full min-h-32 items-center justify-center" role="status" aria-label={tr("Memuat")}>

@@ -9,6 +9,7 @@ import { useImageUpload } from "@/features/assets/use-image-upload";
 import type { Character, Project } from "@/types/story";
 import { haptic } from "~/platform";
 import { cn } from "~/lib/cn";
+import { fieldClass, labelClass } from "~/ui/field";
 import { Sheet, SheetFooter } from "~/ui/sheet";
 import { Button } from "~/ui/button";
 import { Avatar } from "~/features/account/avatar";
@@ -103,7 +104,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <label htmlFor={nameId} className="mb-1 block text-caption font-medium text-muted-foreground">
+            <label htmlFor={nameId} className={labelClass}>
               {tr("Nama")}
             </label>
             <input
@@ -114,7 +115,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
               maxLength={60}
               autoComplete="off"
               enterKeyHint="done"
-              className="min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand"
+              className={fieldClass}
             />
           </div>
         </div>
@@ -124,7 +125,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
           </Button>
         )}
         <fieldset>
-          <legend className="mb-2 text-caption font-medium text-muted-foreground">{tr("Warna (dipakai bila tanpa foto)")}</legend>
+          <legend className={labelClass}>{tr("Warna (dipakai bila tanpa foto)")}</legend>
           <RadioGroup aria-label={tr("Warna")} className="flex flex-wrap gap-2.5">
             {CHARACTER_COLORS.map((c) => (
               <button

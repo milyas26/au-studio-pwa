@@ -1,5 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { openLayer } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { SheetNotice } from "./sheet-notice";
@@ -65,8 +66,8 @@ export function Sheet({
   children,
   footer,
   className,
-  closeLabel = tr("Tutup"),
-  centered,
+  closeLabel,
+  header,
   hideClose,
 }: {
   open: boolean;
@@ -76,10 +77,10 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
-  /** The header button that closes it: "Tutup", or what closing leads to ("Edit" over an editor). */
+  /** The header button that closes it, in words when closing leads somewhere ("Edit" over an editor, "Batal"); else a cross. */
   closeLabel?: string;
-  /** A navigation-bar header (iOS): the title centred, the close button bold on the right. */
-  centered?: boolean;
+  /** Its own header row, with its own close button, instead of the title (which screen readers still get). */
+  header?: ReactNode;
   /** No close button in the header: for a question whose own buttons include staying (Batal). */
   hideClose?: boolean;
 }) {
@@ -115,6 +116,8 @@ export function Sheet({
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => {
+        // React passes on the cancel of a sheet opened over this one (Ukuran over Pratinjau), or of a file picker in it.
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}
@@ -127,30 +130,32 @@ export function Sheet({
             <div className="flex justify-center pt-2" aria-hidden>
               <span className="h-1.5 w-10 rounded-full bg-border" />
             </div>
-            {centered ? (
-              <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center px-2">
-                <span />
-                <h2 id={titleId} className="truncate text-lead font-semibold">
+            {header ? (
+              <>
+                <h2 id={titleId} className="sr-only">
                   {title}
                 </h2>
-                <button type="button" onClick={onClose} className="min-h-11 justify-self-end rounded-lg px-2 text-lead font-semibold text-brand active:opacity-60">
-                  {closeLabel}
-                </button>
-              </div>
+                {header}
+              </>
             ) : (
               <div className={cn("flex items-center gap-2 px-4", hideClose && "pt-2")}>
-                <h2 id={titleId} ref={hideClose ? titleRef : undefined} tabIndex={hideClose ? -1 : undefined} className="min-w-0 flex-1 text-lead font-semibold leading-snug outline-none">
+                <h2 id={titleId} ref={hideClose ? titleRef : undefined} tabIndex={hideClose ? -1 : undefined} className="min-w-0 flex-1 py-1.5 text-title font-bold leading-snug outline-none">
                   {title}
                 </h2>
-                {!hideClose && (
-                  <button type="button" onClick={onClose} className="-mr-2 min-h-11 shrink-0 rounded-lg px-2 text-body text-brand active:opacity-60">
-                    {closeLabel}
-                  </button>
-                )}
+                {!hideClose &&
+                  (closeLabel ? (
+                    <button type="button" onClick={onClose} className="-mr-2 min-h-11 shrink-0 rounded-lg px-2 text-lead font-semibold text-brand active:opacity-60">
+                      {closeLabel}
+                    </button>
+                  ) : (
+                    <button type="button" onClick={onClose} aria-label={tr("Tutup")} className="-mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-full active:bg-accent">
+                      <X aria-hidden className="size-6" />
+                    </button>
+                  ))}
               </div>
             )}
             {description && (
-              <p id={descId} className={cn("px-4 text-note text-muted-foreground", centered ? "-mt-1 text-center" : hideClose && "mt-1")}>
+              <p id={descId} className={cn("px-4 text-note text-muted-foreground", header ? "mt-1 text-center" : hideClose ? "mt-1" : "-mt-1.5")}>
                 {description}
               </p>
             )}
@@ -168,5 +173,5 @@ export function Sheet({
 
 /** A sheet's bottom action that belongs to a form inside it: stays visible while the form scrolls. */
 export function SheetFooter({ children }: { children: ReactNode }) {
-  return <div className="sticky bottom-0 -mx-4 mt-4 -mb-4 border-t bg-surface px-4 pt-3 pb-3">{children}</div>;
+  return <div className="sticky -bottom-4 -mx-4 mt-4 -mb-4 border-t bg-surface px-4 pt-3 pb-3">{children}</div>;
 }

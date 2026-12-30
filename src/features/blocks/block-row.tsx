@@ -1,6 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { useRef, useState, type PointerEvent } from "react";
-import { Copy, EyeOff, MoreHorizontal, Trash2 } from "lucide-react";
+import { Copy, MoreHorizontal, Trash2 } from "lucide-react";
 import { AppIcon } from "@/components/app-icon/AppIcon";
 import { blockRegistry, getBlockAppId } from "@/features/content-blocks/registry";
 import type { Project, StoryBlock } from "@/types/story";
@@ -20,9 +20,9 @@ function safeSummary(block: StoryBlock, project: Project): string {
 }
 
 /**
- * One block in the scene list: app icon, type, a line of its content. Swipe left shows Duplikat
+ * One block in the scene list: app icon, name, a line of its content. Swipe left shows Duplikat
  * and Hapus (shortcuts: the "…" button has every action, for screen readers and people who don't swipe).
- * A type this Lite build doesn't know (a newer studio) shows "Edit di desktop" and opens in Lihat.
+ * A type this Lite build doesn't know (a newer studio) shows "Edit di desktop" and opens its picture.
  */
 export function BlockRow({
   block,
@@ -79,7 +79,7 @@ export function BlockRow({
   const summary = safeSummary(block, project);
 
   return (
-    <li className="relative overflow-hidden bg-surface">
+    <li className="relative overflow-hidden">
       {canSwipe && (
         // Hidden while the row is closed: its red would show through the row's sub-pixel edge.
         <div className={cn("absolute inset-y-0 right-0 flex", dx === 0 && !dragging && "invisible")} style={{ width: ACTIONS_W }} aria-hidden={dx === 0}>
@@ -110,7 +110,7 @@ export function BlockRow({
         </div>
       )}
       <div
-        className={cn("relative flex items-center bg-surface", !dragging && "transition-transform duration-200")}
+        className={cn("relative flex items-center", (dx !== 0 || dragging) && "bg-background", !dragging && "transition-transform duration-200")}
         style={{ transform: `translateX(${dx}px)`, touchAction: "pan-y" }}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -125,18 +125,14 @@ export function BlockRow({
             onOpen();
           }}
           // No "…" button (read-only, or a type for the desktop): the text keeps its distance from the edge itself.
-          className={cn("flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-accent", !readOnly && supported ? "pr-1" : "pr-4")}
+          className={cn("flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-accent", !readOnly && supported ? "pr-1" : "pr-4")}
         >
-          <AppIcon app={getBlockAppId(block, project)} size={32} className={cn("shrink-0", (!supported || block.hidden) && "opacity-50")} />
+          <AppIcon app={getBlockAppId(block, project)} size={40} className={cn("shrink-0", (!supported || block.hidden) && "opacity-50")} />
           <span className="min-w-0 flex-1">
-            <span className={cn("block truncate text-body font-medium", (!supported || block.hidden) && "text-muted-foreground")}>{block.label || def.label}</span>
-            {block.hidden && (
-              <span className="flex items-center gap-1 text-caption font-medium text-muted-foreground">
-                <EyeOff aria-hidden className="size-3.5 shrink-0" />
-                {tr("Disembunyikan dari Lihat")}
-              </span>
-            )}
-            <span className="block truncate text-caption text-muted-foreground">{supported ? summary : tr("Edit di desktop · $0", summary)}</span>
+            <span className={cn("block truncate text-lead font-semibold", (!supported || block.hidden) && "text-muted-foreground")}>{block.label || def.label}</span>
+            <span className="block truncate text-body text-muted-foreground">
+              {!supported ? tr("Edit di desktop · $0", summary) : block.hidden ? tr("Disembunyikan dari simulator") : summary}
+            </span>
           </span>
         </button>
         {!readOnly && supported && (
@@ -144,7 +140,7 @@ export function BlockRow({
             type="button"
             onClick={onMore}
             aria-label={tr("Aksi untuk $0", block.label || def.label)}
-            className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent"
+            className="mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-control active:bg-accent"
           >
             <MoreHorizontal aria-hidden className="size-5" />
           </button>

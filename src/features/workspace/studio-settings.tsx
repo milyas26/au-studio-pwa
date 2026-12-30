@@ -24,7 +24,7 @@ export default function StudioSettings({ project, section, readOnly }: { project
   useStudioOverlays();
   return (
     <TooltipProvider delayDuration={300}>
-      <fieldset disabled={readOnly} className={cn("lite-studio-editor lite-settings min-w-0 px-4 pt-2", readOnly && DEMO_READONLY)}>
+      <fieldset disabled={readOnly} className={cn("lite-studio-editor lite-form lite-settings min-w-0 px-4 pt-2", readOnly && DEMO_READONLY)}>
         <Section project={project} />
       </fieldset>
     </TooltipProvider>

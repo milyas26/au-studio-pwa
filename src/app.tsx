@@ -34,7 +34,7 @@ function Screen({ route }: { route: Route }) {
     case "block":
       return <BlockScreen projectId={route.projectId} sceneId={route.sceneId} blockId={route.blockId} />;
     case "character":
-      return <CharacterScreen projectId={route.projectId} characterId={route.characterId} />;
+      return <CharacterScreen projectId={route.projectId} characterId={route.characterId} part={route.part} />;
     case "settings":
       return <SettingsScreen projectId={route.projectId} section={route.section} />;
     case "profile":

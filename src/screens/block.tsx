@@ -41,7 +41,7 @@ export function BlockScreen({ projectId, sceneId, blockId }: { projectId: string
         title={block.label || blockRegistry[block.type].label}
         back={found.scene.title || "Scene"}
         onBack={() => leaveThen(goBack, projectId, block.id)}
-        compactBack
+        large
         action={
           <>
             {readOnly && <ReadOnlyBadge />}

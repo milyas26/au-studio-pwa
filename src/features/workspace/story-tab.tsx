@@ -1,48 +1,75 @@
 import { uiCount, tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Clock, Copy, FolderInput, MapPin, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookPlus, ChevronDown, ChevronRight, Copy, FolderInput, Info, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { getCharacter, getScenePov } from "@/stores/selectors";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Chapter, Project, Scene } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { cn } from "~/lib/cn";
 import { haptic } from "~/platform";
 import { ActionSheet } from "~/ui/action-sheet";
+import { Button } from "~/ui/button";
+import { EmptyPlace } from "~/ui/empty-place";
 import { PromptSheet } from "~/ui/prompt-sheet";
 import { ConfirmSheet } from "~/ui/confirm-sheet";
-import { storyTimeLabel } from "~/lib/format";
 import { PovAvatar } from "~/features/scene/pov-avatar";
 import { chapterLabel } from "./chapter-label";
+import { lastSceneId } from "./last-scene";
+import { findScene } from "./use-workspace";
 import { SceneInfoSheet } from "~/features/scene/scene-info-sheet";
 
 type Target = { kind: "chapter"; chapter: Chapter } | { kind: "scene"; chapter: Chapter; scene: Scene };
 type Open = { sheet: "actions" | "rename" | "delete" | "info" | "chapter"; target: Target } | null;
 
-/** Where and when, as small labelled bits under the title. */
-function SceneMeta({ scene }: { scene: Scene }) {
-  const time = storyTimeLabel(scene.storyTime);
+/** The one line under a scene's title: its summary, else where it happens, else how much is in it. */
+const about = (scene: Scene) => scene.summary || scene.location || uiCount(scene.blocks.length, "blok");
+
+/** Back to the scene opened last on this phone. Not there until one has been. */
+function ContinueCard({ project }: { project: Project }) {
+  const found = findScene(project, lastSceneId(project.id) ?? "");
+  if (!found) return null;
+  const { scene } = found;
+  const owner = getCharacter(project, getScenePov(project, scene.id).id);
+  const wallpaper = owner?.device?.lockWallpaperAssetId ?? owner?.device?.homeWallpaperAssetId ?? project.settings.wallpaperAssetId;
+  const picture = project.assets.find((a) => a.id === wallpaper)?.src;
+  const blocks = uiCount(scene.blocks.length, "blok");
   return (
-    <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-muted-foreground">
-      {scene.location && (
-        <span className="flex min-w-0 items-center gap-1">
-          <MapPin aria-hidden className="size-3.5 shrink-0" />
-          <span className="truncate">{scene.location}</span>
+    <button
+      type="button"
+      onClick={() => navigate({ name: "scene", projectId: project.id, sceneId: scene.id })}
+      className="mx-4 flex min-h-22 w-[calc(100%-32px)] items-center gap-3.5 overflow-hidden rounded-xl bg-brand-soft pr-3 pl-3.5 text-left active:brightness-97"
+    >
+      {/* The top of the owner's phone, with their wallpaper. */}
+      <span aria-hidden className="flex w-13 shrink-0 self-stretch pt-3">
+        <span className="relative w-full overflow-hidden rounded-t-[10px] border-[2.5px] border-b-0 border-foreground bg-surface">
+          {picture && <img src={picture} alt="" className="absolute inset-0 size-full object-cover" />}
+          <span className="absolute top-1 left-1/2 h-1.5 w-4 -translate-x-1/2 rounded-full bg-foreground" />
         </span>
-      )}
-      {time && (
-        <span className="flex items-center gap-1">
-          <Clock aria-hidden className="size-3.5 shrink-0" />
-          {time}
-        </span>
-      )}
-      <span className="tabular-nums">{uiCount(scene.blocks.length, "blok")}</span>
-    </span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col py-2.5">
+        <span className="text-body font-semibold text-brand">{tr("Lanjutkan")}</span>
+        <span className="truncate text-title font-bold">{scene.title || tr("Scene tanpa judul")}</span>
+        <span className="truncate text-body text-muted-foreground">{owner ? `${tr("HP $0$1", owner.displayName || owner.name, "")}, ${blocks}` : blocks}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-brand" strokeWidth={2.2} />
+    </button>
+  );
+}
+
+/** At the end of a chapter: an empty place in its list of scenes. */
+function AddScene({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="flex min-h-16 w-full items-center gap-3 px-4 text-left text-lead font-medium text-brand active:bg-accent">
+      <EmptyPlace />
+      {tr("Scene baru")}
+    </button>
   );
 }
 
 function MoreButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-accent">
+    <button type="button" onClick={onClick} aria-label={label} className="flex size-11 shrink-0 items-center justify-center rounded-full text-control active:bg-accent">
       <MoreHorizontal aria-hidden className="size-5" />
     </button>
   );
@@ -107,7 +134,7 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
         ]
       : target?.kind === "scene"
         ? [
-            { label: tr("Judul & info scene"), icon: <Pencil />, hint: tr("Ringkasan, lokasi, waktu, cuaca, pemilik HP"), onSelect: () => setOpen({ sheet: "info", target }) },
+            { label: tr("Judul & info scene"), icon: <Info />, hint: tr("Ringkasan, lokasi, waktu, cuaca, pemilik HP"), onSelect: () => setOpen({ sheet: "info", target }) },
             { label: tr("Duplikat scene"), icon: <Copy />, onSelect: () => duplicateScene(target.scene) },
             ...(sceneAt > 0 ? [{ label: tr("Pindah ke atas"), icon: <ArrowUp />, onSelect: () => moveScene(target.chapter, target.scene, sceneAt - 1) }] : []),
             ...(sceneAt < target.chapter.scenes.length - 1 ? [{ label: tr("Pindah ke bawah"), icon: <ArrowDown />, onSelect: () => moveScene(target.chapter, target.scene, sceneAt + 1) }] : []),
@@ -117,63 +144,60 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
         : [];
 
   return (
-    <div className="space-y-5 px-4">
+    <div className="pt-1">
+      <ContinueCard project={project} />
       {project.chapters.map((chapter, ci) => {
         const isFolded = folded.has(chapter.id);
         const listId = `chapter-${chapter.id}`;
         return (
-          <section key={chapter.id} aria-labelledby={`${listId}-title`}>
-            <div className="flex items-center gap-1">
+          <section key={chapter.id} aria-labelledby={`${listId}-title`} className="pt-5">
+            <h2 className="flex items-center pr-1.5 pl-2">
               <button
                 type="button"
                 onClick={() => toggle(chapter.id)}
                 aria-expanded={!isFolded}
-                aria-controls={listId}
+                aria-controls={isFolded ? undefined : listId}
                 className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left active:opacity-60"
               >
-                <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isFolded && "-rotate-90")} />
-                <span id={`${listId}-title`} className="min-w-0 truncate text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+                <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-muted-foreground transition-transform", isFolded && "-rotate-90")} />
+                <span id={`${listId}-title`} className="line-clamp-2 min-w-0 flex-1 text-title font-bold leading-snug">
                   {chapterLabel(chapter.title, ci + 1)}
                 </span>
-                <span className="shrink-0 text-caption text-muted-foreground tabular-nums">{uiCount(chapter.scenes.length, "scene")}</span>
+                {isFolded && <span className="shrink-0 pr-1 text-body text-muted-foreground tabular-nums">{uiCount(chapter.scenes.length, "scene")}</span>}
               </button>
               {!readOnly && <MoreButton label={tr("Aksi untuk bab $0", chapter.title)} onClick={() => setOpen({ sheet: "actions", target: { kind: "chapter", chapter } })} />}
-            </div>
+            </h2>
             {!isFolded && (
-              <ul id={listId} className="divide-y overflow-hidden rounded-2xl bg-surface shadow-soft">
-                {chapter.scenes.map((scene, si) => (
+              <ul id={listId}>
+                {chapter.scenes.map((scene) => (
                   <li key={scene.id} className="flex items-stretch">
                     <button
                       type="button"
                       onClick={() => navigate({ name: "scene", projectId: project.id, sceneId: scene.id })}
-                      className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 text-left active:bg-accent"
+                      className={cn("flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left active:bg-accent", readOnly && "pr-3")}
                     >
-                      <PovAvatar project={project} sceneId={scene.id} />
+                      <PovAvatar project={project} sceneId={scene.id} size={44} plain />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="flex min-w-0 items-baseline gap-1.5">
-                          <span className="shrink-0 text-caption font-medium text-muted-foreground tabular-nums">{si + 1}.</span>
-                          <span className="truncate text-lead font-medium">{scene.title || tr("Scene tanpa judul")}</span>
-                        </span>
-                        {scene.summary && <span className="line-clamp-2 text-note leading-snug text-muted-foreground">{scene.summary}</span>}
-                        <SceneMeta scene={scene} />
+                        <span className="truncate text-lead font-semibold">{scene.title || tr("Scene tanpa judul")}</span>
+                        <span className="truncate text-body text-muted-foreground">{about(scene)}</span>
                       </span>
-                      {readOnly && <ChevronRight aria-hidden className="mr-3 size-4.5 shrink-0 text-muted-foreground/60" />}
+                      {readOnly && <ChevronRight aria-hidden className="size-5 shrink-0 text-control" />}
                     </button>
                     {!readOnly && (
-                      <span className="flex items-center pr-1.5">
+                      <span className="flex items-center pr-1.5 pl-1">
                         <MoreButton label={tr("Aksi untuk $0", scene.title)} onClick={() => setOpen({ sheet: "actions", target: { kind: "scene", chapter, scene } })} />
                       </span>
                     )}
                   </li>
                 ))}
+                {chapter.scenes.length === 0 && (
+                  <li className="px-4 pt-1 pb-3 pl-10 text-body text-muted-foreground">
+                    {readOnly ? tr("Bab ini belum punya scene.") : tr("Bab ini belum punya scene. Tambahkan scene pertama, atau pindahkan dari bab lain.")}
+                  </li>
+                )}
                 {!readOnly && (
                   <li>
-                    <button type="button" onClick={() => addScene(chapter.id)} aria-label={tr("Scene baru di $0", chapterLabel(chapter.title, ci + 1))} className="flex min-h-12 w-full items-center gap-3 pl-3.5 text-left text-lead font-semibold text-brand active:bg-accent">
-                      <span aria-hidden className="flex w-10 justify-center">
-                        <Plus className="size-5" strokeWidth={2.4} />
-                      </span>
-                      {tr("Scene baru")}
-                    </button>
+                    <AddScene onClick={() => addScene(chapter.id)} label={tr("Scene baru di $0", chapterLabel(chapter.title, ci + 1))} />
                   </li>
                 )}
               </ul>
@@ -181,11 +205,14 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
           </section>
         );
       })}
+      {/* Apart from the last chapter and drawn as a button: a chapter is not one more scene. */}
       {!readOnly && (
-        <button type="button" onClick={addChapter} className="flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-body font-medium text-muted-foreground active:opacity-60">
-          <Plus aria-hidden className="size-4.5" />
-          {tr("Bab baru")}
-        </button>
+        <div className="mx-4 mt-6 border-t pt-4">
+          <Button size="lg" variant="neutral" onClick={addChapter} className="min-h-12">
+            <BookPlus aria-hidden className="size-5" />
+            {tr("Bab baru")}
+          </Button>
+        </div>
       )}
 
       <ActionSheet

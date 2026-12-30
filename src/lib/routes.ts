@@ -7,7 +7,8 @@
  *   /w/:p/lainnya              workspace, tab Setelan
  *   /w/:p/atur/:section       one group of the workspace's settings (SETTINGS)
  *   /w/:p/k/:c                 one character
- *   /w/:p/s/:s                 a scene (Tulis or Lihat)
+ *   /w/:p/k/:c/:part           one part of a character (CHARACTER_PARTS)
+ *   /w/:p/s/:s                 a scene
  *   /w/:p/s/:s/b/:b            a block's editor
  *   /profil                    the account, the app's settings, links out
  *   /harga                     plans and prices
@@ -22,11 +23,15 @@ export type WorkspaceTab = "cerita" | "karakter" | "lainnya";
 export const SETTINGS = ["cerita", "ponsel", "chat", "discord", "facebook"] as const;
 export type SettingsSection = (typeof SETTINGS)[number];
 
+/** What can be edited about a character, by address. */
+export const CHARACTER_PARTS = ["profil", "akun", "ponsel", "kontak", "hubungan"] as const;
+export type CharacterPart = (typeof CHARACTER_PARTS)[number];
+
 export type Route =
   | { name: "home" }
   | { name: "workspace"; projectId: string; tab: WorkspaceTab }
   | { name: "settings"; projectId: string; section: SettingsSection }
-  | { name: "character"; projectId: string; characterId: string }
+  | { name: "character"; projectId: string; characterId: string; part?: CharacterPart }
   | { name: "scene"; projectId: string; sceneId: string }
   | { name: "block"; projectId: string; sceneId: string; blockId: string }
   | { name: "profile" }
@@ -53,7 +58,10 @@ export function parse(pathname: string): Route {
     if (parts[4] === "b" && parts[5]) return { name: "block", projectId, sceneId: parts[3], blockId: parts[5] };
     return { name: "scene", projectId, sceneId: parts[3] };
   }
-  if (parts[2] === "k" && parts[3]) return { name: "character", projectId, characterId: parts[3] };
+  if (parts[2] === "k" && parts[3]) {
+    const part = CHARACTER_PARTS.find((p) => p === parts[4]);
+    return { name: "character", projectId, characterId: parts[3], ...(part && { part }) };
+  }
   if (parts[2] === "atur") {
     const section = SETTINGS.find((s) => s === parts[3]);
     return section ? { name: "settings", projectId, section } : { name: "workspace", projectId, tab: "lainnya" };
@@ -74,7 +82,7 @@ export function pathOf(route: Route): string {
     case "settings":
       return `/w/${seg(route.projectId)}/atur/${route.section}`;
     case "character":
-      return `/w/${seg(route.projectId)}/k/${seg(route.characterId)}`;
+      return `/w/${seg(route.projectId)}/k/${seg(route.characterId)}${route.part ? `/${route.part}` : ""}`;
     case "scene":
       return `/w/${seg(route.projectId)}/s/${seg(route.sceneId)}`;
     case "block":
@@ -113,7 +121,7 @@ export function parentOf(route: Route): Route | null {
     case "settings":
       return { name: "workspace", projectId: route.projectId, tab: "lainnya" };
     case "character":
-      return { name: "workspace", projectId: route.projectId, tab: "karakter" };
+      return route.part ? { name: "character", projectId: route.projectId, characterId: route.characterId } : { name: "workspace", projectId: route.projectId, tab: "karakter" };
     case "scene":
       return { name: "workspace", projectId: route.projectId, tab: "cerita" };
     case "block":

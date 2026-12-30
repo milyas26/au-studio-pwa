@@ -17,9 +17,9 @@ export interface Action {
 export function ActionSheet({ open, onClose, title, description, actions }: { open: boolean; onClose: () => void; title: string; description?: string; actions: Action[] }) {
   return (
     <Sheet open={open} onClose={onClose} title={title} description={description}>
-      <ul className="divide-y overflow-hidden rounded-2xl border bg-surface">
+      <ul className="-mx-4">
         {actions.map((a) => (
-          <li key={a.id ?? a.label}>
+          <li key={a.id ?? a.label} className="group">
             <button
               type="button"
               onClick={() => {
@@ -27,16 +27,16 @@ export function ActionSheet({ open, onClose, title, description, actions }: { op
                 // After the sheet's history entry is gone, so an action that opens a page or another sheet starts clean.
                 setTimeout(() => whenSettled(a.onSelect), 0);
               }}
-              className={cn("flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-body active:bg-accent", a.destructive && "text-destructive")}
+              className={cn("flex min-h-13 w-full items-center gap-4 px-4 text-left text-lead active:bg-accent", a.destructive && "text-destructive")}
             >
               {a.icon && (
-                <span aria-hidden className="[&>svg]:size-5">
+                <span aria-hidden className="[&>svg]:size-6">
                   {a.icon}
                 </span>
               )}
-              <span className="min-w-0 flex-1">
+              <span className="flex min-h-13 min-w-0 flex-1 flex-col justify-center border-t py-2 group-first:border-t-0">
                 {a.label}
-                {a.hint && <span className="block text-caption text-muted-foreground">{a.hint}</span>}
+                {a.hint && <span className="block text-note text-muted-foreground">{a.hint}</span>}
               </span>
             </button>
           </li>

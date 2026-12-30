@@ -14,6 +14,10 @@
  * Text sizes, in rem: they follow the phone's own text size (Android: <meta name="text-scale">;
  * iPhone: platform/followTextSize). Spacing and icons stay in px, so larger text gets the room.
  */
+@theme inline {
+  --color-control: var(--control);
+  --color-edge: var(--edge);
+}
 @theme {
   --text-caption: 0.75rem;
   --text-note: 0.8125rem;
@@ -51,13 +55,17 @@
   /* Darker than the studio's: red text here also sits on its own pale tint, at 14px (WCAG AA, 4.5:1). */
   --destructive: oklch(0.53 0.2 27);
   --coral: #c2322a;
+  /* Switches, check boxes and quiet icons that can be tapped: at least 3:1 on the page in every theme (--border is only for looks). */
+  --control: color-mix(in oklch, var(--muted-foreground) 82%, var(--background));
+  /* Outlines of form fields: soft, so a page full of them stays calm. */
+  --edge: color-mix(in oklch, var(--control) 45%, transparent);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Lihat's bar: the picture's size above Bagikan and Unduh (92px); over it the arrows to the next block (56px) stay free too. */
-:root:has(.lite-export-bar) {
-  --toast-bottom: calc(var(--safe-bottom) + 154px);
+/* A save bar over the tab bar (StatusBar dock): notifications sit above both. */
+:root:has(.lite-status-dock) {
+  --toast-bottom: calc(max(var(--safe-bottom), var(--keyboard)) + 148px);
 }
 
 .dark {

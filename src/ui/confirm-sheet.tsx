@@ -23,7 +23,7 @@ export function ConfirmSheet({
   return (
     <Sheet open={open} onClose={onClose} title={title} description={description} hideClose>
       <div className="flex flex-col gap-2 pt-2">
-        <Button size="lg" variant="danger" onClick={onConfirm} disabled={busy}>
+        <Button size="lg" variant="destructive" onClick={onConfirm} disabled={busy}>
           {confirmLabel}
         </Button>
         <Button size="lg" variant="secondary" onClick={onClose} disabled={busy}>

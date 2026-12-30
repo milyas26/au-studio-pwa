@@ -40,7 +40,7 @@ export default function StudioEditor({ project, block, sceneId, readOnly }: { pr
   return (
     // The studio's editors use tooltips (Tip), which need the provider the studio puts in main.tsx.
     <TooltipProvider delayDuration={300}>
-    <div className="lite-studio-editor px-3 pt-2 pb-[calc(24px+var(--safe-bottom)+var(--keyboard))]">
+    <div className="lite-studio-editor lite-block-editor px-4 pt-2 pb-[calc(24px+var(--safe-bottom)+var(--keyboard))]">
       <BlockModeBar
         blockId={block.id}
         type={block.type}

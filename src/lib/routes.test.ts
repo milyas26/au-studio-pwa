@@ -9,6 +9,7 @@ const routes: Route[] = [
   { name: "workspace", projectId: "prj_1", tab: "lainnya" },
   { name: "settings", projectId: "prj_1", section: "discord" },
   { name: "character", projectId: "prj_1", characterId: "chr_2" },
+  { name: "character", projectId: "prj_1", characterId: "chr_2", part: "ponsel" },
   { name: "scene", projectId: "prj_1", sceneId: "scn_3" },
   { name: "block", projectId: "prj_1", sceneId: "scn_3", blockId: "blk_4" },
   { name: "profile" },
@@ -30,6 +31,12 @@ test("unknown paths are lost, with Beranda one level up", () => {
 test("an unknown settings page opens tab Lainnya", () => {
   assert.deepEqual(parse("/w/p/atur/nope"), { name: "workspace", projectId: "p", tab: "lainnya" });
   assert.deepEqual(parentOf({ name: "settings", projectId: "p", section: "chat" }), { name: "workspace", projectId: "p", tab: "lainnya" });
+});
+
+test("a part of a character goes back to the character; an unknown part opens it", () => {
+  const character: Route = { name: "character", projectId: "p", characterId: "c" };
+  assert.deepEqual(parentOf({ ...character, part: "akun" }), character);
+  assert.deepEqual(parse("/w/p/k/c/nope"), character);
 });
 
 test("ids with odd characters are escaped", () => {

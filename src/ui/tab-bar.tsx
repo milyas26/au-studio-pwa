@@ -8,10 +8,10 @@ export interface TabItem<T extends string> {
   icon: ReactNode;
 }
 
-/** The bottom tab bar of a workspace (Cerita, Karakter, Lainnya). Shown only at that level, never over a scene. */
+/** The bottom tab bar of a workspace (Cerita, Karakter, Lainnya). Shown only at that level, never over a scene. Inside PageBottom. */
 export function TabBar<T extends string>({ items, current, onSelect }: { items: TabItem<T>[]; current: T; onSelect: (id: T) => void }) {
   return (
-    <nav aria-label={tr("Bagian workspace")} className="fixed lite-fixed-x bottom-0 z-20 border-t bg-background/95 pb-[var(--safe-bottom)] backdrop-blur-md">
+    <nav aria-label={tr("Bagian workspace")} className="border-t bg-background/95 pb-[var(--safe-bottom)] backdrop-blur-md">
       <ul className="flex">
         {items.map((item) => {
           const active = item.id === current;

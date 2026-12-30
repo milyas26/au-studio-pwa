@@ -3,6 +3,7 @@ import { useId, type ReactNode } from "react";
 import { conditionLabels } from "@/features/simulator/apps/shared/weather-labels";
 import { weatherConditions, type SceneWeather } from "@/types/story";
 import { cn } from "~/lib/cn";
+import { fieldClass, labelClass } from "~/ui/field";
 
 /** The weather as typed: numbers stay text until Simpan, so "-" and an empty field can be typed. */
 export interface WeatherDraft {
@@ -45,13 +46,11 @@ export function weatherOf(d: WeatherDraft): SceneWeather | undefined {
   };
 }
 
-const field = "min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand";
-
 function Labelled({ label, children }: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block px-1 text-caption font-medium text-muted-foreground">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {children(id)}
@@ -74,7 +73,7 @@ export function WeatherFields({ value, onChange, location }: { value: WeatherDra
           type={key === "city" || key === "alert" ? "text" : "number"}
           step={1}
           autoComplete="off"
-          className={field}
+          className={fieldClass}
         />
       )}
     </Labelled>
@@ -91,7 +90,7 @@ export function WeatherFields({ value, onChange, location }: { value: WeatherDra
               // First time: the city is where the scene is, as in the studio.
               set({ condition, city: !value.condition && condition && !value.city ? location.trim() : value.city });
             }}
-            className={cn(field, !value.condition && "text-muted-foreground")}
+            className={cn(fieldClass, !value.condition && "text-muted-foreground")}
           >
             <option value="">{tr("Ikut scene sebelumnya")}</option>
             {weatherConditions.map((c) => (

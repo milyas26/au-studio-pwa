@@ -1,68 +1,83 @@
-import { uiCount, tr } from "@/lib/ui-language";
-import { Check, Plus } from "lucide-react";
+import { tr } from "@/lib/ui-language";
+import { useEffect, useRef } from "react";
+import { Check } from "lucide-react";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Project } from "@/types/story";
 import { navigate, whenSettled } from "~/lib/router";
 import { cn } from "~/lib/cn";
+import { EmptyPlace } from "~/ui/empty-place";
 import { Sheet } from "~/ui/sheet";
 import { chapterLabel } from "~/features/workspace/chapter-label";
+import { PovAvatar } from "./pov-avatar";
 import { leaveThen } from "~/features/drafts/drafts";
 
 /**
- * Tap the scene's title (Lite 11): every chapter and scene, the current one ticked, and a new
- * scene in this chapter. Picking another scene replaces the page, so Kembali still leaves to the
+ * Tap the scene's title (Lite 11): every chapter and scene with whose phone it is on, the current
+ * one marked, and a new scene at the end of this chapter. Picking another scene replaces the page, so Kembali still leaves to the
  * workspace. Whose phone the scene shows is set in Info scene.
  */
 export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { open: boolean; onClose: () => void; project: Project; sceneId: string; readOnly: boolean }) {
   const chapter = project.chapters.find((c) => c.scenes.some((s) => s.id === sceneId));
 
+  const show = (id: string) => navigate({ name: "scene", projectId: project.id, sceneId: id }, { replace: true });
   const go = (id: string) => {
     onClose();
     // Another scene: unsaved edits ask first (as the studio does), once the switcher has closed.
-    if (id !== sceneId) setTimeout(() => whenSettled(() => leaveThen(() => navigate({ name: "scene", projectId: project.id, sceneId: id }, { replace: true }), project.id)), 0);
+    if (id !== sceneId) setTimeout(() => whenSettled(() => leaveThen(() => show(id), project.id)), 0);
   };
   const addScene = () => {
     if (!chapter) return;
     const id = useWorkspaceStore.getState().addScene(chapter.id);
-    if (id) go(id);
+    if (!id) return;
+    onClose();
+    // Nothing to ask here: the only sure edit is the new scene itself, and Buang perubahan would delete it.
+    setTimeout(() => whenSettled(() => show(id)), 0);
   };
 
+  // In a long story the open scene may be far down the list.
+  const here = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) here.current?.scrollIntoView({ block: "center" });
+  }, [open]);
+
+  const row = "flex min-h-14 w-full items-center gap-3 rounded-xl py-2 pr-3 pl-2 text-left text-lead";
   return (
-    <Sheet open={open} onClose={onClose} title={tr("Pindah scene")} className="max-h-[85%]">
+    <Sheet open={open} onClose={onClose} title={tr("Pindah scene")} className="max-h-[88%]">
       {project.chapters.map((ch, ci) => (
-        <section key={ch.id} aria-labelledby={`sw-${ch.id}`} className="mb-4">
-          <h3 id={`sw-${ch.id}`} className="pb-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">
+        <section key={ch.id} aria-labelledby={`sw-${ch.id}`} className={cn(ci > 0 && "mt-2 border-t pt-2")}>
+          <h3 id={`sw-${ch.id}`} className="pt-1.5 pb-1.5 text-body font-bold">
             {chapterLabel(ch.title, ci + 1)}
           </h3>
-          <ul className="divide-y overflow-hidden rounded-2xl border bg-surface">
+          <ul className="-mx-2">
             {ch.scenes.map((s) => {
               const current = s.id === sceneId;
               return (
                 <li key={s.id}>
                   <button
+                    ref={current ? here : undefined}
                     type="button"
                     onClick={() => go(s.id)}
                     aria-current={current ? "page" : undefined}
-                    className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-accent"
+                    className={cn(row, current ? "bg-brand-soft font-bold text-brand" : "font-medium active:bg-accent")}
                   >
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-body", current && "font-semibold text-brand")}>{s.title || tr("Scene tanpa judul")}</span>
-                      <span className="block text-caption text-muted-foreground">{uiCount(s.blocks.length, "blok")}</span>
-                    </span>
-                    {current && <Check aria-hidden className="size-5 text-brand" />}
+                    <PovAvatar project={project} sceneId={s.id} size={40} plain />
+                    <span className="min-w-0 flex-1 truncate">{s.title || tr("Scene tanpa judul")}</span>
+                    {current && <Check aria-hidden className="size-6 shrink-0" />}
                   </button>
                 </li>
               );
             })}
+            {!readOnly && ch.id === chapter?.id && (
+              <li>
+                <button type="button" onClick={addScene} aria-label={tr("Scene baru di $0", chapterLabel(ch.title, ci + 1))} className={cn(row, "font-medium text-brand active:bg-accent")}>
+                  <EmptyPlace size={40} />
+                  {tr("Scene baru")}
+                </button>
+              </li>
+            )}
           </ul>
         </section>
       ))}
-      {!readOnly && chapter && (
-        <button type="button" onClick={addScene} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-1 text-body font-medium text-brand active:opacity-60">
-          <Plus aria-hidden className="size-5" />
-          {tr("Scene baru di $0", chapterLabel(chapter.title, project.chapters.indexOf(chapter) + 1))}
-        </button>
-      )}
     </Sheet>
   );
 }

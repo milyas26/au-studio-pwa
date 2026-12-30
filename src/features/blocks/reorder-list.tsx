@@ -7,7 +7,7 @@ import type { Project, StoryBlock } from "@/types/story";
 import { haptic } from "~/platform";
 import { cn } from "~/lib/cn";
 
-const ROW = 52;
+const ROW = 60;
 /** This close to the top or bottom of the screen (its bars included), dragging scrolls the list. */
 const EDGE = 110;
 
@@ -15,9 +15,9 @@ const EDGE = 110;
  * Atur urutan (Lite 29): each row has a handle, and only the handle drags, so scrolling the list
  * never moves a block by accident (no press-and-hold). The order is the reading order, the same
  * as the studio's block list; each block keeps its own time. Keyboard: arrow keys on a handle.
- * Without dragging: the "…" menu of a block in the scene moves it too (WCAG 2.5.7).
+ * Without dragging: a tap on the row itself asks for its new position (WCAG 2.5.7).
  */
-export function ReorderList({ project, blocks, onMove }: { project: Project; blocks: StoryBlock[]; onMove: (from: number, to: number) => void }) {
+export function ReorderList({ project, blocks, onMove, onPick }: { project: Project; blocks: StoryBlock[]; onMove: (from: number, to: number) => void; onPick: (block: StoryBlock) => void }) {
   const [drag, setDrag] = useState<{ index: number; dy: number } | null>(null);
   const start = useRef({ y: 0, scroll: 0 });
   const pointer = useRef(0);
@@ -83,7 +83,7 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
   };
 
   return (
-    <ol aria-label={tr("Urutan blok")} className="border-y bg-surface">
+    <ol aria-label={tr("Urutan blok")} className="pb-4">
       {blocks.map((b, i) => {
         const label = b.label || blockRegistry[b.type].label;
         const dragging = drag?.index === i;
@@ -92,13 +92,19 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
             key={b.id}
             style={{ height: ROW, transform: `translateY(${offset(i)}px)` }}
             className={cn(
-              "relative flex items-center gap-3 border-b bg-surface pl-4 last:border-b-0",
-              dragging ? "z-10 shadow-float" : drag && "transition-transform duration-150",
+              "relative flex items-center",
+              dragging ? "z-10 bg-surface shadow-float" : drag && "transition-transform duration-150",
             )}
           >
-            <span className="w-5 shrink-0 text-right text-caption text-muted-foreground tabular-nums">{i + 1}</span>
-            <AppIcon app={getBlockAppId(b, project)} size={30} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-body">{label}</span>
+            <button
+              type="button"
+              onClick={() => onPick(b)}
+              aria-label={tr("$0, posisi $1 dari $2. Ketuk untuk memilih posisi lain", label, i + 1, blocks.length)}
+              className="flex h-full min-w-0 flex-1 items-center gap-3 pl-4 text-left active:bg-accent"
+            >
+              <AppIcon app={getBlockAppId(b, project)} size={40} className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-lead font-semibold">{label}</span>
+            </button>
             <button
               type="button"
               data-reorder-handle={b.id}
@@ -108,7 +114,7 @@ export function ReorderList({ project, blocks, onMove }: { project: Project; blo
               onPointerUp={up}
               onPointerCancel={() => setDrag(null)}
               onKeyDown={keys(i)}
-              className="flex h-full w-14 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground active:cursor-grabbing"
+              className="flex h-full w-14 shrink-0 cursor-grab touch-none items-center justify-center text-control active:cursor-grabbing active:text-brand"
             >
               <GripVertical aria-hidden className="size-6" />
             </button>

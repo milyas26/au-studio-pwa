@@ -42,7 +42,7 @@ Lite tidak menyalin kode studio. Modul di `../app/src` diimpor apa adanya lewat 
 | `features/sync` | Sinkron ke akun, offline, konflik |
 | `features/account` | Sesi dan akun |
 | `features/content-blocks/registry` | Membuat blok baru dengan isi awal yang benar |
-| `features/simulator` | Layar app untuk mode Lihat dan unduh PNG |
+| `features/simulator` | Layar app untuk Pratinjau dan unduh PNG |
 | `lib/templates/starter-templates` | Template starter |
 
 Kode Lite sendiri ada di `src/` (alias `~/`). Modul studio yang perlu versi HP diganti lewat alias di `vite.config.ts`:

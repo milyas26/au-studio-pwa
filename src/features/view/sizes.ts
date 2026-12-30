@@ -19,14 +19,14 @@ export const LITE_SIZES = [
 export type LiteSizeId = string;
 
 /**
- * The segmented control's options: the fixed sizes, then Custom. Custom carries the size in use
+ * The size list's options: the fixed sizes, then Custom. Custom carries the size in use
  * when it is chosen, else the last custom height, so tapping it brings that height back.
  */
 export function liteSizeOptions(current: LiteSizeId) {
   const custom = getOutputSize(current);
   return [
     ...LITE_SIZES,
-    { id: isCustomSize(custom) ? custom.id : lastCustomSize().id, label: "Custom", uses: tr("Tinggi diatur dengan menarik tepi atas kotak") },
+    { id: isCustomSize(custom) ? custom.id : lastCustomSize().id, label: tr("Atur sendiri"), uses: tr("Tinggi diatur dengan menarik tepi atas kotak") },
   ];
 }
 

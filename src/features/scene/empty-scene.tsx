@@ -1,16 +1,18 @@
 import { tr } from "@/lib/ui-language";
-import { Plus } from "lucide-react";
-import { Button } from "~/ui/button";
-import { EmptyState } from "~/ui/empty-state";
+import { AppIcon } from "@/components/app-icon/AppIcon";
+import { blockTypeAppIcon } from "@/features/content-blocks/registry";
 
-/** A scene without blocks, in Tulis. No button in the demo (no `onAdd`). */
-export function EmptyScene({ onAdd }: { onAdd?: () => void }) {
+/** A scene without blocks, in Tulis. "Tambah blok" is right under it, in the bottom bar. */
+export function EmptyScene() {
   return (
-    <EmptyState
-      icon={<Plus className="size-7" />}
-      title={tr("Scene ini masih kosong")}
-      text={tr("Tambah chat atau narasi. Setiap blok jadi satu gambar saat diunduh.")}
-      action={onAdd && <Button onClick={onAdd}>{tr("Tambah blok pertama")}</Button>}
-    />
+    <div className="flex flex-col items-center px-8 py-16 text-center">
+      <div aria-hidden className="mb-4 flex gap-3">
+        {(["whatsapp", "narration", "instagram-post"] as const).map((t) => (
+          <AppIcon key={t} app={blockTypeAppIcon[t]} size={52} />
+        ))}
+      </div>
+      <h2 className="text-title font-bold">{tr("Mulai dari satu blok")}</h2>
+      <p className="mt-1.5 max-w-72 text-lead text-muted-foreground">{tr("Tambah chat, narasi, atau post. Setiap blok jadi satu gambar saat diunduh.")}</p>
+    </div>
   );
 }

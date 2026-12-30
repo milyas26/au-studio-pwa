@@ -1,6 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { RadioGroup } from "@/components/ui/radio-group";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { getCharacter, getScenePov } from "@/stores/selectors";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -8,19 +8,20 @@ import type { Project, Scene } from "@/types/story";
 import { Sheet, SheetFooter } from "~/ui/sheet";
 import { Button } from "~/ui/button";
 import { cn } from "~/lib/cn";
+import { fieldClass, labelClass } from "~/ui/field";
 import { Avatar } from "~/features/account/avatar";
 import { avatarSrc } from "~/features/characters/avatar-src";
 import { WeatherFields, weatherDraft, weatherOf } from "./weather-fields";
 
-const field = "min-h-11 w-full rounded-xl border bg-background px-3.5 text-body outline-none focus:border-brand";
-
 function Label({ htmlFor, children }: { htmlFor?: string; children: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block px-1 text-caption font-medium text-muted-foreground">
+    <label htmlFor={htmlFor} className={labelClass}>
       {children}
     </label>
   );
 }
+
+const SceneApps = lazy(() => import("./scene-apps"));
 
 /** Whose phone the scene shows when it picks nobody: the scene before it, or the workspace's. */
 function inheritedOwner(project: Project, scene: Scene) {
@@ -78,11 +79,11 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
         e.preventDefault();
         save();
       }}
-      className="space-y-4 pt-1"
+      className="space-y-4.5 pt-1"
     >
       <div>
         <Label htmlFor={ids.title}>{tr("Judul")}</Label>
-        <input id={ids.title} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Judul scene")} autoComplete="off" enterKeyHint="next" className={field} />
+        <input id={ids.title} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Judul scene")} autoComplete="off" enterKeyHint="next" className={fieldClass} />
       </div>
       <div>
         <Label htmlFor={ids.summary}>{tr("Ringkasan")}</Label>
@@ -92,23 +93,21 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
           rows={2}
           onChange={(e) => setSummary(e.target.value)}
           placeholder={tr("Apa yang terjadi di scene ini?")}
-          className={cn(field, "field-sizing-content min-h-[68px] resize-none py-2.5 leading-snug")}
+          className={cn(fieldClass, "field-sizing-content min-h-[68px] resize-none py-2.5 leading-snug")}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
+      <div>
           <Label htmlFor={ids.location}>{tr("Lokasi")}</Label>
-          <input id={ids.location} value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tr("Kafe, kamar…")} autoComplete="off" className={field} />
-        </div>
-        <div className="min-w-0">
+          <input id={ids.location} value={location} onChange={(e) => setLocation(e.target.value)} placeholder={tr("Kafe, kamar…")} autoComplete="off" className={fieldClass} />
+      </div>
+      <div>
           <Label htmlFor={ids.time}>{tr("Waktu cerita")}</Label>
-          <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(field, "appearance-none px-3 text-note", !time && "text-muted-foreground")} />
-        </div>
+          <input id={ids.time} type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} className={cn(fieldClass, "appearance-none px-3.5", !time && "text-muted-foreground")} />
       </div>
       <WeatherFields value={weather} onChange={setWeather} location={location} />
       <div ref={ownerRef}>
-        <p id={ids.pov} className="mb-1.5 px-1 text-caption font-medium text-muted-foreground">{tr("Pemilik HP (HP siapa yang tampil)")}</p>
-        <RadioGroup as="ul" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-2xl border bg-surface">
+        <p id={ids.pov} className={labelClass}>{tr("Pemilik HP (HP siapa yang tampil)")}</p>
+        <RadioGroup as="ul" aria-labelledby={ids.pov} className="divide-y overflow-hidden rounded-[10px] border border-edge bg-surface">
           {owners.map((o) => {
             const selected = o.id === pov;
             return (
@@ -133,6 +132,14 @@ function SceneInfoForm({ project, scene, onClose, atOwner }: { project: Project;
           })}
         </RadioGroup>
       </div>
+      {scene.blocks.length > 0 && (
+        <div>
+          <p className={labelClass}>{tr("Isi scene")}</p>
+          <Suspense fallback={<div className="h-[22px]" />}>
+            <SceneApps project={project} scene={scene} />
+          </Suspense>
+        </div>
+      )}
       <SheetFooter>
         <Button size="lg" type="submit">
           {tr("Simpan")}
