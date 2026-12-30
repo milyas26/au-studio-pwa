@@ -3,19 +3,21 @@
  * navigator.vibrate. Safari has no such API; on iPhone a hidden switch that is clicked gives the
  * system's own tick (iOS 17.4 to 26.4; from 26.5 Apple allows it only for a finger on a real
  * switch, and nothing happens here). Everything is silent where it isn't supported.
+ * Chrome on Android also says yes and stays still when the phone is on silent, or when its
+ * vibration settings turn it off (media, or touch in older versions); a page can't tell.
  */
 export type Haptic = "select" | "light" | "success" | "warning" | "error";
 
-/** Vibrate, pause, vibrate… in milliseconds. Under about 10 ms many Android motors don't move at all. */
+/** Vibrate, pause, vibrate… in milliseconds. Many Android motors need 20 ms or more to get going: at 10 the user felt nothing (31 Dec 2026). */
 export const PATTERNS: Record<Haptic, number[]> = {
   /** Any tap: a card, a row, a tab, a switch; a row dragged past another. */
-  select: [10],
+  select: [25],
   /** A main button, something grabbed or put down. */
-  light: [15],
-  success: [15, 70, 25],
+  light: [35],
+  success: [35, 80, 45],
   /** Something deleted. */
-  warning: [30, 80, 20],
-  error: [30, 60, 30, 60, 40],
+  warning: [50, 80, 35],
+  error: [45, 70, 45, 70, 60],
 };
 const STRENGTH: Haptic[] = ["select", "light", "success", "warning", "error"];
 

@@ -160,7 +160,7 @@ function HapticsRow() {
   const toggle = () => {
     setHaptics(!on);
     setOn(!on);
-    if (!on) haptic("light");
+    if (!on) haptic("success"); // the clearest one: a way to check that this phone vibrates
   };
   return <FlatRow leading={<Vibrate />} title={tr("Getaran")} subtitle={hint(tr("Saat memilih dan menyimpan"))} label={tr("Getaran")} checked={on} onClick={toggle} />;
 }

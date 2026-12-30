@@ -5,11 +5,24 @@ import { blockRegistry } from "@/features/content-blocks/registry";
 import { blockMatchesQuery } from "@/features/content-blocks/block-keywords";
 import { blockFamilyLabels, blockFamilyOf, type BlockFamilyId } from "@/features/content-blocks/families";
 import { AppIcon } from "@/components/app-icon/AppIcon";
-import { blockTypeAppIcon } from "@/features/content-blocks/registry";
+import { AppIconStack } from "@/components/app-icon/AppIconStack";
+import type { AppIconId } from "@/components/app-icon/app-icon-ids";
+import { blockTypeAppIcon, blockTypeApps } from "@/features/content-blocks/registry";
 import type { StoryBlockType } from "@/types/story";
 import { Sheet } from "~/ui/sheet";
 import { LITE_BLOCK_TYPES } from "./supported";
 import { recentBlockTypes } from "./recent";
+
+/** One icon that stands for two brands: the project's choice, not the block's, so blockTypeApps leaves them out. */
+const BRANDS: Partial<Record<AppIconId, AppIconId[]>> = { ride: ["gojek", "grab"], dating: ["bumble", "tinder"] };
+
+/** Every app the type works in, as the studio's stack of small icons; one app keeps its own icon. */
+function TypeIcon({ type }: { type: StoryBlockType }) {
+  const icon = blockTypeAppIcon[type];
+  const apps = blockTypeApps[type] ?? BRANDS[icon];
+  // The label under it names the type; the list of apps would only make it longer to hear.
+  return <span aria-hidden className="flex shrink-0">{apps ? <AppIconStack apps={apps} size={52} /> : <AppIcon app={icon} size={52} />}</span>;
+}
 
 /** An app's icon with its name under it. Four in a row; fewer when the phone's text is large. */
 function TypeGrid({ types, onPick }: { types: readonly StoryBlockType[]; onPick: (t: StoryBlockType) => void }) {
@@ -18,7 +31,7 @@ function TypeGrid({ types, onPick }: { types: readonly StoryBlockType[]; onPick:
       {types.map((t) => (
         <li key={t}>
           <button type="button" onClick={() => onPick(t)} className="flex size-full flex-col items-center gap-1.5 rounded-xl px-0.5 py-2 active:bg-accent">
-            <AppIcon app={blockTypeAppIcon[t]} size={52} className="shrink-0" />
+            <TypeIcon type={t} />
             <span className="line-clamp-2 max-w-full text-center text-caption leading-tight font-medium break-words hyphens-auto">{blockRegistry[t].label}</span>
           </button>
         </li>
