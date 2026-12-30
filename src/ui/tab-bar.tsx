@@ -19,7 +19,6 @@ export function TabBar<T extends string>({ items, current, onSelect }: { items: 
             <li key={item.id} className="flex-1">
               <button
                 type="button"
-                data-haptic="select"
                 onClick={() => onSelect(item.id)}
                 aria-current={active ? "page" : undefined}
                 className={cn("flex min-h-12 w-full flex-col items-center justify-center gap-0.5 text-caption font-medium", active ? "text-brand" : "text-muted-foreground active:text-foreground")}

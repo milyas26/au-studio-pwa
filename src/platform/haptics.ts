@@ -8,7 +8,7 @@ export type Haptic = "select" | "light" | "success" | "warning" | "error";
 
 /** Vibrate, pause, vibrate… in milliseconds. Under about 10 ms many Android motors don't move at all. */
 export const PATTERNS: Record<Haptic, number[]> = {
-  /** Something picked: a tab, a switch, a choice, a row dragged past another. */
+  /** Any tap: a card, a row, a tab, a switch; a row dragged past another. */
   select: [10],
   /** A main button, something grabbed or put down. */
   light: [15],
@@ -69,14 +69,18 @@ export function haptic(kind: Haptic = "light") {
   else if ("switch" in HTMLInputElement.prototype) for (const ms of starts(PATTERNS[kind])) if (ms) setTimeout(tick, ms); else tick();
 }
 
-/** What gives a tick when tapped, in Lite and in the studio's editors alike. Rows that only open a page don't, as in native apps. */
-const PICKS = '[role="switch"],[role="tab"],[role="radio"],[role="option"],[role^="menuitem"],input[type="radio"],input[type="checkbox"],[aria-pressed],[data-haptic]';
+/**
+ * What gives a tick when tapped, in Lite and in the studio's editors alike: everything that does
+ * something, rows and cards that open a page included (the user's choice, 30 Dec 2026).
+ * `data-haptic` names another strength. A drag handle has its own (reorder-list).
+ */
+const TAPS = 'button:not([data-reorder-handle]),a[href],summary,[role="button"],[role="option"],[role^="menuitem"],input[type="radio"],input[type="checkbox"],[data-haptic]';
 
 export function startHaptics() {
   document.addEventListener(
     "click",
     (e) => {
-      const el = e.target instanceof Element && e.target.closest<HTMLElement>(PICKS);
+      const el = e.target instanceof Element && e.target.closest<HTMLElement>(TAPS);
       // The hidden switch clicks too.
       if (!el || document.head.contains(el) || el.matches(':disabled,[aria-disabled="true"],[data-disabled]')) return;
       haptic((el.dataset.haptic as Haptic | undefined) || "select");
