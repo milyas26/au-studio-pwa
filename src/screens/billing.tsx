@@ -10,7 +10,6 @@ import { isApiError } from "@/lib/api";
 import { addDays, formatDate, now } from "@/features/account/clock";
 import { nextPassStart } from "@/features/account/entitlements";
 import { CheckoutLegalNote } from "@/features/account/legal";
-import { methodName } from "@/features/account/payment-methods";
 import { ANNUAL_SAVING, PLAN_FOR, usePlanPrice } from "@/features/account/plan-pricing";
 import { appsAddedBy, canBuy, PAID_PLANS, PLANS, PRELAUNCH, PROJECT_LIMITS, rupiah, tierAtLeast, type PaidPlanId, type PlanId, type Tier } from "@/features/account/plans";
 import type { Payment } from "@/features/account/types";
@@ -294,7 +293,7 @@ export function PlansScreen() {
       }
     >
       <div className="space-y-3 px-4">
-        <p className="text-body text-muted-foreground">{status ? `${planName} ${status}.` : tr("Semua paket sekali bayar, tanpa kartu dan tanpa perpanjang otomatis.")}</p>
+        <p className="text-body text-muted-foreground">{status ? `${planName} ${status}.` : tr("Semua paket sekali bayar, tanpa perpanjang otomatis.")}</p>
         {PRELAUNCH && (
           <p className="text-body text-muted-foreground" role="status">
             {tr("Akun")} {role === "admin" ? "admin" : "reviewer"}
@@ -313,11 +312,6 @@ export function PlansScreen() {
         <h2 className="text-title font-bold">{tr("Isi paket $0", plan.name)}</h2>
         <p className="text-lead text-muted-foreground">{PLAN_FOR[picked]}</p>
         <PlanContents id={picked} note={note} />
-      </section>
-
-      <section className="space-y-1 px-4">
-        <h2 className="text-title font-bold">{tr("Bayar pakai apa?")}</h2>
-        <p className="text-lead text-muted-foreground">{tr("QRIS, virtual account, e-wallet, atau Alfamart / Indomaret. Metodenya dipilih di halaman pembayaran.")}</p>
       </section>
 
       <SignInSheet
@@ -414,9 +408,9 @@ function Checkout({ planId, title }: { planId: string; title: string }) {
         total={quote ? rupiah(quote.amount) : "…"}
       />
       <section className="space-y-1 px-4">
-        <h2 className="text-title font-bold">{tr("Cara bayar")}</h2>
+        <h2 className="text-title font-bold">{tr("Pembayaran")}</h2>
         <p className="text-lead text-muted-foreground">
-          {tr("Kamu akan dibawa ke halaman pembayaran untuk memilih QRIS, virtual account, e-wallet, atau Alfamart / Indomaret. Setelah selesai, kamu kembali ke sini otomatis.")}
+          {tr("Kamu akan dibawa ke halaman pembayaran, lalu kembali ke sini otomatis setelah selesai.")}
         </p>
         <p className="flex gap-2.5 pt-3 text-body text-muted-foreground">
           <ShieldCheck aria-hidden className="size-5 shrink-0" />
@@ -523,7 +517,7 @@ function PaymentStatus({ id }: { id: string }) {
         setSession(await backend.auth.session());
         toast(tr("Pembayaranmu ternyata sudah masuk, jadi tidak dibatalkan."));
       } else {
-        toast(tr("Pembayaran dibatalkan. Silakan pilih metode lain."));
+        toast(tr("Pembayaran dibatalkan. Silakan buat pesanan baru."));
         navigate({ name: "checkout", plan: next.plan }, { replace: true });
       }
     } catch (e) {
@@ -588,7 +582,7 @@ function PaymentStatus({ id }: { id: string }) {
               : tr("Berlaku sampai $0. Tidak diperpanjang otomatis.", formatDate(p.passEndsAt!))}
           </p>
         </Headline>
-        <Details rows={[planRow, [tr("Metode"), methodName(p.method)], orderRow]} total={rupiah(p.amount)} />
+        <Details rows={[planRow, orderRow]} total={rupiah(p.amount)} />
       </Status>
     );
 
@@ -636,13 +630,13 @@ function PaymentStatus({ id }: { id: string }) {
       <Details rows={[planRow, [tr("Link berlaku"), <Countdown key="left" until={p.expiresAt} />], orderRow]} total={rupiah(p.amount)} />
       <FlatList>
         <FlatRow leading={<RefreshCw className={cn(checking && "animate-spin")} />} title={tr("Cek status")} chevron={false} onClick={() => !checking && !cancelling && void check()} />
-        <FlatRow leading={<CircleX />} title={tr("Batalkan & pilih metode lain")} chevron={false} onClick={() => !cancelling && setConfirmCancel(true)} />
+        <FlatRow leading={<CircleX />} title={tr("Batalkan pembayaran")} chevron={false} onClick={() => !cancelling && setConfirmCancel(true)} />
       </FlatList>
       <ConfirmSheet
         open={confirmCancel}
         onClose={() => setConfirmCancel(false)}
         title={tr("Batalkan pembayaran ini?")}
-        description={tr("Kode bayar atau QRIS yang sudah dibuat tidak bisa dipakai lagi. Kamu bisa langsung buat pesanan baru dan pilih metode lain.")}
+        description={tr("Kode bayar yang sudah dibuat tidak bisa dipakai lagi. Kamu bisa langsung buat pesanan baru.")}
         confirmLabel={tr("Ya, batalkan")}
         onConfirm={() => void cancel()}
         busy={cancelling}
