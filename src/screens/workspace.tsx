@@ -1,6 +1,6 @@
 import { tr } from "@/lib/ui-language";
 import { useState } from "react";
-import { BookText, MoreHorizontal, Plus, Users } from "lucide-react";
+import { BookText, MoreHorizontal, Users } from "lucide-react";
 import { navigate, type WorkspaceTab } from "~/lib/router";
 import { TopBar } from "~/ui/top-bar";
 import { TabBar } from "~/ui/tab-bar";
@@ -25,7 +25,6 @@ const TABS = [
 export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: WorkspaceTab }) {
   const { project, readOnly } = useWorkspace(projectId);
   const [renaming, setRenaming] = useState(false);
-  const [adding, setAdding] = useState(false);
   if (!project) return <WorkspaceNotFound />;
   const story = tab === "cerita";
   return (
@@ -36,19 +35,7 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
           title={story ? project.title : TABS.find((t) => t.id === tab)!.label}
           titleButton={story && !readOnly ? { onClick: () => setRenaming(true), label: tr("Ganti nama workspace, sekarang $0", project.title), edit: true } : undefined}
           back={tr("Beranda")} onBack={() => leaveThen(() => navigate({ name: "home" }), projectId)}
-          action={
-            readOnly ? (
-              <ReadOnlyBadge />
-            ) : (
-              tab === "karakter" &&
-              project.characters.length > 0 && (
-                <button type="button" onClick={() => setAdding(true)} aria-label={tr("Karakter baru")} className="flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-lead font-semibold text-brand active:opacity-60">
-                  <Plus aria-hidden className="size-5" strokeWidth={2.2} />
-                  {tr("Tambah")}
-                </button>
-              )
-            )
-          }
+          action={readOnly && <ReadOnlyBadge />}
         />
       }
       bottom={
@@ -61,7 +48,7 @@ export function WorkspaceScreen({ projectId, tab }: { projectId: string; tab: Wo
     >
       <RenameWorkspaceSheet open={renaming} onClose={() => setRenaming(false)} project={project} />
       {story && <StoryTab project={project} readOnly={readOnly} />}
-      {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} adding={adding} setAdding={setAdding} />}
+      {tab === "karakter" && <CharactersTab project={project} readOnly={readOnly} />}
       {tab === "lainnya" && <MoreTab project={project} readOnly={readOnly} />}
     </Page>
   );

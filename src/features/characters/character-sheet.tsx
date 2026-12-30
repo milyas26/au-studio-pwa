@@ -27,6 +27,8 @@ interface CharacterSheetProps {
   /** Editing this one; none: a new character. */
   character?: Character;
   onSaved?: (characterId: string) => void;
+  /** A new character's role; none: the first two are main characters. */
+  role?: Character["role"];
   /** Instead of "Karakter baru": who it is for ("Lawan chat"). */
   title?: string;
 }
@@ -40,7 +42,7 @@ export function CharacterSheet({ open, onClose, title, ...rest }: CharacterSheet
 }
 
 /** Mounted each time the sheet opens, so it starts from the character (or a fresh one). */
-function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterSheetProps, "open" | "title">) {
+function CharacterForm({ onClose, project, character, onSaved, role }: Omit<CharacterSheetProps, "open" | "title">) {
   const nameId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const upload = useImageUpload();
@@ -73,7 +75,7 @@ function CharacterForm({ onClose, project, character, onSaved }: Omit<CharacterS
         c.avatarAssetId = assetId;
       });
     } else {
-      id = store.addCharacter({ name: trimmed, displayName: trimmed, color, avatarAssetId: assetId });
+      id = store.addCharacter({ name: trimmed, displayName: trimmed, color, avatarAssetId: assetId, role });
       if (!id) return;
     }
     haptic("success");

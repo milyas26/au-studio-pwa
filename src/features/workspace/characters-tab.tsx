@@ -1,69 +1,71 @@
-import { tr, uiCount } from "@/lib/ui-language";
-import { Users } from "lucide-react";
+import { tr } from "@/lib/ui-language";
+import { useState } from "react";
+import { Plus, Users } from "lucide-react";
 import type { Character, Project } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { FlatList, FlatRow } from "~/ui/flat-list";
-import { Button } from "~/ui/button";
 import { EmptyState } from "~/ui/empty-state";
 import { Avatar } from "~/features/account/avatar";
 import { CharacterSheet } from "~/features/characters/character-sheet";
 import { avatarSrc } from "~/features/characters/avatar-src";
-import { Portrait } from "~/features/characters/portrait";
-import { scenesOwned } from "./use-workspace";
 
-/** Tab Karakter: whose phones the story shows, with large pictures, then everyone else. */
-export function CharactersTab({ project, readOnly, adding, setAdding }: { project: Project; readOnly: boolean; adding: boolean; setAdding: (v: boolean) => void }) {
-  const people = project.characters.map((c) => ({ c, owned: scenesOwned(project, c.id) }));
-  const owners = people.filter((p) => p.owned > 0);
-  const others = people.filter((p) => p.owned === 0);
-  const open = (c: Character) => navigate({ name: "character", projectId: project.id, characterId: c.id });
+/** Tab Karakter, as in the studio: the main characters, then the supporting ones, each with its own add button. */
+export function CharactersTab({ project, readOnly }: { project: Project; readOnly: boolean }) {
+  const [adding, setAdding] = useState(false);
+  // Kept while the sheet closes, so its title doesn't change on the way out.
+  const [role, setRole] = useState<Character["role"]>("main");
+  const groups = [
+    { role: "main", title: tr("Karakter utama") },
+    { role: "supporting", title: tr("Karakter pendukung") },
+  ] as const;
   const name = (c: Character) => c.displayName || c.name;
+  const empty = project.characters.length === 0;
+  if (empty && readOnly) return <EmptyState icon={<Users className="size-7" />} title={tr("Belum ada karakter")} />;
   return (
-    <div className="space-y-5 pt-3">
-      {project.characters.length === 0 && (
-        <EmptyState
-          icon={<Users className="size-7" />}
-          title={tr("Belum ada karakter")}
-          text={tr("Karakter dibutuhkan untuk chat: setiap pesan dikirim oleh satu karakter.")}
-          action={
-            !readOnly && (
-              <Button onClick={() => setAdding(true)}>
-                {tr("Karakter baru")}
-              </Button>
-            )
-          }
-        />
-      )}
-      {owners.length > 0 && (
-        <section>
-          <h2 className="px-4 pb-2 text-title font-bold">{tr("Pemilik HP")}</h2>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-4 px-4">
-            {owners.map(({ c, owned }) => (
-              <li key={c.id} className="min-w-0">
-                <button type="button" onClick={() => open(c)} className="flex w-full flex-col rounded-xl text-left active:opacity-70">
-                  <Portrait project={project} character={c} className="aspect-[7/6] w-full" />
-                  <span className="mt-2 w-full truncate text-lead font-semibold">{name(c)}</span>
-                  <span className="text-body text-muted-foreground">{uiCount(owned, "scene")}</span>
+    <div className="space-y-6 pt-3">
+      {empty && <p className="px-4 text-body text-muted-foreground">{tr("Karakter dibutuhkan untuk chat: setiap pesan dikirim oleh satu karakter.")}</p>}
+      {groups.map((g) => {
+        const people = project.characters.filter((c) => c.role === g.role);
+        if (readOnly && people.length === 0) return null;
+        return (
+          <div key={g.role}>
+            <FlatList title={g.title}>
+              {people.map((c) => (
+                <FlatRow
+                  key={c.id}
+                  leading={<Avatar name={name(c)} src={avatarSrc(project, c)} color={c.color} size={44} />}
+                  title={name(c)}
+                  subtitle={c.username && `@${c.username}`}
+                  onClick={() => navigate({ name: "character", projectId: project.id, characterId: c.id })}
+                />
+              ))}
+            </FlatList>
+            {!readOnly && (
+              <div className="px-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole(g.role);
+                    setAdding(true);
+                  }}
+                  aria-label={`${tr("Tambah karakter")}: ${g.title}`}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-dashed border-control px-3 text-left text-body font-medium text-muted-foreground active:bg-accent"
+                >
+                  <Plus aria-hidden className="size-5 shrink-0" />
+                  {tr("Tambah karakter")}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {others.length > 0 && (
-        <FlatList title={owners.length > 0 ? tr("Karakter lain") : undefined}>
-          {others.map(({ c }) => (
-            <FlatRow
-              key={c.id}
-              leading={<Avatar name={name(c)} src={avatarSrc(project, c)} color={c.color} size={44} />}
-              title={name(c)}
-              subtitle={c.username && `@${c.username}`}
-              onClick={() => open(c)}
-            />
-          ))}
-        </FlatList>
-      )}
-      <CharacterSheet open={adding} onClose={() => setAdding(false)} project={project} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <CharacterSheet
+        open={adding}
+        onClose={() => setAdding(false)}
+        project={project}
+        role={role}
+        title={role === "main" ? tr("Karakter utama baru") : tr("Karakter pendukung baru")}
+      />
     </div>
   );
 }
