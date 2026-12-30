@@ -23,6 +23,13 @@ export function ReorderList({ project, blocks, onMove, onPick }: { project: Proj
   const pointer = useRef(0);
   const target = drag ? Math.max(0, Math.min(blocks.length - 1, drag.index + Math.round(drag.dy / ROW))) : -1;
 
+  // A tick at every row it passes, as in the phone's own lists.
+  const passed = useRef(-1);
+  useEffect(() => {
+    if (target >= 0 && passed.current >= 0 && target !== passed.current) haptic("select");
+    passed.current = target;
+  }, [target]);
+
   const down = (index: number) => (e: PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     start.current = { y: e.clientY, scroll: window.scrollY };

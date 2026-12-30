@@ -22,6 +22,7 @@ export function ActionSheet({ open, onClose, title, description, actions }: { op
           <li key={a.id ?? a.label} className="group">
             <button
               type="button"
+              data-haptic="select"
               onClick={() => {
                 onClose();
                 // After the sheet's history entry is gone, so an action that opens a page or another sheet starts clean.

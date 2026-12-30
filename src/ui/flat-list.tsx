@@ -20,7 +20,8 @@ export function FlatRow({
   subtitle,
   trailing,
   onClick,
-  chevron = !!onClick,
+  checked,
+  chevron = !!onClick && checked === undefined,
   destructive,
   label,
 }: {
@@ -30,6 +31,8 @@ export function FlatRow({
   /** At the row's end: a value, a menu, or where a link goes. */
   trailing?: ReactNode;
   onClick?: () => void;
+  /** The row is a switch, on or off; `onClick` turns it. */
+  checked?: boolean;
   chevron?: boolean;
   destructive?: boolean;
   /** Accessible name when the visible text isn't enough. */
@@ -43,6 +46,11 @@ export function FlatRow({
         {subtitle && <span className="truncate text-body text-muted-foreground">{subtitle}</span>}
       </span>
       {trailing && <span className="flex shrink-0 items-center text-control">{trailing}</span>}
+      {checked !== undefined && (
+        <span className={cn("flex h-7 w-12 shrink-0 rounded-full p-0.5", checked ? "justify-end bg-brand" : "bg-control")}>
+          <span className="size-6 rounded-full bg-white" />
+        </span>
+      )}
       {chevron && <ChevronRight aria-hidden className="size-5 shrink-0 text-control" />}
     </>
   );
@@ -50,7 +58,7 @@ export function FlatRow({
   return (
     <li>
       {onClick ? (
-        <button type="button" onClick={onClick} aria-label={label} className={cn(cls, "active:bg-accent")}>
+        <button type="button" role={checked === undefined ? undefined : "switch"} aria-checked={checked} onClick={onClick} aria-label={label} className={cn(cls, "active:bg-accent")}>
           {body}
         </button>
       ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, Download, ExternalLink, FileText, Globe, HardDrive, Laptop, MessageSquareText, Palette, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Download, ExternalLink, FileText, Globe, HardDrive, Laptop, MessageSquareText, Palette, ShieldCheck, Vibrate } from "lucide-react";
 import { toast } from "sonner";
 import { ThemeEditor } from "@/components/theme-editor";
 import { useAccountStore, useEntitlements } from "@/features/account/account-store";
@@ -10,7 +10,7 @@ import { tr } from "@/lib/ui-language";
 import { Avatar } from "~/features/account/avatar";
 import { openInstallGuide } from "~/features/install/install-guide";
 import { goBack, navigate, whenSettled } from "~/lib/router";
-import { deleteAccount, openExternal, signOut } from "~/platform";
+import { deleteAccount, haptic, hapticsOn, hasHaptics, openExternal, setHaptics, signOut } from "~/platform";
 import { installKind, promptInstall } from "~/platform/pwa";
 import { keepStorage, storageKept } from "~/platform/storage";
 import { Button } from "~/ui/button";
@@ -93,6 +93,7 @@ export function ProfileScreen() {
 
         <FlatList title={tr("Tampilan")}>
           <FlatRow leading={<Globe />} title={tr("Bahasa")} trailing={<LanguageMenu full />} />
+          {hasHaptics() && <HapticsRow />}
           <FlatRow leading={<Palette />} title={tr("Tema")} subtitle={tr("Atur warna dan motif sendiri")} onClick={() => setSheet("theme")} />
         </FlatList>
 
@@ -151,6 +152,17 @@ export function ProfileScreen() {
       />
     </>
   );
+}
+
+/** Vibrations on or off; only where the phone is known to give them. Turning it on is felt at once. */
+function HapticsRow() {
+  const [on, setOn] = useState(hapticsOn);
+  const toggle = () => {
+    setHaptics(!on);
+    setOn(!on);
+    if (!on) haptic("light");
+  };
+  return <FlatRow leading={<Vibrate />} title={tr("Getaran")} subtitle={hint(tr("Saat memilih dan menyimpan"))} label={tr("Getaran")} checked={on} onClick={toggle} />;
 }
 
 /**

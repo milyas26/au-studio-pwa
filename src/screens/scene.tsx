@@ -216,7 +216,7 @@ export function SceneScreen({ projectId, sceneId }: { projectId: string; sceneId
             <StatusBar projectId={projectId} editor dock={readOnly ? "last" : "over-tabs"} />
             {!readOnly && (
               <BottomBar>
-                <Button size="bar" variant={saveHere || blocked ? "neutral" : "primary"} onClick={() => setSheet("picker")}>
+                <Button size="bar" variant={saveHere || blocked ? "neutral" : "primary"} data-haptic="light" onClick={() => setSheet("picker")}>
                   <Plus aria-hidden strokeWidth={2.2} />
                   {tr("Tambah blok")}
                 </Button>

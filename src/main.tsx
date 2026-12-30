@@ -1,12 +1,12 @@
 import { tr, restoreUiLanguage, subscribeLanguage, uiLanguage } from "@/lib/ui-language";
 import { restoreTheme } from "@/lib/theme";
 import { startThemeSync } from "@/features/account/theme-sync";
-import { useSyncExternalStore, StrictMode } from "react";
+import { useEffect, useRef, useSyncExternalStore, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { toast, Toaster } from "sonner";
+import { toast, Toaster, useSonner } from "sonner";
 import { startSync } from "@/features/sync/engine";
 import { App } from "~/app";
-import { completeSignIn, followTextSize, isStandalone, lockFieldZoom, watchKeyboard } from "~/platform";
+import { completeSignIn, followTextSize, haptic, isStandalone, lockFieldZoom, startHaptics, watchKeyboard } from "~/platform";
 import { watchSession } from "~/features/account/session-watch";
 import { LimitGateHost } from "~/features/account/limit-gate";
 import { SignInAgainHost } from "~/features/account/sign-in-again";
@@ -24,6 +24,7 @@ void completeSignIn();
 watchSession();
 watchKeyboard();
 lockFieldZoom();
+startHaptics();
 followTextSize();
 // Installed on the home screen: browsers keep its data without asking.
 if (isStandalone()) void import("~/platform/storage").then((m) => m.keepStorage());
@@ -43,6 +44,19 @@ void import("~/platform/pwa").then(({ startPwa }) =>
   ),
 );
 
+/** Success and failure are felt too, wherever their message comes from. */
+function ToastHaptics() {
+  const { toasts } = useSonner();
+  const seen = useRef(new Set<string | number>());
+  useEffect(() => {
+    for (const t of toasts) {
+      if (!seen.current.has(t.id) && (t.type === "success" || t.type === "error")) haptic(t.type);
+      seen.current.add(t.id);
+    }
+  }, [toasts]);
+  return null;
+}
+
 function StudioLite() {
   useSyncExternalStore(subscribeLanguage, uiLanguage);
   return (
@@ -53,6 +67,7 @@ function StudioLite() {
       <SignInAgainHost />
       <LimitGateHost />
       <InstallGuideHost />
+      <ToastHaptics />
       <Toaster
         // Near the thumb, above whatever bar is at the bottom (styles.css); an open sheet shows its own (ui/sheet-notice).
         position="bottom-center"

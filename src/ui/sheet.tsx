@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "rea
 import { X } from "lucide-react";
 import { openLayer } from "~/lib/router";
 import { cn } from "~/lib/cn";
+import { haptic } from "~/platform";
 import { SheetNotice } from "./sheet-notice";
 
 /** Dragged this far down, or flicked this fast (px per ms), a sheet closes. */
@@ -29,8 +30,10 @@ function useSwipeDown(close: () => void) {
     drag.current = null;
     if (!d?.moving) return;
     const dy = e.clientY - d.y;
-    if (!cancelled && (dy > CLOSE_AT || (dy > 24 && dy / Math.max(1, e.timeStamp - d.at) > FLICK))) slide("translateY(100%)", close);
-    else slide("translateY(0)");
+    if (!cancelled && (dy > CLOSE_AT || (dy > 24 && dy / Math.max(1, e.timeStamp - d.at) > FLICK))) {
+      haptic("select");
+      slide("translateY(100%)", close);
+    } else slide("translateY(0)");
   };
   const swipe = {
     onPointerDown: (e: PointerEvent) => {

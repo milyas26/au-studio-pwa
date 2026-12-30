@@ -42,6 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
+      data-haptic={variant === "primary" || variant === "destructive" ? "light" : undefined}
       className={cn(
         "inline-flex select-none items-center justify-center gap-2 font-semibold transition-[background-color,opacity,filter] disabled:pointer-events-none",
         variants[variant],

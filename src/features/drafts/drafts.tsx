@@ -1,6 +1,7 @@
 import { tr, uiCount } from "@/lib/ui-language";
 import { create } from "zustand";
 import { toast } from "sonner";
+import { haptic } from "~/platform";
 import { isDemoProject, useWorkspaceStore } from "@/stores/workspace-store";
 import { unsavedOf } from "@/features/drafts/unsaved";
 import { currentRoute, leaves, navigate, setBackGuard, whenSettled } from "~/lib/router";
@@ -33,6 +34,8 @@ export function saveWorkspace(projectId: string) {
   useWorkspaceStore.getState().saveDraft(projectId);
   // There is now work on this phone worth keeping (Lite 21).
   void import("~/platform/storage").then((m) => m.keepStorage());
+  // The same message again is not a new one to ToastHaptics.
+  haptic("success");
   toast.success(tr("Perubahan disimpan"), { id: "lite-saved" });
 }
 

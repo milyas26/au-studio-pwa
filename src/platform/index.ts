@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { closeTopLayer, goBack } from "~/lib/router";
 import { browserLink, inAppOs } from "./in-app";
 
+export { haptic, hapticsOn, hasHaptics, setHaptics, startHaptics } from "./haptics";
 export type { SignInResult } from "./auth";
 export { signIn, signOut, completeSignIn, deleteAccount, useFinishingSignIn } from "./auth";
 
@@ -125,14 +126,6 @@ export async function copyPageLink(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-/* ------------------------------------------------------------------ haptics */
-
-/** A short tick when something succeeds. Android only on the web; iOS Safari has no vibration API. */
-export function haptic(kind: "light" | "success" | "warning" = "light") {
-  const pattern = kind === "light" ? 8 : kind === "success" ? [10, 40, 10] : [20, 60, 20];
-  if (typeof navigator.vibrate === "function") navigator.vibrate(pattern);
 }
 
 /* ----------------------------------------------------------------- keyboard */
