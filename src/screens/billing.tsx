@@ -10,7 +10,7 @@ import { isApiError } from "@/lib/api";
 import { addDays, formatDate, now } from "@/features/account/clock";
 import { nextPassStart } from "@/features/account/entitlements";
 import { CheckoutLegalNote } from "@/features/account/legal";
-import { ANNUAL_SAVING, PLAN_FOR, planPer, planSlash, usePlanPrice } from "@/features/account/plan-pricing";
+import { PLAN_FOR, planPer, planSlash, usePlanPrice } from "@/features/account/plan-pricing";
 import { appsAddedBy, canBuy, PAID_PLANS, PLANS, PRELAUNCH, PROJECT_LIMITS, rupiah, tierAtLeast, type PaidPlanId, type PlanId, type Tier } from "@/features/account/plans";
 import type { Payment } from "@/features/account/types";
 import { navigate } from "~/lib/router";
@@ -206,7 +206,7 @@ function usePlanState() {
 /** A plan that can be picked: name, days and price on one line, so the four compare at a glance. */
 function PlanOption({ id, checked, onPick }: { id: PlanId; checked: boolean; onPick: () => void }) {
   const ent = useEntitlements();
-  const { price, full } = usePlanPrice()(id);
+  const { price, full, saving } = usePlanPrice()(id);
   const { current } = usePlanState()(id);
   return (
     <label className={cn("flex min-h-15 items-center gap-3 rounded-xl border px-3 py-2.5 has-focus-visible:outline-2 has-focus-visible:outline-brand", checked ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-edge bg-surface")}>
@@ -222,7 +222,7 @@ function PlanOption({ id, checked, onPick }: { id: PlanId; checked: boolean; onP
         {full ? (
           <s className="block text-note text-muted-foreground">{full}</s>
         ) : (
-          id === "annual" && <span className="block text-note font-semibold text-destructive">{tr("Hemat $0", rupiah(ANNUAL_SAVING))}</span>
+          id === "annual" && <span className="block text-note font-semibold text-destructive">{tr("Hemat $0", saving)}</span>
         )}
       </span>
     </label>
