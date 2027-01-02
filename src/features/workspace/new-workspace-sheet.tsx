@@ -1,6 +1,7 @@
 import { tr } from "@/lib/ui-language";
 import { useEffect, useId, useRef, useState } from "react";
 import { FilePlus2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { AppIconStack } from "@/components/app-icon/AppIconStack";
 import { useEntitlements } from "@/features/account/account-store";
 import { isLocalOnly } from "@/features/account/guest-gate";
@@ -11,22 +12,9 @@ import { STARTER_TEMPLATES } from "@/lib/templates/starter-templates";
 import type { Project } from "@/types/story";
 import { navigate } from "~/lib/router";
 import { timeAgo } from "~/lib/format";
-import { haptic } from "~/platform";
 import { Button } from "~/ui/button";
 import { Sheet, SheetFooter } from "~/ui/sheet";
 import { deleteQuestion, deleteWorkspace } from "./delete-workspace";
-
-/**
- * Opens the first scene of a workspace just made: the shortest way to a first picture. The
- * workspace itself goes under it, so Kembali leads there (where its name can be changed).
- */
-function openFirstScene(projectId: string) {
-  const project = useWorkspaceStore.getState().projects[projectId];
-  const sceneId = project?.chapters[0]?.scenes[0]?.id;
-  haptic("success");
-  navigate({ name: "workspace", projectId, tab: "cerita" });
-  if (sceneId) navigate({ name: "scene", projectId, sceneId });
-}
 
 /** Each template with the apps its blocks use, so they can be told apart at a glance. */
 const TEMPLATES = STARTER_TEMPLATES.map((t) => {
@@ -79,7 +67,7 @@ function Choices({ onPick }: { onPick: (pick: Pick) => void }) {
 }
 
 /** The last step: the title, which every workspace needs (a template suggests its own), then it is made. */
-function TitleForm({ pick, onBack }: { pick: Pick; onBack: () => void }) {
+function TitleForm({ pick, onBack, onCreated }: { pick: Pick; onBack: () => void; onCreated: () => void }) {
   const template = pick === "empty" ? undefined : pick.template;
   const [title, setTitle] = useState(template?.title ?? "");
   const id = useId();
@@ -93,7 +81,11 @@ function TitleForm({ pick, onBack }: { pick: Pick; onBack: () => void }) {
     if (!trimmed) return;
     const store = useWorkspaceStore.getState();
     const projectId = template ? store.createFromTemplate(template.id, { title: trimmed }) : store.createProject({ title: trimmed });
-    if (projectId) openFirstScene(projectId);
+    if (!projectId) return;
+    // Beranda shows it first ("Lanjutkan"), not opened: writers got lost when it opened by itself.
+    onCreated();
+    window.scrollTo(0, 0);
+    toast.success(tr("Workspace dibuat"), { description: tr("Ketuk workspace-nya untuk mulai menulis.") });
   };
   return (
     <form
@@ -212,7 +204,7 @@ export function NewWorkspaceSheet({ open, onClose }: { open: boolean; onClose: (
         title={pick === "empty" ? tr("Workspace kosong") : tr("Pakai template \"$0\"?", pick.template.title)}
         description={pick === "empty" ? tr("Bab 1 dan Scene 1, siap diisi.") : tr("Karakter dan chat contohnya disalin ke workspace baru. Semuanya bisa kamu ganti.")}
       >
-        <TitleForm pick={pick} onBack={() => setPick(null)} />
+        <TitleForm pick={pick} onBack={() => setPick(null)} onCreated={close} />
       </Sheet>
     );
   }

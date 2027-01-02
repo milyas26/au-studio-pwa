@@ -1,6 +1,7 @@
 import { tr } from "@/lib/ui-language";
 import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
+import { toast } from "sonner";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Project } from "@/types/story";
 import { navigate, whenSettled } from "~/lib/router";
@@ -8,12 +9,13 @@ import { cn } from "~/lib/cn";
 import { EmptyPlace } from "~/ui/empty-place";
 import { Sheet } from "~/ui/sheet";
 import { chapterLabel } from "~/features/workspace/chapter-label";
+import { findScene } from "~/features/workspace/use-workspace";
 import { PovAvatar } from "./pov-avatar";
 import { leaveThen } from "~/features/drafts/drafts";
 
 /**
  * Tap the scene's title (Lite 11): every chapter and scene with whose phone it is on, the current
- * one marked, and a new scene at the end of this chapter. Picking another scene replaces the page, so Kembali still leaves to the
+ * one marked, and a new scene at the end of this chapter (added to the list, not opened). Picking another scene replaces the page, so Kembali still leaves to the
  * workspace. Whose phone the scene shows is set in Info scene.
  */
 export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { open: boolean; onClose: () => void; project: Project; sceneId: string; readOnly: boolean }) {
@@ -22,16 +24,15 @@ export function SceneSwitcher({ open, onClose, project, sceneId, readOnly }: { o
   const show = (id: string) => navigate({ name: "scene", projectId: project.id, sceneId: id }, { replace: true });
   const go = (id: string) => {
     onClose();
+    if (id === sceneId) return;
     // Another scene: unsaved edits ask first (as the studio does), once the switcher has closed.
-    if (id !== sceneId) setTimeout(() => whenSettled(() => leaveThen(() => show(id), project.id)), 0);
+    // Not for a scene never saved yet: Buang perubahan would delete the very scene being opened.
+    const saved = useWorkspaceStore.getState().saved[project.id];
+    const isNew = !!saved && !findScene(saved, id);
+    setTimeout(() => whenSettled(() => (isNew ? show(id) : leaveThen(() => show(id), project.id))), 0);
   };
   const addScene = () => {
-    if (!chapter) return;
-    const id = useWorkspaceStore.getState().addScene(chapter.id);
-    if (!id) return;
-    onClose();
-    // Nothing to ask here: the only sure edit is the new scene itself, and Buang perubahan would delete it.
-    setTimeout(() => whenSettled(() => show(id)), 0);
+    if (chapter && useWorkspaceStore.getState().addScene(chapter.id)) toast.success(tr("Scene baru ditambahkan"), { description: tr("Ketuk scene-nya untuk mulai menulis.") });
   };
 
   // In a long story the open scene may be far down the list.

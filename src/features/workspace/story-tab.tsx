@@ -91,12 +91,12 @@ export function StoryTab({ project, readOnly }: { project: Project; readOnly: bo
     });
 
   const addScene = (chapterId: string) => {
-    const sceneId = store().addScene(chapterId);
-    if (sceneId) navigate({ name: "scene", projectId: project.id, sceneId });
+    // Shown in the list, not opened: writers got lost when it opened by itself.
+    if (store().addScene(chapterId)) toast.success(tr("Scene baru ditambahkan"), { description: tr("Ketuk scene-nya untuk mulai menulis.") });
   };
   const addChapter = () => {
     const chapterId = store().addChapter();
-    if (chapterId) toast.success(tr("Bab baru ditambahkan"), { description: tr("Lengkap dengan Scene 1.") });
+    if (chapterId) toast.success(tr("Bab baru ditambahkan"), { description: tr("Ketuk Scene 1 di dalamnya untuk mulai menulis.") });
   };
 
   const movedTo = (title: string, index: number) => {
